@@ -36,3 +36,19 @@ DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
 2026-12-05 20:15:33.259 -06:00 [INF] Writing value of type 'SubmitApplicationResponse' as Json.
 2026-12-05 20:15:33.264 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/admissions/applications'
 2026-12-05 20:15:33.267 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/admissions/applications - 201 null application/json; charset=utf-8 1255.55ms
+2026-12-05 20:21:36.766 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-05 20:21:36.771 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-05 20:21:36.774 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-05 20:21:36.777 -06:00 [INF] GetRegionsQuery completado
+2026-12-05 20:21:36.779 -06:00 [INF] Setting HTTP status code 200.
+2026-12-05 20:21:36.781 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-05 20:21:36.783 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-05 20:21:36.786 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 19.9885ms
+2026-12-05 20:21:52.780 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-05 20:21:52.785 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-05 20:21:52.795 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-05 20:21:52.798 -06:00 [INF] GetRegionsQuery completado
+2026-12-05 20:21:52.800 -06:00 [INF] Setting HTTP status code 200.
+2026-12-05 20:21:52.803 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-05 20:21:52.805 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-05 20:21:52.808 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 27.9354ms
