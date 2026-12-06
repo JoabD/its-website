@@ -42,6 +42,7 @@ internal static class AdmissionFichaHtml
                 {Row("Estado", applicant.Address.State ?? string.Empty)}
                 {Row("Modalidad", modalityLabel)}
                 {Row("Región / Sede", modality.RegionName)}
+                {(modality.DiplomaProgram is null ? string.Empty : Row("Diplomado", modality.DiplomaProgram))}
                 {Row("Iglesia", applicant.Church.Name)}
                 {Row("Propósito de estudio", applicant.StudyPurpose)}
               </table>

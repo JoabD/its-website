@@ -1,0 +1,57 @@
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-bold text-slate-900">Docentes</h1>
+  <shk-button variant="primary" (click)="drawerOpen.set(true)">+ Agregar profesor</shk-button>
+</div>
+
+<shk-add-teacher-drawer
+  [open]="drawerOpen()"
+  (close)="drawerOpen.set(false)"
+  (added)="refreshTick.set(refreshTick() + 1)"
+/>
+
+<div class="mt-4">
+  <input
+    type="search"
+    placeholder="Buscar por nombre o matrícula…"
+    class="shk-field w-64"
+    (input)="searchText.set($any($event.target).value)"
+  />
+</div>
+
+<shk-card class="mt-6 overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="text-slate-500">
+      <tr>
+        <th class="py-2">Matrícula</th>
+        <th class="py-2">Nombre</th>
+        <th class="py-2">Correo</th>
+        <th class="py-2">Rol</th>
+        <th class="py-2">Regiones</th>
+        <th class="py-2">Estatus</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (teacher of filteredTeachers(); track teacher.id) {
+        <tr class="border-t border-slate-100">
+          <td class="py-2 font-medium">{{ teacher.enrollmentNumber }}</td>
+          <td class="py-2">{{ teacher.fullName }}</td>
+          <td class="py-2 text-slate-500">{{ teacher.email ?? 'Sin correo' }}</td>
+          <td class="py-2">
+            <div class="flex flex-wrap items-center gap-1">
+              <shk-badge [tone]="teacher.role === 'Teacher' ? 'neutral' : 'success'">{{ roleLabel(teacher.role) }}</shk-badge>
+              @if (teacher.role !== 'Teacher') {
+                <shk-badge tone="neutral">+ Profesor</shk-badge>
+              }
+            </div>
+          </td>
+          <td class="py-2 text-slate-500">{{ teacher.teachingRegionNames.length > 0 ? teacher.teachingRegionNames.join(', ') : 'Sin región asignada' }}</td>
+          <td class="py-2"><shk-badge [tone]="teacher.status === 'Active' ? 'success' : 'neutral'">{{ statusLabel(teacher.status) }}</shk-badge></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="py-6 text-center text-slate-400">
+          {{ searchText() ? 'Sin docentes que coincidan con el filtro.' : 'Todavía no hay profesores registrados. Usa "+ Agregar profesor" para dar de alta al primero.' }}
+        </td></tr>
+      }
+    </tbody>
+  </table>
+</shk-card>

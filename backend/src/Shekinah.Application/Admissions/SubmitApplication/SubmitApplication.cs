@@ -15,13 +15,26 @@ public static class RecaptchaActions
     public const string SubmitApplication = "submit_application";
 }
 
+/// <summary>
+/// Where a Diploma applicant hands in their registration form (ADR-018). Hardcoded on purpose for
+/// the current cohort (client request, 2026-12): update these values for the next Diploma cohort.
+/// </summary>
+public static class DiplomaDelivery
+{
+    public const string ConventionDates = "del 24 al 27 de diciembre";
+    public const string StartDate = "12 de enero";
+    public const string ChurchAddress = "San Miguel 30, Morelos";
+    public const string ChurchMapUrl = "https://maps.app.goo.gl/GDBNw8f1A7gqRtki8";
+}
+
 /// <summary>RN-01: cualquier persona puede enviar una solicitud sin autenticarse — por eso lleva
 /// reCAPTCHA v3 (<see cref="RecaptchaToken"/>): es el endpoint anónimo más expuesto a spam/bots.</summary>
 [AllowAnonymousUseCase]
 public sealed record SubmitApplicationCommand(
     string FullName, string Email, string Phone, string? ChurchName, string? Area, string? Community,
     string? Municipality, string? State, string? StudyPurpose,
-    Modality Modality, string? RequestedRegionId, string? OnlineReason, string RecaptchaToken) : ICommand<SubmitApplicationResponse>;
+    Modality Modality, string? RequestedRegionId, string? OnlineReason, string RecaptchaToken,
+    string? DiplomaProgram = null) : ICommand<SubmitApplicationResponse>;
 
 public sealed record SubmitApplicationResponse(string ApplicationId, string Folio);
 
@@ -43,6 +56,9 @@ public sealed class SubmitApplicationCommandValidator : AbstractValidator<Submit
         RuleFor(x => x.StudyPurpose).MaximumLength(2000);
         RuleFor(x => x.RequestedRegionId).NotEmpty().When(x => x.Modality == Modality.Onsite)
             .WithMessage("Debe elegir una región presencial (RN-03).");
+        RuleFor(x => x.DiplomaProgram).NotEmpty().When(x => x.Modality == Modality.Diploma)
+            .WithMessage("Selecciona el diplomado al que deseas inscribirte.");
+        RuleFor(x => x.DiplomaProgram).MaximumLength(200);
         RuleFor(x => x.RecaptchaToken).NotEmpty()
             .WithMessage("Falta el token de reCAPTCHA.");
     }
@@ -102,7 +118,7 @@ public sealed class SubmitApplicationCommandHandler(
         var regionResult = Domain.Catalog.RegionAssignmentPolicy.Resolve(command.Modality, activeRegions, command.RequestedRegionId);
         if (regionResult.IsFailure) return Result.Failure<SubmitApplicationResponse>(regionResult.Error);
 
-        var modalityChoice = ModalityChoice.Create(command.Modality, regionResult.Value, command.OnlineReason);
+        var modalityChoice = ModalityChoice.Create(command.Modality, regionResult.Value, command.OnlineReason, command.DiplomaProgram);
         if (modalityChoice.IsFailure) return Result.Failure<SubmitApplicationResponse>(modalityChoice.Error);
 
         var sequence = await applications.GetNextLegacySequenceAsync(ct);
@@ -125,10 +141,8 @@ public sealed class SubmitApplicationCommandHandler(
         var fichaAttachments = new[] { fichaAttachment };
         var enrollmentRequestAttachment = new EmailAttachment(
             "Solicitud-de-inscripcion.pdf", "application/pdf",
-            requestDocumentsPdfGenerator.GenerateEnrollmentRequest(applicant.Value.FullName.FullName, modalityChoice.Value.Modality));
-        var pastoralRecommendationAttachment = new EmailAttachment(
-            "Recomendacion-pastoral.pdf", "application/pdf",
-            requestDocumentsPdfGenerator.GeneratePastoralRecommendation(applicant.Value.FullName.FullName));
+            requestDocumentsPdfGenerator.GenerateEnrollmentRequest(
+                applicant.Value.FullName.FullName, modalityChoice.Value.Modality, modalityChoice.Value.DiplomaProgram));
 
         var administrators = await administratorsSource.GetActiveAdministratorsAsync(ct);
         foreach (var admin in administrators)
@@ -148,25 +162,57 @@ public sealed class SubmitApplicationCommandHandler(
 
         // Confirmación al propio solicitante (plan de control escolar, fase 4): NUNCA lleva Cc
         // administrativo (IEmailSender: los correos personales no se copian a otra bandeja).
-        await emailSender.SendAsync(
-            applicant.Value.Email.Value,
-            $"Hemos recibido tu solicitud — folio {folio}",
-            $"""
-             <p>Hola {System.Net.WebUtility.HtmlEncode(applicant.Value.FullName.FullName)},</p>
-             <p>Confirmamos la recepción de tu solicitud de admisión al Instituto Teológico Shekinah, con folio <strong>{folio}</strong>.</p>
-             <p>Adjuntamos tu ficha de recepción, la solicitud de inscripción con tu nombre y el formato de recomendación pastoral con tu nombre.</p>
-             <p><strong>Para continuar tu proceso:</strong></p>
-             <ol>
-               <li>Imprime y firma la solicitud de inscripción.</li>
-               <li>Pide a tu pastor que complete y firme la recomendación pastoral.</li>
-               <li>Prepara copia de tu INE o identificación oficial, certificado de bautismo y, si aplica, certificado de matrimonio.</li>
-             </ol>
-             <p>Si elegiste modalidad presencial, entrega los formatos y documentos en tu sede. Si elegiste modalidad virtual, envía la documentación requerida a <a href="mailto:admin@institutoteologicoshekinah.com">admin@institutoteologicoshekinah.com</a>.</p>
-             <p>Conserva tu folio <strong>{folio}</strong> para cualquier seguimiento. Si tienes dudas, puedes responder a este correo.</p>
-             {ficha}
-             """,
-            ct,
-            attachments: [fichaAttachment, enrollmentRequestAttachment, pastoralRecommendationAttachment]);
+        var applicantName = System.Net.WebUtility.HtmlEncode(applicant.Value.FullName.FullName);
+        if (modalityChoice.Value.Modality == Modality.Diploma)
+        {
+            // ADR-018: a Diploma applicant only receives their "cédula de inscripción" (the same
+            // Ficha PDF every other registration gets, which already shows the chosen diploma) and
+            // where to hand it in — no list of required documents, no enrollment request and no
+            // pastoral recommendation (client request, 2026-12).
+            var diplomaProgram = System.Net.WebUtility.HtmlEncode(modalityChoice.Value.DiplomaProgram ?? "Diplomado");
+            await emailSender.SendAsync(
+                applicant.Value.Email.Value,
+                $"Hemos recibido tu solicitud — folio {folio}",
+                $"""
+                 <p>Hola {applicantName},</p>
+                 <p>Confirmamos la recepción de tu solicitud de inscripción al Diplomado <strong>{diplomaProgram}</strong> del Instituto Teológico Shekinah, con folio <strong>{folio}</strong>.</p>
+                 <p>Adjuntamos tu <strong>cédula de inscripción</strong>. Imprímela y entrégala en cualquiera de estas opciones:</p>
+                 <ul>
+                   <li>En el stand del <strong>Instituto Teológico Shekinah</strong> durante la Convención, {DiplomaDelivery.ConventionDates}.</li>
+                   <li>El día de inicio del Diplomado, <strong>{DiplomaDelivery.StartDate}</strong>, en <strong>{DiplomaDelivery.ChurchAddress}</strong> (<a href="{DiplomaDelivery.ChurchMapUrl}">ver ubicación de la iglesia</a>).</li>
+                 </ul>
+                 <p>Conserva tu folio <strong>{folio}</strong> para cualquier seguimiento. Si tienes dudas, puedes responder a este correo.</p>
+                 {ficha}
+                 """,
+                ct,
+                attachments: [fichaAttachment]);
+        }
+        else
+        {
+            var pastoralRecommendationAttachment = new EmailAttachment(
+                "Recomendacion-pastoral.pdf", "application/pdf",
+                requestDocumentsPdfGenerator.GeneratePastoralRecommendation(applicant.Value.FullName.FullName));
+
+            await emailSender.SendAsync(
+                applicant.Value.Email.Value,
+                $"Hemos recibido tu solicitud — folio {folio}",
+                $"""
+                 <p>Hola {applicantName},</p>
+                 <p>Confirmamos la recepción de tu solicitud de admisión al Instituto Teológico Shekinah, con folio <strong>{folio}</strong>.</p>
+                 <p>Adjuntamos tu ficha de recepción, la solicitud de inscripción con tu nombre y el formato de recomendación pastoral con tu nombre.</p>
+                 <p><strong>Para continuar tu proceso:</strong></p>
+                 <ol>
+                   <li>Imprime y firma la solicitud de inscripción.</li>
+                   <li>Pide a tu pastor que complete y firme la recomendación pastoral.</li>
+                   <li>Prepara copia de tu INE o identificación oficial, certificado de bautismo y, si aplica, certificado de matrimonio.</li>
+                 </ol>
+                 <p>Si elegiste modalidad presencial, entrega los formatos y documentos en tu sede. Si elegiste modalidad virtual, envía la documentación requerida a <a href="mailto:admin@institutoteologicoshekinah.com">admin@institutoteologicoshekinah.com</a>.</p>
+                 <p>Conserva tu folio <strong>{folio}</strong> para cualquier seguimiento. Si tienes dudas, puedes responder a este correo.</p>
+                 {ficha}
+                 """,
+                ct,
+                attachments: [fichaAttachment, enrollmentRequestAttachment, pastoralRecommendationAttachment]);
+        }
 
         return Result.Success(new SubmitApplicationResponse(applicationResult.Value.Id, folio));
     }
@@ -194,9 +240,18 @@ public sealed class SubmitApplicationCommandHandler(
             new("Estado", applicant.Address.State ?? string.Empty),
             new("Modalidad", modalityLabel),
             new("Región / Sede", modality.RegionName),
+        };
+
+        if (modality.DiplomaProgram is not null)
+        {
+            rows.Add(new("Diplomado", modality.DiplomaProgram));
+        }
+
+        rows.AddRange(new List<AdmissionFichaPdfRow>
+        {
             new("Iglesia", applicant.Church.Name),
             new("Propósito de estudio", applicant.StudyPurpose),
-        };
+        });
 
         return new AdmissionFichaPdfModel(folio, applicant.FullName.FullName, applicant.Email.Value, generatedAtUtc, rows);
     }

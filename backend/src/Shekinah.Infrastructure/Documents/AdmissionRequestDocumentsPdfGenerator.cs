@@ -16,7 +16,7 @@ public sealed class AdmissionRequestDocumentsPdfGenerator : IAdmissionRequestDoc
 
     static AdmissionRequestDocumentsPdfGenerator() => QuestPDF.Settings.License = LicenseType.Community;
 
-    public byte[] GenerateEnrollmentRequest(string applicantName, Modality modality) => GenerateDocument(
+    public byte[] GenerateEnrollmentRequest(string applicantName, Modality modality, string? diplomaProgram = null) => GenerateDocument(
         "SOLICITUD DE INGRESO AL INSTITUTO TEOLÓGICO SHEKINAH",
         content =>
         {
@@ -33,6 +33,14 @@ public sealed class AdmissionRequestDocumentsPdfGenerator : IAdmissionRequestDoc
                 text.Span("INSTITUTO TEOLÓGICO SHEKINAH.").Bold();
             });
             content.Item().PaddingTop(14).Text($"En su modalidad:   Presencial ({Check(modality == Modality.Onsite)})   Virtual ({Check(modality == Modality.Online)})   Diplomado ({Check(modality == Modality.Diploma)})");
+            if (modality == Modality.Diploma && !string.IsNullOrWhiteSpace(diplomaProgram))
+            {
+                content.Item().PaddingTop(8).Text(text =>
+                {
+                    text.Span("Diplomado: ");
+                    text.Span(diplomaProgram).Bold();
+                });
+            }
 
             content.Item().PaddingTop(24).Text(
                 "Me comprometo durante el tiempo que dure el periodo de estudios del INSTITUTO TEOLÓGICO SHEKINAH, " +

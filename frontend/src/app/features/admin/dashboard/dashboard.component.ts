@@ -37,49 +37,8 @@ const ICONS = {
 @Component({
   selector: 'shk-dashboard',
   imports: [RouterLink],
-  template: `
-    <h1 class="text-2xl font-bold text-slate-900">
-      Bienvenido{{ auth.user()?.fullName ? ', ' + auth.user()?.fullName : '' }}
-    </h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Rol: {{ auth.role() ? roleLabel(auth.role()!) : '—' }}
-    </p>
-
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      @for (link of links(); track link.routerLink) {
-        <a
-          [routerLink]="link.routerLink"
-          class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-[var(--shk-color-surface)]
-                 p-6 shadow-[0_2px_16px_rgba(26,39,68,0.06)] transition-all duration-300
-                 hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_12px_32px_rgba(26,39,68,0.14)]"
-        >
-          <span
-            class="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r
-                   from-[var(--shk-color-accent)] to-[var(--shk-color-accent-dark)] transition-transform duration-300 group-hover:scale-x-100"
-          ></span>
-
-          <span
-            class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--shk-color-primary)]/[0.07]
-                   text-[var(--shk-color-primary)] transition-colors duration-300 group-hover:bg-[var(--shk-color-accent)]/15 group-hover:text-[var(--shk-color-accent-dark)]"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5.5 w-5.5">
-              <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="link.icon" />
-            </svg>
-          </span>
-
-          <span class="mt-4 font-[var(--shk-font-heading)] text-base font-semibold text-slate-900">{{ link.title }}</span>
-          <span class="mt-1 text-sm leading-relaxed text-slate-500">{{ link.description }}</span>
-
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--shk-color-primary)] transition-colors group-hover:text-[var(--shk-color-accent-dark)]">
-            Ir
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
-            </svg>
-          </span>
-        </a>
-      }
-    </div>
-  `,
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
   protected readonly auth = inject(AuthStore);

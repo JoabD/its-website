@@ -23,9 +23,9 @@ nivel, no reemplaza esa fuente generada desde el código.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/admissions/applications` | Público. Envía una solicitud de un paso: `{ fullName, email, phone, modality, requestedRegionId, churchName?, area?, community?, municipality?, state?, studyPurpose?, recaptchaToken }`. Nombre, correo, teléfono, modalidad y reCAPTCHA son obligatorios; `requestedRegionId` es obligatorio para modalidad presencial. Devuelve `{ applicationId, folio }`. |
+| POST | `/admissions/applications` | Público. Envía una solicitud de un paso: `{ fullName, email, phone, modality, requestedRegionId, diplomaProgram?, churchName?, area?, community?, municipality?, state?, studyPurpose?, recaptchaToken }`. Nombre, correo, teléfono, modalidad y reCAPTCHA son obligatorios; `requestedRegionId` es obligatorio para modalidad presencial; `diplomaProgram` es obligatorio para modalidad `Diploma` y debe ser uno de `DiplomaPrograms.All` (hoy solo `"Consejería y Psicología Pastoral"`; si no, 400 `ModalityChoice.DiplomaProgramRequired`/`UnknownDiplomaProgram`), se ignora en otras modalidades (ADR-018). Devuelve `{ applicationId, folio }`. |
 | GET 🔒👑 Admin | `/admissions/applications?status&search&page&pageSize` | Bandeja paginada. |
-| GET 🔒👑 Admin | `/admissions/applications/{id}` | Detalle completo. |
+| GET 🔒👑 Admin | `/admissions/applications/{id}` | Detalle completo. Incluye `diplomaProgram` (null salvo modalidad Diplomado, ADR-018). |
 | POST 🔒👑 Admin | `/admissions/applications/{id}/approve` | RN-01: una solicitud decidida es inmutable. |
 | POST 🔒👑 Admin | `/admissions/applications/{id}/reject` | `{ reason }`. |
 
@@ -39,6 +39,14 @@ nivel, no reemplaza esa fuente generada desde el código.
 | POST 🔒👑 Admin | `/catalog/subjects` | Alta de materia. |
 | PUT 🔒👑 Admin | `/catalog/subjects/{id}/syllabus` | Publica/actualiza el PDF del temario. |
 | DELETE 🔒👑 Admin | `/catalog/subjects/{id}` | Baja de materia. |
+
+## Calendario (`/calendar`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/calendar?from&to` | Público (`.AllowAnonymous()`, ADR-020). Eventos desde `from` (por defecto, hoy en hora de México) hasta `to` (opcional). Devuelve `[{ id, title, description, startAtUtc, endAtUtc, regionId, regionName }]`. |
+| POST 🔒👑 Admin/RegionalCoordinator/RegionalSecretary | `/calendar` | Crea un evento. 201 con `{ calendarEventId }`. |
+| DELETE 🔒👑 Admin/RegionalCoordinator/RegionalSecretary | `/calendar/{id}` | Elimina un evento. |
 
 ## Académico (`/academic`) 🔒
 

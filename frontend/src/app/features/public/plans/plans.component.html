@@ -1,0 +1,118 @@
+<section id="hero">
+  <div class="contenedor">
+    <div class="hero-contenido">
+      <span class="eyebrow">Programa Académico</span>
+      <h1>Planes de Estudio</h1>
+      <p>
+        Un recorrido formativo de seis cuatrimestres y un diplomado final, diseñado para preparar
+        siervos fieles, capacitados y comprometidos con la obra del Señor.
+      </p>
+      <div class="hero-botones">
+        <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+        <a href="#malla" class="btn btn-secundario"><i class="bi bi-diagram-3"></i> Ver mapa curricular</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="contenedor">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icono"><i class="bi bi-calendar3"></i></div>
+        <h3>6 Cuatrimestres</h3>
+        <p>Formación teológica progresiva, organizada por niveles.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icono"><i class="bi bi-mortarboard"></i></div>
+        <h3>1 Diplomado</h3>
+        <p>Etapa final de especialización y práctica ministerial.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icono"><i class="bi bi-clock-history"></i></div>
+        <h3>20 Semanas</h3>
+        <p>Duración del diplomado que cierra el programa.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icono"><i class="bi bi-book"></i></div>
+        <h3>28 Materias</h3>
+        <p>Áreas de estudio bíblico, teológico y ministerial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="malla">
+  <div class="contenedor">
+    <div class="seccion-cabecera">
+      <span class="eyebrow">Mapa Curricular</span>
+      <h2>Un camino formativo paso a paso</h2>
+      <p>
+        Cada cuatrimestre construye sobre el anterior, combinando fundamentos bíblicos, teología
+        sistemática y preparación para el servicio.
+      </p>
+      <p style="margin-top: 22px;">
+        <a
+          routerLink="/programas"
+          class="btn btn-secundario"
+          style="color:#1a2744;border-color:rgba(26,39,68,0.25);display:inline-flex;"
+        >
+          <i class="bi bi-file-earmark-arrow-down"></i> Descargar programas por materia
+        </a>
+      </p>
+    </div>
+
+    <div class="planes-grid">
+      @for (cuatrimestre of cuatrimestres; track cuatrimestre.numero) {
+        <div class="plan-card">
+          <div class="plan-numero">{{ cuatrimestre.numero }}</div>
+          <h3>{{ cuatrimestre.titulo }}</h3>
+          <ul class="lista-check">
+            @for (materia of cuatrimestre.materias; track materia) {
+              <li><i class="bi bi-check-lg"></i> {{ materia }}.</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="diplomado">
+  <div class="contenedor">
+    <div class="diplomado-cabecera">
+      <span class="eyebrow">Etapa final</span>
+      <h2>Diplomado en Formación Ministerial</h2>
+      <p>
+        La culminación del programa: veinte semanas de profundización teológica y práctica
+        ministerial para consolidar el llamado al servicio.
+      </p>
+    </div>
+
+    <div class="diplomado-caja">
+      <div class="pill"><i class="bi bi-clock-history"></i> Duración: 20 semanas</div>
+      <ul class="diplomado-lista">
+        @for (materia of diplomadoMaterias; track materia) {
+          <li><i class="bi bi-check-lg"></i> {{ materia }}.</li>
+        }
+      </ul>
+      <div class="diplomado-caja-pie">
+        <a routerLink="/inscripcion" class="btn btn-primario">
+          <i class="bi bi-journal-check"></i> Inscríbete al Diplomado
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta-final">
+  <div class="contenedor">
+    <div class="cta-caja">
+      <div>
+        <h2>¿Listo para comenzar tu formación bíblica?</h2>
+        <p>Inscríbete hoy y da el siguiente paso en tu preparación ministerial.</p>
+      </div>
+      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+    </div>
+  </div>
+</section>

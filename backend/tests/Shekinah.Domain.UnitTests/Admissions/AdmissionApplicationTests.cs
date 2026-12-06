@@ -57,6 +57,44 @@ public class AdmissionApplicationTests
         result.Error.Code.ShouldBe("ModalityChoice.RegionMismatch");
     }
 
+    private static Region DiplomaRegion() => Region.Create(Guid.NewGuid().ToString(), 4, "Diplomado", [Modality.Diploma]).Value;
+
+    [Fact(DisplayName = "RN_02_Diplomado_requiere_elegir_diplomado")]
+    public void RN_02_Diplomado_requiere_elegir_diplomado()
+    {
+        var result = ModalityChoice.Create(Modality.Diploma, DiplomaRegion(), null, null);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("ModalityChoice.DiplomaProgramRequired");
+    }
+
+    [Fact(DisplayName = "RN_02_Diplomado_desconocido_es_rechazado")]
+    public void RN_02_Diplomado_desconocido_es_rechazado()
+    {
+        var result = ModalityChoice.Create(Modality.Diploma, DiplomaRegion(), null, "Diplomado inexistente");
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("ModalityChoice.UnknownDiplomaProgram");
+    }
+
+    [Fact(DisplayName = "RN_02_Diplomado_valido_se_guarda_con_nombre_canonico")]
+    public void RN_02_Diplomado_valido_se_guarda_con_nombre_canonico()
+    {
+        var result = ModalityChoice.Create(Modality.Diploma, DiplomaRegion(), null, "  consejería y psicología pastoral ");
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.DiplomaProgram.ShouldBe(DiplomaPrograms.PastoralCounselingAndPsychology);
+    }
+
+    [Fact(DisplayName = "RN_02_Modalidad_no_diplomado_ignora_diplomado")]
+    public void RN_02_Modalidad_no_diplomado_ignora_diplomado()
+    {
+        var result = ModalityChoice.Create(Modality.Onsite, OnsiteRegion(), null, DiplomaPrograms.PastoralCounselingAndPsychology);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.DiplomaProgram.ShouldBeNull();
+    }
+
     [Fact(DisplayName = "RN_06_Rechazar_solicitud_no_crea_usuario")]
     public void RN_06_Rechazar_no_crea_usuario()
     {

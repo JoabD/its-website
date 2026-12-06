@@ -12,48 +12,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 @Component({
   selector: 'shk-my-profile',
   imports: [ReactiveFormsModule, CardComponent, ButtonComponent],
-  template: `
-    <h1 class="font-[var(--shk-font-heading)] text-2xl font-bold text-[var(--shk-color-primary)]">Mi información</h1>
-
-    <shk-card class="mt-6 max-w-xl">
-      <dl class="grid grid-cols-2 gap-4 text-sm text-slate-600">
-        <div><dt class="font-semibold text-slate-500">Matrícula</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.enrollmentNumber }}</dd></div>
-        <div><dt class="font-semibold text-slate-500">Región</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.regionName ?? '—' }}</dd></div>
-        <div><dt class="font-semibold text-slate-500">Cuatrimestre</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.currentTerm ?? '—' }}</dd></div>
-      </dl>
-
-      <form [formGroup]="form" class="mt-6 space-y-4 border-t border-slate-100 pt-6" (ngSubmit)="submit()">
-        <label class="flex flex-col gap-1.5 text-sm">
-          <span class="font-medium text-slate-700">Correo electrónico</span>
-          <input formControlName="email" type="email" class="shk-field" />
-        </label>
-        <label class="flex flex-col gap-1.5 text-sm">
-          <span class="font-medium text-slate-700">Teléfono</span>
-          <input formControlName="phone" class="shk-field" />
-        </label>
-        <shk-button type="submit" [loading]="saving()" [disabled]="form.invalid">Guardar cambios</shk-button>
-      </form>
-    </shk-card>
-  `,
-  styles: [
-    `
-    .shk-field {
-      border-radius: 0.75rem;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      padding: 0.625rem 1rem;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .shk-field:focus {
-      outline: none;
-      border-color: var(--shk-color-accent);
-      box-shadow: 0 0 0 3px rgba(200,162,80,0.25);
-    }
-    `,
-  ],
+  templateUrl: './my-profile.component.html',
+  styleUrl: './my-profile.component.css',
 })
 export class MyProfileComponent {
   private readonly fb = inject(NonNullableFormBuilder);

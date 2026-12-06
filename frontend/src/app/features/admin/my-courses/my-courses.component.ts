@@ -11,36 +11,8 @@ import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
 @Component({
   selector: 'shk-my-courses',
   imports: [CardComponent, BadgeComponent],
-  template: `
-    <h1 class="text-2xl font-bold text-slate-900">Mis materias</h1>
-
-    <shk-card class="mt-6">
-      <table class="w-full text-left text-sm">
-        <thead class="text-slate-500">
-          <tr><th class="py-2">Materia</th><th class="py-2">Profesor</th><th class="py-2">Región</th><th class="py-2">Periodo</th><th class="py-2">Calificación</th></tr>
-        </thead>
-        <tbody>
-          @for (course of courses(); track course.offeringId) {
-            <tr class="border-t border-slate-100">
-              <td class="py-2 font-medium">{{ course.subjectName }}</td>
-              <td class="py-2">{{ course.teacherName }}</td>
-              <td class="py-2">{{ course.regionName }}</td>
-              <td class="py-2">{{ course.periodCode }}</td>
-              <td class="py-2">
-                @if (course.grade !== null) {
-                  <shk-badge [tone]="course.grade >= 6 ? 'success' : 'danger'">{{ course.grade }}</shk-badge>
-                } @else {
-                  <shk-badge tone="neutral">Sin calificar</shk-badge>
-                }
-              </td>
-            </tr>
-          } @empty {
-            <tr><td colspan="5" class="py-6 text-center text-slate-400">Sin materias inscritas en este periodo.</td></tr>
-          }
-        </tbody>
-      </table>
-    </shk-card>
-  `,
+  templateUrl: './my-courses.component.html',
+  styleUrl: './my-courses.component.css',
 })
 export class MyCoursesComponent {
   private readonly api = inject(ApiClient);
