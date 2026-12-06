@@ -1,0 +1,8 @@
+.shk-field {
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+}
+.shk-field:focus { outline: none; border-color: var(--shk-color-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--shk-color-accent) 30%, transparent); }

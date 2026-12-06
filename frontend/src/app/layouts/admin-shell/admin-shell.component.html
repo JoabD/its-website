@@ -1,0 +1,148 @@
+<div class="flex min-h-screen bg-slate-50">
+  <!-- Overlay móvil al abrir el sidebar -->
+  @if (sidebarOpen()) {
+    <div class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-[linear-gradient(180deg,var(--shk-color-primary),var(--shk-color-primary-dark))]
+           text-white transition-transform duration-200 lg:static lg:translate-x-0"
+    [class.-translate-x-full]="!sidebarOpen()"
+  >
+    <div class="flex items-center gap-3 px-5 py-6">
+      <img src="/img/shekina-logo.png" alt="Logo" class="h-9 w-9 rounded-full bg-white/10 object-contain p-1" />
+      <div class="leading-tight">
+        <div class="font-[var(--shk-font-heading)] text-sm font-bold">Instituto Shekinah</div>
+        <div class="text-[11px] uppercase tracking-wide text-[var(--shk-color-accent-light)]">Panel de control escolar</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+      @for (group of visibleGroups(); track group.label ?? '$root') {
+        <div>
+          @if (group.label) {
+            <div class="px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">{{ group.label }}</div>
+          }
+          <div class="space-y-1">
+            @for (item of group.items; track item.path) {
+              <a
+                [routerLink]="item.path"
+                [routerLinkActiveOptions]="{ exact: item.path === '/admin' }"
+                routerLinkActive="bg-white/10 text-white shadow-inner"
+                class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+                (click)="sidebarOpen.set(false)"
+              >
+                <i class="bi {{ item.icon }} text-base text-[var(--shk-color-accent-light)] group-hover:text-[var(--shk-color-accent)]"></i>
+                {{ item.label }}
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </nav>
+
+    <div class="border-t border-white/10 px-3 py-4">
+      <a
+        routerLink="/"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
+      >
+        <i class="bi bi-box-arrow-left text-base text-[var(--shk-color-accent-light)]"></i>
+        Volver al sitio público
+      </a>
+    </div>
+  </aside>
+
+  <div class="flex min-h-screen flex-1 flex-col lg:pl-0">
+    <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+          (click)="sidebarOpen.set(true)"
+          aria-label="Abrir menú"
+        >
+          <i class="bi bi-list text-xl"></i>
+        </button>
+        <div>
+          <div class="font-[var(--shk-font-heading)] text-base font-bold text-slate-900">{{ pageTitle() }}</div>
+          <div class="text-xs text-slate-400">Instituto Teológico Shekinah</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          routerLink="/"
+          class="hidden items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--shk-color-accent)] hover:text-[var(--shk-color-primary)] sm:flex"
+        >
+          <i class="bi bi-globe2"></i> Ver sitio público
+        </a>
+
+        <div class="relative" #userMenuEl>
+          <button
+            type="button"
+            class="flex items-center gap-2 rounded-full border border-slate-200 py-1.5 pl-1.5 pr-3 text-sm transition hover:border-[var(--shk-color-accent)]"
+            (click)="userMenuOpen.set(!userMenuOpen())"
+          >
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-[var(--shk-color-primary)] text-xs font-bold text-white">
+              {{ initials() }}
+            </span>
+            <span class="hidden text-left leading-tight sm:block">
+              <span class="block text-sm font-medium text-slate-800">{{ auth.user()?.fullName ?? 'Mi cuenta' }}</span>
+              <span class="block text-[11px] text-slate-400">{{ auth.role() ? roleLabel(auth.role()!) : '' }}</span>
+            </span>
+            <i class="bi bi-chevron-down text-xs text-slate-400"></i>
+          </button>
+
+          @if (userMenuOpen()) {
+            <div class="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+              <div class="border-b border-slate-100 px-4 py-3 sm:hidden">
+                <div class="text-sm font-medium text-slate-800">{{ auth.user()?.fullName ?? 'Mi cuenta' }}</div>
+                <div class="text-xs text-slate-400">{{ auth.role() ? roleLabel(auth.role()!) : '' }}</div>
+              </div>
+              <a routerLink="/admin/cambiar-password" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50" (click)="userMenuOpen.set(false)">
+                <i class="bi bi-key text-slate-400"></i> Cambiar contraseña
+              </a>
+              <a routerLink="/" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 sm:hidden" (click)="userMenuOpen.set(false)">
+                <i class="bi bi-globe2 text-slate-400"></i> Ver sitio público
+              </a>
+              <button
+                type="button"
+                class="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+                (click)="logout()"
+              >
+                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 pb-20 sm:p-6 lg:pb-6">
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- Barra de pestañas inferior — solo móvil/tablet angosto (lg:hidden), a un toque del
+       pulgar. Los primeros accesos visibles del rol actual + "Más" para el resto (reabre el
+       sidebar de siempre). safe-area-inset ya lo maneja ion-tab-bar por su cuenta (notch/home
+       indicator de iOS). -->
+  <ion-tab-bar class="fixed inset-x-0 bottom-0 z-30 lg:hidden" style="--background: var(--shk-color-primary-dark); --border: none">
+    @for (item of mobileTabs(); track item.path) {
+      <ion-tab-button
+        [routerLink]="item.path"
+        [routerLinkActiveOptions]="{ exact: item.path === '/admin' }"
+        routerLinkActive="text-[var(--shk-color-accent)]"
+        class="text-white/60"
+        style="--color: inherit; --color-selected: var(--shk-color-accent)"
+      >
+        <i class="bi {{ item.icon }} text-lg"></i>
+        <span class="mt-0.5 text-[10px]">{{ item.label }}</span>
+      </ion-tab-button>
+    }
+    <ion-tab-button (click)="sidebarOpen.set(true)" class="text-white/60" style="--color: inherit">
+      <i class="bi bi-grid-3x3-gap text-lg"></i>
+      <span class="mt-0.5 text-[10px]">Más</span>
+    </ion-tab-button>
+  </ion-tab-bar>
+</div>

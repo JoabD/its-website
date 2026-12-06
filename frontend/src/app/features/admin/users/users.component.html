@@ -1,0 +1,131 @@
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-bold text-slate-900">Usuarios</h1>
+  <shk-button variant="primary" (click)="drawerOpen.set(true)">Agregar usuario</shk-button>
+</div>
+
+<p class="mt-2 text-sm text-slate-500">
+  Alta y administración de cuentas de personal (administradores, docentes, coordinación regional). Para alumnos usa "Alumnos".
+</p>
+
+<shk-add-user-drawer
+  [open]="drawerOpen()"
+  (close)="drawerOpen.set(false)"
+  (added)="refreshTick.update(n => n + 1)"
+/>
+
+<shk-edit-user-drawer
+  [open]="editingUser() !== null"
+  [user]="editingUser()"
+  (close)="editingUser.set(null)"
+  (updated)="refreshTick.update(n => n + 1)"
+/>
+
+<div class="mt-4 flex flex-wrap gap-3">
+  <input
+    type="search"
+    placeholder="Buscar por nombre o matrícula…"
+    class="shk-field w-64"
+    (input)="searchText.set($any($event.target).value)"
+  />
+  <select class="shk-field" (change)="roleFilter.set($any($event.target).value || null)">
+    <option value="">Todos los roles</option>
+    @for (role of roleFilterOptions; track role) {
+      <option [value]="role">{{ roleLabel(role) }}</option>
+    }
+  </select>
+</div>
+
+<shk-card class="mt-6 overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="text-slate-500">
+      <tr>
+        <th class="py-2">Matrícula</th>
+        <th class="py-2">Nombre</th>
+        <th class="py-2">Correo</th>
+        <th class="py-2">Rol</th>
+        <th class="py-2">Región</th>
+        <th class="py-2">Estatus</th>
+        <th class="py-2"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of filteredUsers(); track user.id) {
+        <tr class="border-t border-slate-100">
+          <td class="py-2 font-medium">{{ user.enrollmentNumber }}</td>
+          <td class="py-2">
+            {{ user.fullName }}
+            @if (isSelf(user)) {
+              <shk-badge tone="neutral" class="ml-1.5">Tú</shk-badge>
+            }
+          </td>
+          <td class="py-2 text-slate-500">{{ user.email }}</td>
+          <td class="py-2">{{ roleLabel(user.role) }}</td>
+          <td class="py-2">{{ user.regionName ?? '—' }}</td>
+          <td class="py-2"><shk-badge [tone]="user.status === 'Active' ? 'success' : 'neutral'">{{ user.status }}</shk-badge></td>
+          <td class="py-2">
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              <button
+                type="button"
+                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                [disabled]="isSelf(user)"
+                [title]="isSelf(user) ? 'No puedes editarte a ti mismo aquí.' : 'Editar usuario'"
+                (click)="editingUser.set(user)"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                [disabled]="isSelf(user) || resettingId() === user.id"
+                [title]="isSelf(user) ? 'No puedes restablecer tu propia contraseña aquí — usa Cambiar contraseña.' : 'Restablecer contraseña'"
+                (click)="resetPassword(user)"
+              >
+                {{ resettingId() === user.id ? 'Restableciendo…' : 'Restablecer contraseña' }}
+              </button>
+              <button
+                type="button"
+                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                [disabled]="isSelf(user) || statusUpdatingId() === user.id"
+                [title]="isSelf(user) ? 'No puedes inhabilitarte a ti mismo.' : (user.status === 'Active' ? 'Inhabilitar' : 'Activar')"
+                (click)="toggleStatus(user)"
+              >
+                {{ statusUpdatingId() === user.id ? 'Guardando…' : (user.status === 'Active' ? 'Inhabilitar' : 'Activar') }}
+              </button>
+              <button
+                type="button"
+                class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                [disabled]="isSelf(user) || deletingId() === user.id"
+                [title]="isSelf(user) ? 'No puedes eliminar tu propio usuario.' : 'Eliminar usuario'"
+                (click)="deleteUser(user)"
+              >
+                {{ deletingId() === user.id ? 'Eliminando…' : 'Eliminar' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="py-6 text-center text-slate-400">Sin usuarios que coincidan con el filtro.</td></tr>
+      }
+    </tbody>
+  </table>
+</shk-card>
+
+@if (lastResetPassword(); as reset) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4" (click)="lastResetPassword.set(null)">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl" (click)="$event.stopPropagation()">
+      <h2 class="text-lg font-bold text-slate-900">Contraseña restablecida</h2>
+      <p class="mt-1 text-sm text-slate-500">Compártela por un medio seguro — deberá cambiarla al iniciar sesión. También se le notificó por correo.</p>
+      <div class="mt-4 flex items-center gap-2">
+        <code class="flex-1 rounded-lg bg-slate-50 px-3 py-2 font-mono text-sm text-slate-800">{{ reset.temporaryPassword }}</code>
+        <button
+          type="button"
+          class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+          (click)="copyPassword(reset.temporaryPassword)"
+        >
+          {{ copied() ? 'Copiado' : 'Copiar' }}
+        </button>
+      </div>
+      <shk-button variant="primary" class="mt-5 block w-full [&>button]:w-full" (click)="lastResetPassword.set(null)">Listo</shk-button>
+    </div>
+  </div>
+}

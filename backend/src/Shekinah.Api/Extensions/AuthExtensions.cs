@@ -9,8 +9,10 @@ public static class AuthExtensions
 {
     /// <summary>
     /// Hallazgo de auditoría #1: en la API nueva todo endpoint es [Authorize] por defecto
-    /// (fallback policy). El acceso anónimo es una excepción explícita vía RequireAuthorization()
-    /// omitido + [AllowAnonymousUseCase] en el Command/Query correspondiente (AuthorizationBehavior).
+    /// (fallback policy). El acceso anónimo es una excepción explícita que necesita DOS cosas:
+    /// <c>.AllowAnonymous()</c> en el endpoint (omitir RequireAuthorization() NO basta: la fallback
+    /// policy aplica justo a los endpoints sin metadatos de autorización — ver ADR-020) +
+    /// [AllowAnonymousUseCase] en el Command/Query correspondiente (AuthorizationBehavior).
     /// </summary>
     public static IServiceCollection AddShekinahAuth(this IServiceCollection services, IConfiguration configuration)
     {

@@ -20,53 +20,8 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 @Component({
   selector: 'shk-announcements',
   imports: [CardComponent, ButtonComponent, ReactiveFormsModule, DatePipe],
-  template: `
-    <h1 class="text-2xl font-bold text-slate-900">Avisos</h1>
-
-    @if (auth.role() === 'Administrator') {
-      <shk-card class="mt-6">
-        <form [formGroup]="form" class="space-y-3" (ngSubmit)="submit()">
-          <label class="flex flex-col gap-1.5 text-sm">
-            <span class="font-medium text-slate-700">Título</span>
-            <input formControlName="title" type="text" class="shk-field" placeholder="Ej. Suspensión de clases" />
-          </label>
-          <label class="flex flex-col gap-1.5 text-sm">
-            <span class="font-medium text-slate-700">Contenido</span>
-            <textarea formControlName="body" rows="4" class="shk-field" placeholder="Detalle del aviso…"></textarea>
-          </label>
-          <p class="text-xs text-slate-500">Se enviará por correo a todos los docentes activos.</p>
-          <shk-button type="submit" [loading]="publishing()" [disabled]="form.invalid">Publicar aviso</shk-button>
-        </form>
-      </shk-card>
-    }
-
-    <div class="mt-6 space-y-4">
-      @for (item of announcements(); track item.id) {
-        <shk-card>
-          <div class="flex items-start justify-between gap-4">
-            <h2 class="font-semibold text-slate-900">{{ item.title }}</h2>
-            <span class="shrink-0 text-xs text-slate-400">{{ item.publishedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
-          </div>
-          <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ item.body }}</p>
-        </shk-card>
-      } @empty {
-        <p class="py-6 text-center text-slate-400">Sin avisos publicados todavía.</p>
-      }
-    </div>
-  `,
-  styles: [
-    `
-    .shk-field {
-      border-radius: 0.5rem;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
-      width: 100%;
-    }
-    .shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
-    `,
-  ],
+  templateUrl: './announcements.component.html',
+  styleUrl: './announcements.component.css',
 })
 export class AnnouncementsComponent {
   private readonly fb = inject(NonNullableFormBuilder);

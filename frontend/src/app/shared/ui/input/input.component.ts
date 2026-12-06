@@ -5,26 +5,8 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
   selector: 'shk-input',
   imports: [FormsModule],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: InputComponent, multi: true }],
-  template: `
-    <label class="flex flex-col gap-1.5 text-sm">
-      @if (label()) {
-        <span class="font-medium text-slate-700">{{ label() }}@if (required()) { <span class="text-[var(--shk-color-accent-dark)]">*</span> }</span>
-      }
-      <input
-        class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm transition
-               placeholder:text-slate-400
-               focus:border-[var(--shk-color-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--shk-color-accent)]/30"
-        [type]="type()"
-        [placeholder]="placeholder()"
-        [ngModel]="value"
-        (ngModelChange)="onChange($event)"
-        (blur)="onTouched()"
-      />
-      @if (error()) {
-        <span class="text-xs text-red-600">{{ error() }}</span>
-      }
-    </label>
-  `,
+  templateUrl: './input.component.html',
+  styleUrl: './input.component.css',
 })
 export class InputComponent implements ControlValueAccessor {
   readonly label = input<string>('');

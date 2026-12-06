@@ -22,85 +22,8 @@ import { SwipeToCloseDirective } from '../../../shared/gestures/swipe-to-close.d
 @Component({
   selector: 'shk-edit-user-drawer',
   imports: [ButtonComponent, InputComponent, FormsModule, SwipeToCloseDirective],
-  template: `
-    @if (open()) {
-      <div class="fixed inset-0 z-40 flex justify-end" (keydown.escape)="close.emit()">
-        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" (click)="close.emit()"></div>
-
-        <aside
-          #panel
-          shkSwipeToClose
-          (swipeClose)="close.emit()"
-          class="relative flex h-full w-full max-w-xl flex-col bg-[var(--shk-color-surface)] shadow-2xl focus:outline-none"
-          role="dialog"
-          aria-modal="true"
-          tabindex="-1"
-        >
-          @if (user(); as u) {
-            <header class="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
-              <div>
-                <h2 class="text-xl font-bold text-slate-900">Editar usuario</h2>
-                <p class="mt-1 text-sm text-slate-500">Matrícula {{ u.enrollmentNumber }} · {{ u.role }}</p>
-              </div>
-              <button
-                type="button"
-                class="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-                aria-label="Cerrar"
-                (click)="close.emit()"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </header>
-
-            <div class="flex-1 overflow-y-auto px-6 py-5">
-              <div class="space-y-4">
-                <shk-input label="Nombre completo" [required]="true" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" [ngModelOptions]="{standalone: true}" />
-                <shk-input label="Correo" type="email" [required]="true" [ngModel]="email()" (ngModelChange)="email.set($event)" [ngModelOptions]="{standalone: true}" />
-                <shk-input label="Teléfono" [required]="true" [ngModel]="phone()" (ngModelChange)="phone.set($event)" [ngModelOptions]="{standalone: true}" />
-
-                <div class="rounded-xl border border-dashed border-slate-300 p-4">
-                  <shk-input
-                    label="Nueva contraseña (opcional)"
-                    type="text"
-                    placeholder="Déjalo vacío para no cambiarla"
-                    [ngModel]="newPassword()"
-                    (ngModelChange)="newPassword.set($event)"
-                    [ngModelOptions]="{standalone: true}"
-                  />
-                  <p class="mt-1.5 text-xs leading-relaxed text-slate-500">
-                    Se guarda tal como la escribas (mínimo 8 caracteres) — no es temporal, el usuario no tendrá que cambiarla.
-                    Al guardar se le envía por correo junto con el resto de su información.
-                  </p>
-                </div>
-
-                @if (error()) {
-                  <p class="text-sm text-red-600">{{ error() }}</p>
-                }
-              </div>
-            </div>
-
-            <footer class="flex flex-col-reverse gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
-              <shk-button variant="ghost" (click)="close.emit()">Cancelar</shk-button>
-              <shk-button variant="primary" [loading]="submitting()" (click)="submit()">Guardar cambios</shk-button>
-            </footer>
-          }
-        </aside>
-      </div>
-    }
-  `,
-  styles: [
-    `
-    .shk-field {
-      border-radius: 0.75rem;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      padding: 0.625rem 1rem;
-      font-size: 0.875rem;
-    }
-    `,
-  ],
+  templateUrl: './edit-user-drawer.component.html',
+  styleUrl: './edit-user-drawer.component.css',
 })
 export class EditUserDrawerComponent {
   private readonly api = inject(ApiClient);

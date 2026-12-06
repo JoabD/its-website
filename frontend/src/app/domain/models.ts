@@ -31,6 +31,13 @@ export const MODALITY_LABELS: Record<Modality, string> = {
 };
 
 /**
+ * Diplomados offered in the public admission form when modality is 'Diploma' (ADR-018).
+ * Hardcoded on purpose for now; must match `DiplomaPrograms.All` in the backend Domain, which
+ * rejects any other value.
+ */
+export const DIPLOMA_PROGRAMS: readonly string[] = ['Consejería y Psicología Pastoral'];
+
+/**
  * Plan de estudios del alumno (distinto de la clasificación de materias del currículo):
  * Cuatrimestral (RN de producto: toda solicitud pública aprobada entra así, cuatrimestre 1) o
  * Semestral (solo asignable al dar de alta manualmente o por Excel). Por ahora es solo

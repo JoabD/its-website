@@ -48,7 +48,11 @@ public static class AdmissionApplicationMapper
         if (applicant.IsFailure) return Result.Failure<AdmissionApplication>(applicant.Error);
 
         var modality = legacy.Diplomado ? Modality.Diploma : legacy.Virtual1 ? Modality.Online : Modality.Onsite;
-        var modalityChoice = ModalityChoice.Create(modality, region, legacy.MotivoVirtual);
+        // Legacy Diploma rows never captured which diploma program; Rehydrate keeps them loadable
+        // without the "program required" rule that Create enforces for new applications (ADR-018).
+        var modalityChoice = modality == Modality.Diploma
+            ? Result.Success(ModalityChoice.Rehydrate(modality, region.Id, region.LegacyCode, region.Name, null, null))
+            : ModalityChoice.Create(modality, region, legacy.MotivoVirtual);
         if (modalityChoice.IsFailure) return Result.Failure<AdmissionApplication>(modalityChoice.Error);
 
         var application = AdmissionApplication.Submit(newId, folio, applicant.Value, modalityChoice.Value, [], clock);

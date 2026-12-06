@@ -28,70 +28,8 @@ const ALL_MODALITIES: ModalityDto[] = ['Onsite', 'Online', 'Diploma'];
 @Component({
   selector: 'shk-regions-settings',
   imports: [CardComponent, ButtonComponent],
-  template: `
-    <h1 class="text-2xl font-bold text-slate-900">Configuración · Regiones</h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Ajusta qué modalidades ofrece cada región y su abreviatura para la matrícula (ITS/{{ '{' }}Abreviatura{{ '}' }}/consecutivo).
-    </p>
-
-    <div class="mt-6 grid gap-4">
-      @for (region of drafts(); track region.id) {
-        <shk-card>
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div class="font-[var(--shk-font-heading)] text-base font-semibold text-slate-900">{{ region.name }}</div>
-              <div class="mt-1 text-xs text-slate-400">Código legado {{ region.code }}</div>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <label class="text-xs font-medium text-slate-500" [for]="'abbr-' + region.id">Abreviatura</label>
-              <input
-                [id]="'abbr-' + region.id"
-                type="text"
-                maxlength="3"
-                class="shk-field w-28 text-center uppercase tracking-widest"
-                [value]="region.abbreviation"
-                (input)="region.abbreviation = $any($event.target).value.toUpperCase()"
-              />
-            </div>
-          </div>
-
-          <div class="mt-4 flex flex-wrap gap-2">
-            @for (modality of allModalities; track modality) {
-              <button
-                type="button"
-                class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition"
-                [class]="region.modalityScope.has(modality)
-                  ? 'border-transparent bg-[var(--shk-color-primary)] text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
-                (click)="toggleModality(region, modality)"
-              >
-                {{ modalityLabel(modality) }}
-              </button>
-            }
-          </div>
-
-          <div class="mt-4 flex justify-end">
-            <shk-button variant="secondary" [loading]="savingId() === region.id" (click)="save(region)">Guardar cambios</shk-button>
-          </div>
-        </shk-card>
-      } @empty {
-        <p class="text-sm text-slate-400">No hay regiones configuradas todavía.</p>
-      }
-    </div>
-  `,
-  styles: [
-    `
-    .shk-field {
-      border-radius: 0.5rem;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
-    }
-    .shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
-    `,
-  ],
+  templateUrl: './regions-settings.component.html',
+  styleUrl: './regions-settings.component.css',
 })
 export class RegionsSettingsComponent {
   private readonly api = inject(ApiClient);
