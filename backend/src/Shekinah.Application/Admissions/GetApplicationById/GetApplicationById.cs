@@ -17,7 +17,7 @@ public sealed record ApplicationChecklistDetail(IReadOnlyList<ChecklistItemState
 public sealed record ApplicationDetail(
     string Id, string Folio, string FullName, string Email, string Phone,
     string Area, string Community, string Municipality, string? State, string ChurchName, string StudyPurpose,
-    Modality Modality, string RegionName, string? OnlineReason,
+    Modality Modality, string RegionName, string? OnlineReason, string? DiplomaProgram,
     ApplicationStatus Status, DateTime SubmittedAtUtc, string? DecisionReason, DateTime? DecidedAtUtc,
     bool IsDeletable, bool ApprovedViaQuickAction, DateTime? PurgeScheduledAtUtc, ApplicationChecklistDetail Checklist);
 
@@ -46,6 +46,7 @@ public sealed class GetApplicationByIdQueryHandler(IAdmissionApplicationReposito
             applicant.Address.Neighborhood, applicant.Address.Locality, applicant.Address.Municipality, applicant.Address.State,
             church.Name, applicant.StudyPurpose,
             application.ModalityChoice.Modality, application.ModalityChoice.RegionName, application.ModalityChoice.OnlineReason,
+            application.ModalityChoice.DiplomaProgram,
             application.Status, application.SubmittedAtUtc, application.Decision?.Reason, application.Decision?.DecidedAtUtc,
             application.IsDeletable, application.ApprovedViaQuickAction, application.PurgeScheduledAtUtc,
             new ApplicationChecklistDetail(checklistStates, isComplete)));

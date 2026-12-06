@@ -1,0 +1,69 @@
+#hero {
+  min-height: 38vh;
+  padding: 70px 0;
+  text-align: center;
+  background: linear-gradient(120deg, rgba(16, 28, 54, 0.92), rgba(26, 39, 68, 0.85)), url('/img/instituto-6.jpg');
+}
+.hero-contenido { max-width: 680px; margin: 0 auto; }
+.hero-contenido h1 { font-size: clamp(28px, 4vw, 40px); }
+.hero-contenido p { font-size: 16px; margin: 0 auto; max-width: 560px; }
+
+.seccion { padding: 60px 0; }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
+.chip-region {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: "Poppins", sans-serif; font-size: 12.5px; font-weight: 600;
+  color: #1a2744; background: #f5f6f9; border: 1px solid rgba(16,28,54,0.08);
+  padding: 6px 14px; border-radius: 20px;
+}
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-color, #c8a250); display: inline-block; }
+
+.linea-tiempo { display: flex; flex-direction: column; gap: 22px; }
+
+.dia-bloque { display: flex; gap: 20px; }
+
+.dia-fecha {
+  flex: 0 0 64px; display: flex; flex-direction: column; align-items: center;
+  background: linear-gradient(135deg, #1a2744, #101c36); color: #fff; border-radius: 14px;
+  padding: 12px 6px; height: fit-content;
+}
+.dia-numero { font-family: "Poppins", sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
+.dia-mes { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #e8d5a3; margin-top: 2px; }
+.dia-semana { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+.dia-eventos { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+.evento-card {
+  background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(16,28,54,0.07);
+  padding: 18px 22px; border-left: 4px solid var(--chip-color, #c8a250);
+}
+.evento-card.general { border-left-color: rgba(16,28,54,0.15); }
+
+.evento-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.evento-cabecera h3 { font-size: 16px; margin: 0; color: #1a2744; }
+
+.badge-region, .badge-general {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 16px; white-space: nowrap;
+}
+.badge-region { background: color-mix(in srgb, var(--chip-color, #c8a250) 15%, white); color: #1a2744; }
+.badge-general { background: rgba(16,28,54,0.06); color: #4a5568; }
+
+.evento-card p { margin: 8px 0 0 0; font-size: 14px; color: #4a5568; line-height: 1.6; }
+.evento-rango { display: inline-block; margin-top: 8px; font-size: 12px; color: #8994a8; }
+
+.vacio { text-align: center; padding: 60px 20px; color: #8994a8; }
+.vacio i { font-size: 32px; color: #c8a250; margin-bottom: 12px; display: block; }
+
+.cta-inscripcion {
+  margin-top: 50px; text-align: center; padding: 30px; border-radius: 16px;
+  background: rgba(200,162,80,0.08); border: 1px solid rgba(200,162,80,0.2);
+}
+.cta-inscripcion p { margin: 0 0 14px 0; font-weight: 600; color: #1a2744; }
+
+@media (max-width: 560px) {
+  .dia-bloque { gap: 12px; }
+  .dia-fecha { flex-basis: 52px; padding: 10px 4px; }
+  .evento-cabecera { flex-direction: column; }
+}

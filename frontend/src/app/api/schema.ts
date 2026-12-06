@@ -115,6 +115,8 @@ export interface SubmitApplicationRequestDto {
   requestedRegionId: string | null;
   onlineReason: string | null;
   recaptchaToken: string;
+  /** Required when modality is 'Diploma' (ADR-018); null otherwise. */
+  diplomaProgram: string | null;
 }
 
 export interface SubmitApplicationResponseDto {
@@ -161,6 +163,8 @@ export interface ApplicationDetailDto {
   modality: ModalityDto;
   regionName: string;
   onlineReason: string | null;
+  /** Diplomado chosen; null for non-Diploma modalities and for Diploma applications before ADR-018. */
+  diplomaProgram: string | null;
   status: ApplicationStatusDto;
   submittedAtUtc: string;
   decisionReason: string | null;

@@ -1,0 +1,19 @@
+.shk-field {
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+.shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
+.shk-order-btn {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  width: 1.75rem;
+  border-radius: 0.5rem;
+  color: #64748b;
+  transition: all 0.15s ease;
+}
+.shk-order-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--shk-color-primary); }
+.shk-order-btn:disabled { opacity: 0.3; cursor: not-allowed; }

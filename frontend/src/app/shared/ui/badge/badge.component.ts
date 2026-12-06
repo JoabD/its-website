@@ -4,11 +4,8 @@ export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 @Component({
   selector: 'shk-badge',
-  template: `
-    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="toneClasses()">
-      <ng-content />
-    </span>
-  `,
+  templateUrl: './badge.component.html',
+  styleUrl: './badge.component.css',
 })
 export class BadgeComponent {
   readonly tone = input<BadgeTone>('neutral');

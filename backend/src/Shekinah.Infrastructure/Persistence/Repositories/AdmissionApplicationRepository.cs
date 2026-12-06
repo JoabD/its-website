@@ -70,6 +70,7 @@ public sealed class AdmissionApplicationRepository(MongoContext context) : IAdmi
         },
         ["modality"] = app.ModalityChoice.Modality.ToString(),
         ["onlineReason"] = app.ModalityChoice.OnlineReason is null ? BsonNull.Value : app.ModalityChoice.OnlineReason,
+        ["diplomaProgram"] = app.ModalityChoice.DiplomaProgram is null ? BsonNull.Value : app.ModalityChoice.DiplomaProgram,
         ["requestedRegion"] = new BsonDocument
         {
             ["id"] = ObjectId.Parse(app.ModalityChoice.RegionId),
@@ -116,14 +117,14 @@ public sealed class AdmissionApplicationRepository(MongoContext context) : IAdmi
             applicantDoc.GetValue("theologicalBackground", "").AsString,
             applicantDoc.GetValue("studyPurpose", "").AsString).Value;
 
+        // Rehydrate (not Create): Diploma applications stored before ADR-018 have no "diplomaProgram"
+        // and must keep loading instead of failing the new "program required" rule.
         var regionDoc = doc["requestedRegion"].AsBsonDocument;
-        var region = Domain.Catalog.Region.Create(
+        var modalityChoice = ModalityChoice.Rehydrate(
+            Enum.Parse<Modality>(doc["modality"].AsString),
             regionDoc["id"].AsObjectId.ToString(), regionDoc["code"].AsInt32, regionDoc["name"].AsString,
-            [Enum.Parse<Modality>(doc["modality"].AsString)]).Value;
-
-        var modalityChoice = ModalityChoice.Create(
-            Enum.Parse<Modality>(doc["modality"].AsString), region,
-            doc.TryGetValue("onlineReason", out var or) && !or.IsBsonNull ? or.AsString : null).Value;
+            doc.TryGetValue("onlineReason", out var or) && !or.IsBsonNull ? or.AsString : null,
+            doc.TryGetValue("diplomaProgram", out var dp) && !dp.IsBsonNull ? dp.AsString : null);
 
         var decisionDoc = doc.TryGetValue("decision", out var d) && !d.IsBsonNull ? d.AsBsonDocument : null;
         ApplicationDecision? decision = decisionDoc is null ? null : new ApplicationDecision(

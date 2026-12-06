@@ -1,0 +1,119 @@
+<section id="hero">
+  <div class="contenedor">
+    <div class="hero-contenido">
+      <span class="eyebrow">Catálogo de Materias</span>
+      <h1>Programas de estudio por materia</h1>
+      <p>
+        Consulta el contenido de cada materia de la retícula y descarga su programa de estudio en
+        PDF, organizado cuatrimestre por cuatrimestre.
+      </p>
+      <div class="hero-botones">
+        <a href="#materias" class="btn btn-primario"><i class="bi bi-collection"></i> Ver materias</a>
+        <a routerLink="/planes" class="btn btn-secundario"><i class="bi bi-diagram-3"></i> Ver planes de estudio</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav id="salto-rapido" aria-label="Navegación rápida por cuatrimestre">
+  <div class="contenedor">
+    <div class="salto-lista">
+      @for (grupo of grupos(); track grupo.numero) {
+        <a
+          [href]="'#cuatrimestre-' + grupo.numero"
+          class="chip-salto"
+          [class.activo]="seccionActiva() === 'cuatrimestre-' + grupo.numero"
+        >
+          {{ grupo.titulo }}
+        </a>
+      }
+      <a href="#diplomado" class="chip-salto" [class.activo]="seccionActiva() === 'diplomado'">Diplomado</a>
+    </div>
+  </div>
+</nav>
+
+<section class="seccion" id="materias">
+  <div class="contenedor">
+    <div class="seccion-cabecera">
+      <span class="eyebrow">Retícula completa</span>
+      <h2>{{ subjects().length || 28 }} materias, organizadas por cuatrimestre</h2>
+      <p>Cada materia incluye su programa de estudio descargable en PDF con los temas, objetivos y bibliografía del curso.</p>
+    </div>
+
+    <div class="nota-info">
+      <i class="bi bi-info-circle"></i>
+      <p>
+        Estamos subiendo los programas de estudio en PDF de cada materia. Las materias marcadas
+        como <strong>"Próximamente"</strong> estarán disponibles para descarga muy pronto.
+      </p>
+    </div>
+
+    @for (grupo of grupos(); track grupo.numero) {
+      <div class="grupo-materias" [id]="'cuatrimestre-' + grupo.numero" #seccion>
+        <div class="grupo-cabecera">
+          <div class="grupo-numero">{{ grupo.numero }}</div>
+          <div class="grupo-titulo">
+            <h3>{{ grupo.titulo }}</h3>
+            <span>{{ grupo.materias.length }} materias</span>
+          </div>
+        </div>
+        <div class="lista-materias">
+          @for (materia of grupo.materias; track materia.id) {
+            <div class="materia-item">
+              <div class="materia-info">
+                <i class="bi bi-file-earmark-text"></i>
+                <span class="materia-nombre">{{ materia.name }}</span>
+              </div>
+              @if (materia.hasSyllabus) {
+                <a [href]="materia.syllabusPdfUrl" class="materia-descarga" target="_blank" rel="noopener">
+                  <i class="bi bi-download"></i> PDF
+                </a>
+              } @else {
+                <span class="materia-descarga pendiente"><i class="bi bi-clock"></i> Próximamente</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <div id="diplomado" #seccion>
+      <div class="grupo-cabecera">
+        <div class="grupo-numero"><i class="bi bi-mortarboard"></i></div>
+        <div class="grupo-titulo">
+          <h3>Diplomado en Formación Ministerial</h3>
+          <span>20 semanas &middot; {{ diplomadoMaterias().length }} materias</span>
+        </div>
+      </div>
+      <div class="lista-materias">
+        @for (materia of diplomadoMaterias(); track materia.id) {
+          <div class="materia-item">
+            <div class="materia-info">
+              <i class="bi bi-file-earmark-text"></i>
+              <span class="materia-nombre">{{ materia.name }}</span>
+            </div>
+            @if (materia.hasSyllabus) {
+              <a [href]="materia.syllabusPdfUrl" class="materia-descarga" target="_blank" rel="noopener">
+                <i class="bi bi-download"></i> PDF
+              </a>
+            } @else {
+              <span class="materia-descarga pendiente"><i class="bi bi-clock"></i> Próximamente</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta-final">
+  <div class="contenedor">
+    <div class="cta-caja">
+      <div>
+        <h2>¿Listo para comenzar tu formación bíblica?</h2>
+        <p>Inscríbete hoy y da el siguiente paso en tu preparación ministerial.</p>
+      </div>
+      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+    </div>
+  </div>
+</section>

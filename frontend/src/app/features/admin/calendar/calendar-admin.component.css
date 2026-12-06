@@ -1,0 +1,68 @@
+.chip-region {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--shk-font-heading); font-size: 12.5px; font-weight: 600;
+  color: var(--shk-color-primary); background: var(--shk-color-bg, #f5f6f9);
+  border: 1px solid rgba(16,28,54,0.08); padding: 5px 13px; border-radius: 20px;
+}
+.chip-general { color: var(--shk-color-text-muted, #4a5568); }
+.chip-general .punto { background: rgba(16,28,54,0.2); }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-color, #c8a250); display: inline-block; }
+
+.calendar-card { padding: 0; overflow: hidden; }
+
+.calendar-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px; border-bottom: 1px solid #eef0f4;
+  background: linear-gradient(135deg, var(--shk-color-primary), var(--shk-color-primary-dark));
+}
+.calendar-toolbar-nav { display: flex; align-items: center; gap: 6px; }
+.nav-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 34px; min-width: 34px; padding: 0 12px; border-radius: 999px; border: none;
+  background: rgba(255,255,255,0.12); color: #fff; font-size: 13px; font-weight: 600;
+  font-family: var(--shk-font-heading); cursor: pointer; transition: background 0.15s ease;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.22); }
+.nav-btn-today { padding: 0 16px; }
+.calendar-month-label {
+  margin: 0; font-family: var(--shk-font-heading); font-weight: 700; font-size: 17px;
+  color: #fff; text-transform: capitalize;
+}
+
+:host ::ng-deep .cal-month-view {
+  background: var(--shk-color-surface);
+}
+:host ::ng-deep .cal-month-view .cal-cell-top {
+  min-height: 90px;
+}
+:host ::ng-deep .cal-month-view .cal-day-cell {
+  transition: background 0.12s ease;
+}
+:host ::ng-deep .cal-month-view .cal-day-cell:hover {
+  background: color-mix(in srgb, var(--shk-color-accent) 6%, transparent);
+  cursor: pointer;
+}
+:host ::ng-deep .cal-month-view .cal-day-badge {
+  background: var(--shk-color-accent);
+}
+:host ::ng-deep .cal-month-view .cal-header .cal-cell {
+  font-family: var(--shk-font-heading); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--shk-color-text-muted);
+  padding: 10px 0;
+}
+:host ::ng-deep .cal-month-view .cal-day-number {
+  font-family: var(--shk-font-heading); font-weight: 600; font-size: 13px;
+  color: var(--shk-color-primary); opacity: 1;
+}
+:host ::ng-deep .cal-month-view .cal-today {
+  background: color-mix(in srgb, var(--shk-color-accent) 10%, transparent);
+}
+:host ::ng-deep .cal-month-view .cal-today .cal-day-number {
+  color: var(--shk-color-accent-dark);
+}
+:host ::ng-deep .cal-month-view .cal-event {
+  border-radius: 999px;
+}
+:host ::ng-deep .cal-month-view .cal-events-row {
+  margin-top: 4px;
+}

@@ -194,7 +194,9 @@ public interface IAdmissionFichaPdfGenerator
 /// <summary>Genera los formatos imprimibles que acompañan la confirmación de una solicitud de admisión.</summary>
 public interface IAdmissionRequestDocumentsPdfGenerator
 {
-    byte[] GenerateEnrollmentRequest(string applicantName, Modality modality);
+    /// <param name="diplomaProgram">Diplomado elegido (solo modalidad Diploma, ADR-018); se imprime
+    /// junto a la casilla "Diplomado" de la solicitud.</param>
+    byte[] GenerateEnrollmentRequest(string applicantName, Modality modality, string? diplomaProgram = null);
 
     byte[] GeneratePastoralRecommendation(string applicantName);
 }

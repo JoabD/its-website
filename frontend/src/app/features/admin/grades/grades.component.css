@@ -1,0 +1,28 @@
+.shk-field {
+  border-radius: var(--shk-radius);
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Mockup aprobado "Calificar por alumno" (2026-10): tarjetas más planas (radio 12px, borde
+   delgado, sin sombra) en vez del shk-card por defecto (rounded-2xl + sombra suave) — solo
+   dentro de esta pantalla, vía ::ng-deep porque CardComponent encapsula su propio template. */
+::ng-deep shk-card > div {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Botones "Calificar" / "Guardar calificaciones de este alumno" del mockup: pastilla azul
+   marino (--shk-color-primary), no el dorado por defecto de variant="primary" — ese dorado
+   se conserva para las acciones de guardado masivo/importación del resto de la pantalla,
+   consistentes con el resto de la app. */
+::ng-deep shk-button.shk-btn-navy button {
+  background-color: var(--shk-color-primary) !important;
+  color: #fff !important;
+}
+::ng-deep shk-button.shk-btn-navy button:hover {
+  background-color: var(--shk-color-primary-dark) !important;
+}
