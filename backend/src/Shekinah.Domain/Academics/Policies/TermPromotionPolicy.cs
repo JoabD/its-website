@@ -4,11 +4,10 @@ using Shekinah.Domain.Identity;
 namespace Shekinah.Domain.Academics.Policies;
 
 /// <summary>
-/// RN-14: al abrir un periodo nuevo, en una sola transacción se (a) promueve el cuatrimestre de
-/// los alumnos activos con inscripciones en el periodo que se cierra, (b) se cierra el periodo
-/// activo y (c) se crea y activa el nuevo. La orquestación transaccional vive en el handler de
-/// Application (OpenPeriodCommandHandler, vía ITransactionalCommand); esta política pura solo
-/// decide QUIÉN se promueve y a qué término, sin tocar infraestructura.
+/// RN-32 (ADR-021, reemplaza la parte de promoción de RN-14): "Promover" es la ÚNICA vía para subir
+/// de cuatrimestre/semestre — abrir un periodo ya no promueve a nadie. La orquestación transaccional
+/// (calificar "no presentó", congelar boletas, promover, inscribir en el siguiente término) vive en
+/// Application (PromoteGroupCommandHandler); esta política pura solo aplica la promoción a una lista.
 /// </summary>
 public static class TermPromotionPolicy
 {

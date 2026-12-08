@@ -281,12 +281,18 @@ public sealed class User : AggregateRoot<string>
         }
     }
 
-    /// <summary>RN-14: promoción de cuatrimestre al cerrar un periodo (solo aplica a Student activos).</summary>
+    /// <summary>RN-32 (antes RN-14): promoción de cuatrimestre/semestre. Solo la dispara "Promover"
+    /// (PromoteGroupCommand, ADR-021) — abrir un periodo ya no promueve a nadie.</summary>
     public Result PromoteTerm(IClock clock)
     {
         if (Role != UserRole.Student || Academic is null)
         {
             return Result.Failure(Error.Validation("User.NotAStudent", "Solo un alumno tiene cuatrimestre para promover."));
+        }
+
+        if (Academic.IsGraduated)
+        {
+            return Result.Failure(Error.Conflict("User.AlreadyGraduated", "El alumno ya es egresado; no hay cuatrimestre/semestre siguiente."));
         }
 
         Academic = Academic.Promote(clock);

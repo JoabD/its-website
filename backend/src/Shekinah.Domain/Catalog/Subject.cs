@@ -93,4 +93,41 @@ public sealed class Subject : AggregateRoot<string>
     }
 
     public void PublishSyllabus(string pdfUrl, IClock clock) => Syllabus = Syllabus.Published(pdfUrl, clock.UtcNow);
+
+    /// <summary>
+    /// Módulo "Materias" (ADR-021): edición de nombre, clave, cuatrimestre/semestre y orden. El plan
+    /// (Cuatrimestral/Semestral) y el tipo (diplomado o no) no se cambian aquí: mover una materia
+    /// de plan equivale a darla de baja en uno y alta en otro.
+    /// </summary>
+    public Result Update(string code, string name, TermNumber? termNumber, int displayOrder)
+    {
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(name))
+        {
+            return Result.Failure(Error.Validation("Subject.Incomplete", "Código y nombre de la materia son requeridos."));
+        }
+
+        if (ProgramType == ProgramType.Quarterly && (termNumber is null || termNumber.IsGraduated))
+        {
+            return Result.Failure(Error.Validation("Subject.InvalidTerm", "Una materia cuatrimestral/semestral necesita un cuatrimestre/semestre entre 1 y 6."));
+        }
+
+        if (displayOrder < 0)
+        {
+            return Result.Failure(Error.Validation("Subject.InvalidOrder", "El orden no puede ser negativo."));
+        }
+
+        Code = code.Trim();
+        Name = name.Trim();
+        TermNumber = ProgramType == ProgramType.Diploma ? null : termNumber;
+        DisplayOrder = displayOrder;
+        return Result.Success();
+    }
+
+    public void ChangeDisplayOrder(int displayOrder) => DisplayOrder = Math.Max(0, displayOrder);
+
+    /// <summary>Una materia con calificaciones no se borra: se desactiva (deja de inscribirse y de
+    /// aparecer en la matriz, pero su historial y sus boletas quedan intactos).</summary>
+    public void Deactivate() => IsActive = false;
+
+    public void Activate() => IsActive = true;
 }

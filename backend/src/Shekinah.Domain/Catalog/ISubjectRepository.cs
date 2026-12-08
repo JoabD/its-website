@@ -10,6 +10,9 @@ public interface ISubjectRepository
 
     Task<IReadOnlyList<Subject>> GetCurriculumAsync(CancellationToken ct);
 
+    /// <summary>Módulo "Materias": TODAS, incluidas las desactivadas.</summary>
+    Task<IReadOnlyList<Subject>> GetAllAsync(CancellationToken ct);
+
     Task<IReadOnlyList<Subject>> GetByTermAsync(TermNumber termNumber, CancellationToken ct);
 
     /// <summary>Materias de un cuatrimestre/semestre puntual DENTRO de un plan de estudios
