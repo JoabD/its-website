@@ -43,13 +43,14 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Avisos', path: '/admin/avisos', icon: 'bi-megaphone' },
       { label: 'Inscripciones', path: '/admin/inscripciones', icon: 'bi-journal-check', roles: ['Administrator'] },
-      { label: 'Docentes', path: '/admin/docentes', icon: 'bi-person-workspace', roles: ['Administrator'] },
       { label: 'Usuarios', path: '/admin/usuarios', icon: 'bi-people', roles: ['Administrator'] },
       // Renombrado de "Académico" a "Materias" (2026-10, segundo rediseño: "esto es demasiado
       // confuso para un usuario") — el nombre de la pantalla ahora coincide con lo que hace: decidir
       // qué materia da cada profesor, nada de vocabulario de "periodos" u "ofertas" en el menú.
-      { label: 'Materias', path: '/admin/academico', icon: 'bi-diagram-3', roles: ['Administrator', 'Teacher'] },
-      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Teacher', 'Administrator'], mobileTab: true },
+      // ADR-021/022: "Materias" (catálogo, orden, temario) y "Calificaciones" (matriz) solo para
+      // Administrator; Docentes y la vista de profesor se ocultan temporalmente.
+      { label: 'Materias', path: '/admin/materias', icon: 'bi-journal-bookmark', roles: ['Administrator'] },
+      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Administrator'], mobileTab: true },
       { label: 'Pagos', path: '/admin/pagos', icon: 'bi-cash-coin', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
       { label: 'Calendario', path: '/admin/calendario', icon: 'bi-calendar-event', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
     ],
@@ -69,7 +70,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Regiones', path: '/admin/configuracion/regiones', icon: 'bi-geo-alt', roles: ['Administrator'] },
       { label: 'Documentos de inscripción', path: '/admin/configuracion/checklist', icon: 'bi-ui-checks', roles: ['Administrator'] },
-      { label: 'Catálogo de materias', path: '/admin/configuracion/materias', icon: 'bi-journal-bookmark', roles: ['Administrator'] },
     ],
   },
 ];

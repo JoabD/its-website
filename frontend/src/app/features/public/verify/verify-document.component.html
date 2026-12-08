@@ -1,0 +1,52 @@
+<section class="verify">
+  <div class="mx-auto max-w-xl px-4 py-16">
+    <h1 class="text-center text-2xl font-bold text-[var(--shk-color-primary)]">Verificación de documentos</h1>
+    <p class="mt-2 text-center text-sm text-slate-500">Instituto Teológico Shekinah</p>
+
+    <shk-card class="mt-8 block">
+      @switch (state().kind) {
+        @case ('loading') {
+          <p class="py-6 text-center text-slate-400">Verificando folio…</p>
+        }
+        @case ('found') {
+          @if (state(); as s) {
+            @if (s.kind === 'found') {
+              <div class="flex items-center gap-3">
+                <i class="bi bi-patch-check-fill text-3xl text-emerald-600"></i>
+                <div>
+                  <div class="text-lg font-semibold text-slate-900">Documento auténtico</div>
+                  <div class="text-sm text-slate-500">Emitido por el Instituto Teológico Shekinah.</div>
+                </div>
+              </div>
+              <dl class="details">
+                <dt>Folio</dt><dd class="font-mono">{{ s.document.folio }}</dd>
+                <dt>Documento</dt><dd>{{ s.document.documentType }}</dd>
+                <dt>Alumno</dt><dd>{{ s.document.studentName }}</dd>
+                <dt>Detalle</dt><dd>{{ s.document.description }}</dd>
+                <dt>Emitido</dt><dd>{{ s.document.issuedAtUtc | date: 'longDate' : undefined : 'es-MX' }}</dd>
+              </dl>
+              @if (s.document.note) {
+                <p class="note">{{ s.document.note }}</p>
+              }
+            }
+          }
+        }
+        @case ('not-found') {
+          <div class="flex items-center gap-3">
+            <i class="bi bi-x-octagon-fill text-3xl text-red-600"></i>
+            <div>
+              <div class="text-lg font-semibold text-slate-900">Folio no encontrado</div>
+              <div class="text-sm text-slate-500">
+                No existe ningún documento emitido con ese folio. Revisa que esté completo o comunícate con el instituto.
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </shk-card>
+
+    <p class="mt-6 text-center text-sm">
+      <a routerLink="/contacto" class="text-[var(--shk-color-accent)] underline">Contactar al instituto</a>
+    </p>
+  </div>
+</section>

@@ -18,7 +18,8 @@ import { KardexViewComponent } from './kardex-view.component';
  * asignan/corrigen calificaciones por cuatrimestre/semestre que pidió el cliente — antes solo
  * tenía su propio buscador, sin relación con "Alumnos"; ahora también se puede llegar aquí
  * directamente desde el botón "Calificaciones" de cada fila en Alumnos (?studentId=...), y para
- * Administrator el Kardex se abre en modo editable (ver KardexViewComponent.canEdit).
+ * Administrator el Kardex se abre en modo editable (ADR-021: solo correcciones con motivo sobre
+ * boletas congeladas; la captura normal vive en Calificaciones).
  */
 @Component({
   selector: 'shk-kardex-admin',

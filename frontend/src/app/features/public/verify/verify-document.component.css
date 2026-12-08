@@ -1,0 +1,18 @@
+.verify { min-height: 60vh; }
+.details {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+.details dt { color: #94a3b8; }
+.details dd { color: #1e293b; font-weight: 500; }
+.note {
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+  background: #fef3c7;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: #92400e;
+}

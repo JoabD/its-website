@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
-import { PagedResultDto, UserListItemDto } from '../../../api/schema';
+import { KardexResponseDto, PagedResultDto, UserListItemDto } from '../../../api/schema';
 import { CardComponent } from '../../../shared/ui/card/card.component';
 import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { MODALITY_LABELS, STUDY_PLAN_LABELS } from '../../../domain/models';
 import { AddStudentDrawerComponent } from './add-student-drawer.component';
+import { AcademicDocumentsComponent } from '../kardex/academic-documents.component';
 
 /**
  * Plan de control escolar, fase 5: "Alumnos" separado de la antigua página genérica "Usuarios"
@@ -31,7 +32,7 @@ import { AddStudentDrawerComponent } from './add-student-drawer.component';
  */
 @Component({
   selector: 'shk-students',
-  imports: [CardComponent, BadgeComponent, ButtonComponent, AddStudentDrawerComponent, RouterLink],
+  imports: [CardComponent, BadgeComponent, ButtonComponent, AddStudentDrawerComponent, RouterLink, AcademicDocumentsComponent],
   templateUrl: './students.component.html',
   styleUrl: './students.component.css',
 })
@@ -40,6 +41,19 @@ export class StudentsComponent {
   private readonly toast = inject(ToastService);
   protected readonly refreshTick = signal(0);
   protected readonly drawerOpen = signal(false);
+
+  /** Fila con el panel "Documentos" abierto (ADR-021): boleta por término congelado, Kardex oficial o constancia. */
+  protected readonly documentsStudentId = signal<string | null>(null);
+  protected readonly documentsKardex = toSignal(
+    toObservable(this.documentsStudentId).pipe(
+      switchMap((id) => (id ? this.api.get<KardexResponseDto>(`/kardex/${id}`).pipe(catchError(() => of(null))) : of(null))),
+    ),
+    { initialValue: null as KardexResponseDto | null },
+  );
+
+  protected toggleDocuments(studentId: string): void {
+    this.documentsStudentId.update((current) => (current === studentId ? null : studentId));
+  }
 
   protected readonly searchText = signal('');
   protected readonly modalityFilter = signal<string | null>(null);

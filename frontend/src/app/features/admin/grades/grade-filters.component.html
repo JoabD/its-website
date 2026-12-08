@@ -1,0 +1,39 @@
+<div class="filters">
+  <label>
+    <span>Modalidad</span>
+    <div class="segmented" role="radiogroup" aria-label="Modalidad">
+      <button type="button" role="radio" [attr.aria-checked]="value().modality === 'Online'" [class.active]="value().modality === 'Online'" (click)="set('modality', 'Online')">
+        Virtual
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="value().modality === 'Onsite'" [class.active]="value().modality === 'Onsite'" (click)="set('modality', 'Onsite')">
+        Presencial
+      </button>
+    </div>
+  </label>
+
+  <label>
+    <span>Región</span>
+    <select class="shk-field" [ngModel]="value().regionId ?? ''" (ngModelChange)="set('regionId', $event || null)">
+      <option value="">Selecciona una región…</option>
+      @for (region of regions(); track region.id) {
+        <option [value]="region.id">{{ region.name }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    <span>{{ unit() }}</span>
+    <div class="segmented terms" role="radiogroup" [attr.aria-label]="unit()">
+      @for (term of terms; track term) {
+        <button type="button" role="radio" [attr.aria-checked]="value().term === term" [class.active]="value().term === term" (click)="set('term', term)">
+          {{ term }}
+        </button>
+      }
+    </div>
+  </label>
+
+  <label class="grow">
+    <span>Buscar alumno</span>
+    <input type="search" class="shk-field" placeholder="Nombre o matrícula…" [ngModel]="value().search" (ngModelChange)="set('search', $event)" />
+  </label>
+</div>

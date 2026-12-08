@@ -1,0 +1,49 @@
+.docs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.docs.compact {
+  grid-template-columns: 1fr;
+}
+
+.doc {
+  border-radius: 0.75rem;
+  border: 1px solid rgb(226 232 240);
+  padding: 0.7rem 0.85rem;
+  background: white;
+}
+
+.doc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--shk-color-primary);
+}
+
+.doc-title i {
+  color: #c8a250;
+}
+
+.doc-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.doc-actions select {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.hint {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: rgb(100 116 139);
+}

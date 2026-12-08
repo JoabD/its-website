@@ -1,0 +1,75 @@
+<div class="matrix-wrap">
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th class="sticky-col student-col">Alumno</th>
+        @for (subject of matrix().subjects; track subject.id) {
+          <th class="subject-col" [title]="subject.name + ' (' + subject.code + ')'">
+            <span class="subject-name">{{ subject.name }}</span>
+          </th>
+        }
+        <th class="avg-col">Promedio</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (view of rows(); track view.row.studentId; let r = $index) {
+        <tr>
+          <th class="sticky-col student-col" scope="row">
+            <div class="student-name">{{ view.row.fullName }}</div>
+            <div class="student-meta">{{ view.row.matricula ?? view.row.enrollmentNumber }}</div>
+          </th>
+          @for (cell of view.cells; track cell.key; let c = $index) {
+            <td
+              class="cell"
+              [class.dirty]="cell.dirty"
+              [class.invalid]="cell.error"
+              [class.adjusted]="cell.adjusted && !cell.error"
+              [class.not-presented]="cell.notPresented"
+              [title]="cell.error ?? cell.hint ?? ''"
+            >
+              <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="4"
+                [attr.data-row]="r"
+                [attr.data-col]="c"
+                [attr.aria-label]="view.row.fullName + ' — ' + matrix().subjects[c]!.name"
+                [value]="cell.text"
+                (input)="onInput(view.row.studentId, cell.subjectId, $event)"
+                (keydown)="onKeydown($event, r, c)"
+                (focus)="selectAll($event)"
+              />
+              @if (cell.notPresented) {
+                <span class="marker np">NP</span>
+              } @else if (cell.adjusted && !cell.error) {
+                <span class="marker adj">aj.</span>
+              }
+            </td>
+          }
+          <td class="avg-col">
+            <span class="avg">{{ format(view.average) }}</span>
+            <span class="avg-count">{{ view.graded }}/{{ view.cells.length }}</span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="py-10 text-center text-slate-400" [attr.colspan]="matrix().subjects.length + 2">
+            @if (search()) {
+              Ningún alumno coincide con la búsqueda.
+            } @else {
+              No hay alumnos activos en este grupo.
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="legend">
+  <span><span class="swatch dirty"></span> Modificada sin guardar</span>
+  <span><span class="marker adj">aj.</span> Ajustada a 7.0 (menor a 7)</span>
+  <span><span class="marker np">NP</span> No presentó (7.0 automático)</span>
+  <span><span class="swatch invalid"></span> Valor inválido</span>
+</div>

@@ -390,76 +390,6 @@ export interface CreateOfferingRequestDto {
   teacherId: string;
 }
 
-export interface EnrollmentRowDto {
-  studentId: string;
-  enrollmentNumber: number;
-  studentName: string;
-  grade: number | null;
-  status: 'Active' | 'Dropped';
-}
-
-/** "Promover alumnos" (2026-10, pedido explícito del cliente). Independiente de abrir/cerrar un
- * periodo académico — ver PromoteStudentsCommand (backend). */
-export interface PromoteStudentsRequestDto {
-  plan: StudyPlanDto;
-  fromTerm: number;
-}
-
-export interface PromoteStudentsResponseDto {
-  studentsPromoted: number;
-  studentsGraduated: number;
-  enrollmentsCreated: number;
-  /** Ignorados (2026-10, pedido explícito del cliente): alumnos con alguna materia reprobada o sin
-   * calificar — no se promueven, pero tampoco cuentan como error. */
-  studentsSkipped: number;
-}
-
-/** "Calificar por alumno" → "Avanzar de cuatrimestre/semestre" (2026-10, pedido explícito del
- * cliente): promueve a UN alumno, solo si ya aprobó todas sus materias — ver PromoteStudentCommand
- * (backend). */
-export interface PromoteStudentResponseDto {
-  promoted: boolean;
-  graduated: boolean;
-  reason: string | null;
-}
-
-/** "Calificar por alumno" (2026-10, pedido explícito del cliente): todas las materias (ofertas) de
- * un alumno en un periodo, para capturar su calificación de cada una en un solo lugar. */
-export interface StudentOfferingRowDto {
-  offeringId: string | null;
-  subjectName: string;
-  regionName: string;
-  termNumber: number | null;
-  grade: number | null;
-  status: 'Active' | 'Dropped' | 'SinProfesor';
-}
-
-export interface StudentSubjectGradeEntryDto {
-  offeringId: string;
-  grade: number;
-}
-
-export interface StudentSubjectGradeErrorDto {
-  offeringId: string;
-  subjectName: string;
-  code: string;
-  message: string;
-}
-
-export interface RecordStudentGradesBatchResponseDto {
-  saved: number;
-  errors: StudentSubjectGradeErrorDto[];
-}
-
-export interface StudentCourseRowDto {
-  offeringId: string;
-  subjectName: string;
-  teacherName: string;
-  regionName: string;
-  periodCode: string;
-  grade: number | null;
-}
-
 export interface StudentPaymentRowDto {
   studentId: string;
   enrollmentNumber: number;
@@ -533,94 +463,270 @@ export interface CalendarEventDto {
   regionName: string | null;
 }
 
-/** Fase 8 del plan de control escolar: Kardex académico del alumno. */
-export interface KardexSubjectRowDto {
+export interface StudentCourseRowDto {
+  offeringId: string;
   subjectName: string;
-  termNumber: number | null;
-  grade: number | null;
-  status: string;
+  teacherName: string;
+  regionName: string;
   periodCode: string;
-  /** Oferta (grupo) a la que pertenece esta fila — permite capturar/corregir la calificación
-   * directamente desde el detalle del alumno (plan de control escolar, fase "flujo de asignación",
-   * 2026-10), llamando a PUT /academic/offerings/{offeringId}/enrollments/{studentId}/grade. */
-  offeringId: string | null;
+  /** Decimal con un dígito (RN-25); null = sin calificar. */
+  grade: number | null;
+  /** RN-27: se registró 7 automático al promover porque no presentó la materia. */
+  notPresented: boolean;
 }
 
-/** Plan de control escolar / Kardex, fase 2: resumen de un cuatrimestre/semestre cursado —
- * promedio y estatus de aprobación (mínimo 7, materias "Baja" excluidas). No bloquea la promoción
- * al siguiente periodo; es únicamente informativo (RN confirmada con el cliente). */
+// ---------------------------------------------------------------------------------------------
+// Rediseño de calificaciones (ADR-021): materias, matriz, importación, promoción y documentos.
+// ---------------------------------------------------------------------------------------------
+
+/** Materias → listado administrativo (incluye inactivas). */
+export interface SubjectAdminItemDto {
+  id: string;
+  code: string;
+  name: string;
+  programType: ProgramTypeDto;
+  plan: StudyPlanDto;
+  termNumber: number | null;
+  displayOrder: number;
+  isActive: boolean;
+  hasSyllabus: boolean;
+  syllabusPdfUrl: string | null;
+}
+
+export interface UpdateSubjectRequestDto {
+  code: string;
+  name: string;
+  termNumber: number | null;
+  displayOrder: number;
+}
+
+export interface SubjectOrderItemDto {
+  subjectId: string;
+  displayOrder: number;
+}
+
+/** RN-31: resultado de "Sincronizar materias de alumnos". */
+export interface CurriculumSyncResultDto {
+  studentsProcessed: number;
+  enrollmentsCreated: number;
+  offeringsCreated: number;
+}
+
+export interface GradeMatrixSubjectDto {
+  id: string;
+  code: string;
+  name: string;
+  displayOrder: number;
+}
+
+export interface GradeMatrixCellDto {
+  subjectId: string;
+  grade: number | null;
+  /** Valor capturado originalmente (solo auditoría; distinto de grade cuando se ajustó a 7). */
+  capturedValue: number | null;
+  isAdjusted: boolean;
+  notPresented: boolean;
+}
+
+export interface GradeMatrixRowDto {
+  studentId: string;
+  enrollmentNumber: number;
+  matricula: string | null;
+  fullName: string;
+  regionName: string | null;
+  cells: GradeMatrixCellDto[];
+  average: number | null;
+  gradedCount: number;
+}
+
+export interface GradeMatrixResponseDto {
+  periodId: string;
+  periodName: string;
+  modality: ModalityDto;
+  plan: StudyPlanDto;
+  regionId: string;
+  regionName: string;
+  term: number;
+  termLabel: string;
+  subjects: GradeMatrixSubjectDto[];
+  rows: GradeMatrixRowDto[];
+  /** Alumnos de la modalidad cuyo plan no corresponde (p. ej. Presencial con plan Cuatrimestral). */
+  excludedStudentsWithOtherPlan: number;
+}
+
+export interface GradeMatrixEntryDto {
+  studentId: string;
+  subjectId: string;
+  grade: number;
+}
+
+export interface SaveGradeMatrixRequestDto {
+  modality: ModalityDto;
+  regionId: string;
+  term: number;
+  entries: GradeMatrixEntryDto[];
+}
+
+export interface GradeMatrixEntryErrorDto {
+  studentId: string;
+  subjectId: string;
+  code: string;
+  message: string;
+}
+
+export interface SaveGradeMatrixResponseDto {
+  saved: number;
+  adjusted: number;
+  unchanged: number;
+  errors: GradeMatrixEntryErrorDto[];
+}
+
+export interface GradeTemplateResponseDto {
+  fileName: string;
+  contentBase64: string;
+}
+
+export interface GradeImportCellDto {
+  subjectId: string;
+  subjectName: string;
+  rawValue: string;
+  grade: number | null;
+  isAdjusted: boolean;
+  isChange: boolean;
+}
+
+export interface GradeImportRowErrorDto {
+  subjectName: string | null;
+  code: string;
+  message: string;
+}
+
+export interface GradeImportRowDto {
+  rowNumber: number;
+  matricula: string;
+  fullName: string;
+  studentId: string | null;
+  cells: GradeImportCellDto[];
+  errors: GradeImportRowErrorDto[];
+}
+
+/** Importación por Excel, paso 1 (vista previa). El paso 2 manda `entries` a PUT /academic/grades/matrix. */
+export interface GradeImportPreviewResponseDto {
+  totalRows: number;
+  toSave: number;
+  adjusted: number;
+  unchanged: number;
+  rowsWithErrors: number;
+  rows: GradeImportRowDto[];
+  entries: GradeMatrixEntryDto[];
+}
+
+export interface PromotionPreviewStudentDto {
+  studentId: string;
+  fullName: string;
+  matricula: string | null;
+  enrollmentNumber: number;
+  regionName: string | null;
+  average: number | null;
+  notPresentedSubjects: string[];
+  willGraduate: boolean;
+}
+
+export interface PromotionPreviewResponseDto {
+  periodName: string;
+  termLabel: string;
+  nextTermLabel: string;
+  subjectsCount: number;
+  students: PromotionPreviewStudentDto[];
+  totalNotPresented: number;
+  excludedStudentsWithOtherPlan: number;
+}
+
+export interface PromoteGroupRequestDto {
+  modality: ModalityDto;
+  regionId: string | null;
+  term: number;
+}
+
+export interface PromoteGroupResponseDto {
+  promoted: number;
+  graduated: number;
+  reportCardsCreated: number;
+  notPresentedMarked: number;
+  enrollmentsCreated: number;
+}
+
+/** Boleta congelada de un alumno (RN-29) — el selector de "Boleta" solo ofrece estas. */
+export interface StudentReportCardItemDto {
+  id: string;
+  folio: string;
+  term: number;
+  termLabel: string;
+  periodName: string;
+  average: number;
+  revision: number;
+  hasNotPresentedSubjects: boolean;
+  createdAtUtc: string;
+}
+
+export interface ReportCardCorrectionRequestDto {
+  subjectId: string;
+  grade: number;
+  reason: string;
+}
+
+/** Estatus de materia en el Kardex: "Calificada" | "Pendiente" | "No presentó" | "Baja". */
+export interface KardexSubjectRowDto {
+  subjectId: string;
+  subjectName: string;
+  grade: number | null;
+  isAdjusted: boolean;
+  notPresented: boolean;
+  status: string;
+  periodCode: string;
+}
+
 export interface KardexTermGroupDto {
   termNumber: number;
+  termLabel: string;
+  /** true = boleta congelada (fuente oficial, solo se corrige con motivo). */
+  isFrozen: boolean;
+  reportCardId: string | null;
+  folio: string | null;
+  periodName: string | null;
+  revision: number;
   averageGrade: number | null;
-  isApproved: boolean;
-  hasPendingSubject: boolean;
   subjects: KardexSubjectRowDto[];
 }
 
 export interface KardexResponseDto {
   studentId: string;
   enrollmentNumber: number;
+  matricula: string | null;
   fullName: string;
   email: string | null;
   regionName: string | null;
   modality: ModalityDto | null;
+  plan: StudyPlanDto | null;
   currentTerm: number | null;
   enrolledAtUtc: string;
   isGraduated: boolean;
+  /** Promedio general (RN-28) — solo de términos congelados. */
   averageGrade: number | null;
-  subjects: KardexSubjectRowDto[];
   terms: KardexTermGroupDto[];
-  hasPendingSubjects: boolean;
+  /** RN-30: 6 boletas congeladas o egresado. Si es false, se emite constancia de estudios. */
+  officialKardexAvailable: boolean;
+  missingTerms: number[];
 }
 
-/** Kardex → Calificaciones → "Guardar todos los cambios" (captura manual en lote). */
-export interface GradeEntryDto {
-  studentId: string;
-  grade: number;
-}
-
-export interface GradeEntryErrorDto {
-  studentId: string;
-  code: string;
-  message: string;
-}
-
-export interface RecordGradesBatchResponseDto {
-  saved: number;
-  errors: GradeEntryErrorDto[];
-}
-
-/** Kardex → Calificaciones → "Importar desde Excel": una plantilla cubre todas las materias de un
- * (periodo, plan, cuatrimestre/semestre, región). */
-export interface GradeImportTemplateResponseDto {
-  fileName: string;
-  contentBase64: string;
-}
-
-export interface GradeImportCellErrorDto {
-  rowNumber: number;
-  subjectName: string;
-  code: string;
-  message: string;
-}
-
-export interface ImportGradesResponseDto {
-  totalRows: number;
-  totalCells: number;
-  importedCells: number;
-  errors: GradeImportCellErrorDto[];
-}
-
-/** Rediseño de "Calificar por alumno" (2026-10): avance de cada alumno en el periodo activo, para
- * pintar la tabla sin una llamada por alumno. Un alumno que no aparece aquí no tiene ninguna
- * materia asignada en este periodo (0/0 — "Sin materias"). */
-export interface StudentGradingSummaryRowDto {
-  studentId: string;
-  totalSubjects: number;
-  gradedSubjects: number;
-}
-
-export interface ImportStudentGradesResponseDto {
-  importedCells: number;
-  errors: GradeImportCellErrorDto[];
+/** Verificación pública de un folio (ADR-023) — nunca trae calificaciones. */
+export interface VerifyDocumentResponseDto {
+  folio: string;
+  documentType: string;
+  studentName: string;
+  description: string;
+  issuedAtUtc: string;
+  isValid: boolean;
+  revision: number | null;
+  note: string | null;
 }

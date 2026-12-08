@@ -1,0 +1,61 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(226 232 240);
+  background: white;
+  padding: 0.9rem 1rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(100 116 139);
+}
+
+.filters label.grow {
+  flex: 1 1 14rem;
+}
+
+.filters select,
+.filters input {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  min-width: 12rem;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 0.7rem;
+  background: rgb(241 245 249);
+}
+
+.segmented button {
+  border-radius: 0.55rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: rgb(71 85 105);
+}
+
+.segmented.terms button {
+  min-width: 2.25rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.segmented button.active {
+  background: var(--shk-color-primary);
+  color: white;
+}
