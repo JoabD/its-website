@@ -51,9 +51,9 @@ shekinah-next/
 │       ├── shared/            # componentes ui reutilizables, SubSink base
 │       ├── layouts/           # PublicShell, AdminShell
 │       └── features/
-│           ├── public/        # home, planes, catálogo, contacto, admisión
-│           └── admin/         # login, dashboard, inscripciones, usuarios, académico,
-│                               # calificaciones, mis-materias, mi-perfil, pagos, cambiar-password
+│           ├── public/        # home, planes, catálogo, contacto, admisión, verificar/:folio
+│           └── admin/         # login, dashboard, inscripciones, usuarios, materias,
+│                               # calificaciones, kardex, mis-materias, mi-perfil, pagos, cambiar-password
 ├── docs/                      # DECISIONS.md, API.md, RUNBOOK.md
 ├── .github/workflows/         # ci.yml (build+test) y deploy-api.yml (Azure App Service)
 └── .env.example               # referencia de las variables de entorno reales (no se lee directo)

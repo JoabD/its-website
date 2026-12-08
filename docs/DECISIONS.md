@@ -153,6 +153,23 @@ pudo ejecutar en este entorno sin acceso a NuGet.
 probadas" — la siguiente sesión de trabajo con acceso a NuGet debe correr
 `dotnet test` en las 5 suites y cerrar los huecos listados arriba.
 
+**Actualización 2026-12 (ADR-021)** — reglas nuevas del rediseño de calificaciones, todas con prueba
+nombrada en `Shekinah.Domain.UnitTests/Academics/GradesRedesignTests.cs` (ejecutadas y en verde):
+
+| Regla | Descripción | Prueba(s) |
+|---|---|---|
+| RN-25 | Calificación decimal 0.0–10.0, un decimal; < 7 se guarda como 7 (original en `CapturedValue`) | `RN_25_*` |
+| RN-26 | Sin aprobada/reprobada | `RN_26_No_existe_reprobada_toda_calificacion_valida_cuenta_igual` |
+| RN-27 | Al promover, materia sin calificación → 7.0 + "No presentó" | `RN_27_*` |
+| RN-28 | Promedios truncados a un decimal | `RN_28_*` |
+| RN-29 | Boleta congelada inmutable; solo cambia con corrección registrada | `RN_29_*` |
+| RN-30 | Kardex oficial solo con 6 boletas congeladas o egresado | `RN_30_Kardex_oficial_solo_con_las_6_boletas_o_egresado` |
+| RN-31 | Inscripción automática a materias activas del plan+término | `RN_31_Inscripcion_automatica_toma_solo_materias_activas_del_plan_y_termino_del_alumno` |
+| RN-32 | Promover sube un término / egresa; abrir periodo ya no promueve | `RN_32_Promover_sube_un_termino_6_pasa_a_egresado_y_egresado_no_se_promueve` |
+
+Los casos de uso correspondientes tienen además pruebas de handler en
+`Shekinah.Application.UnitTests/Academics/GradesRedesignHandlerTests.cs`.
+
 ---
 
 ## ADR-010 — Interceptor de refresh de token simplificado (nueva, alcance honesto)
@@ -377,3 +394,55 @@ contra qué comparar la propiedad en vez de "es el dueño".
 **Decisión**: todo endpoint público lleva `.AllowAnonymous()` explícito en el endpoint (como ya hacían `/catalog/regions`, `/catalog/curriculum`, `/admissions/applications` y `/auth/login`), además de `[AllowAnonymousUseCase]` en su Query/Command. Omitir `RequireAuthorization()` no se considera suficiente. `POST`/`DELETE /calendar` siguen con `RequireAuthorization()` + `[RequireRole]`. Se corrigió el comentario de `AuthExtensions` que describía la regla anterior.
 
 **Consecuencias**: cambio de una línea en `CalendarEndpoints.cs`, sin cambios en el frontend. **No compilado ni probado** en esta sesión: falta `dotnet build` y comprobar en una ventana privada que `/calendario` carga eventos sin sesión (y que crear/borrar eventos sigue pidiendo login).
+
+---
+
+## ADR-021 — Rediseño de calificaciones: decimales, matriz por grupo, boletas congeladas y Kardex oficial (2026-12, plan aprobado por el cliente)
+
+**Contexto**: el cliente aprobó un rediseño completo de calificaciones (plan "Rediseño de calificaciones", artefacto del 2026-12). Sus puntos: las calificaciones son decimales con un decimal; nadie reprueba ("no hay aprobada/reprobada"); una calificación menor a 7 se registra como 7; al promover, una materia sin calificación queda en 7 con la nota "El alumno no presentó esta materia."; la captura debe ser por grupo (Modalidad → Región → Cuatrimestre/Semestre) en una matriz alumno × materia, con importación de Excel en dos pasos; "Promover" debe ser una acción explícita con vista previa; cada término promovido debe quedar congelado en una boleta inmutable con folio y QR; el Kardex oficial solo se emite al completar los 6 términos (o al egresar) y, mientras tanto, una constancia. Además se pidió un módulo "Materias" propio en el menú. Este ADR reemplaza, para la captura y la promoción, lo decidido en ADR-015 ("Calificar por alumno" y promoción por elegibilidad `Grade.IsPassing`).
+
+**Decisión**:
+
+- **Reglas nuevas RN-25 a RN-32** (numeración propia, continúa las RN-01..24 del spec):
+  - RN-25: `Grade` es decimal 0.0–10.0 con un decimal como máximo. Un valor < 7 se guarda como 7.0 y el valor original queda en `CapturedValue` (solo auditoría; nunca se imprime en boletas ni Kardex). En pantalla se marca "aj.".
+  - RN-26: no existe aprobada/reprobada; se eliminó `Grade.IsPassing` y la elegibilidad de promoción de ADR-015.
+  - RN-27: al promover, una materia sin calificación se completa con 7.0 y `NotPresented = true`; la boleta imprime la nota "El alumno no presentó esta materia."
+  - RN-28: todos los promedios (término, general) se **truncan** a un decimal, no se redondean (`GradeAveragePolicy`).
+  - RN-29: al promover se congela una `TermReportCard` (agregado nuevo, colección `termReportCards`) con alumno, periodo, término, materias en su orden, promedio, folio y `revision`. Es inmutable salvo por `CorrectReportCardGradeCommand`, que exige motivo, deja un `ReportCardCorrection` (antes/después, usuario, fecha) y sube la revisión.
+  - RN-30: el Kardex oficial requiere las 6 boletas congeladas o estatus Egresado (`OfficialKardexPolicy`); si no, se emite una Constancia de estudios. En el frontend el botón del Kardex oficial queda deshabilitado con la explicación ("faltan: …").
+  - RN-31: `CurriculumEnrollmentService` inscribe a cada alumno activo en las materias **activas** de su plan+término en el periodo activo (idempotente), al abrir periodo, al promover y desde `POST /catalog/subjects/sync-students` (botón "Sincronizar" en Materias).
+  - RN-32: abrir un periodo (`OpenPeriodCommand`) ya no promueve a nadie; "Promover" (`PromoteGroupCommand`) es la única vía: sube un término, o marca Egresado al terminar el último, y es reanudable (un alumno ya congelado en ese término se omite).
+- **Backend**: `Shekinah.Application/Academics/Grading` (`GetGradeMatrixQuery`, `SaveGradeMatrixCommand`, `GetGradeTemplateQuery`, `PreviewGradeImportQuery`), `Academics/Promotion` (`PreviewPromotionQuery`, `PromoteGroupCommand`), `Documents/AcademicDocuments.cs` (boletas, boletas masivas, Kardex, constancia, corrección, verificación), `Catalog/ManageSubjects` (editar, ordenar, activar, sincronizar). Todos con `[RequireRole(Administrator)]` salvo los documentos del propio alumno. Infraestructura: `TermReportCardRepository`/`IssuedDocumentRepository` (mapeo manual `ToBson`/`ToDomain`, R3), `GradeWorkbook` (ClosedXML; plantilla con hoja `_contexto` VeryHidden y marcador `SHEKINAH-GRADES-V1`; la importación rechaza archivos ajenos o de otro grupo; celda vacía = sin cambio), `AcademicDocumentPdfGenerator` (QuestPDF; ver ADR-023).
+- **Migración `M007_GradesToDecimal`** (idempotente): convierte calificaciones existentes a `Decimal128`, aplica el piso de 7 conservando el original en `capturedValue`, añade `notPresented=false` y crea los índices de `termReportCards` (`ux_folio` único, `ix_student_term`, `ix_term_modality_region`) e `issuedDocuments` (`ux_folio` único). **No se ejecutó contra ninguna base real** (solo la prueba unitaria de la conversión de documentos).
+- **Frontend**: `features/admin/grades/` reconstruido en componentes pequeños (`grades` contenedor, `grade-filters`, `grade-matrix`, `grade-import-dialog`, `promote-dialog`); `features/admin/subjects/` (módulo Materias); `features/admin/kardex/academic-documents.component` (boleta por término, Kardex oficial o constancia), reutilizado en el Kardex y en la fila "Documentos" de Alumnos; `domain/grades.ts` (parseo/formato de calificaciones, promedio truncado, etiquetas de término). El Kardex ya no captura calificaciones: solo el Administrador corrige boletas congeladas, con motivo. Se eliminaron `features/admin/academic/` y `settings/subjects-settings` (sustituidos por Materias); `/admin/academico` y `/admin/configuracion/materias` redirigen a `/admin/materias`.
+
+**Consecuencias**:
+
+- Se eliminaron los endpoints de captura/promoción de ADR-015 (lista en `docs/API.md`). Cualquier cliente externo que los usara deja de funcionar.
+- Promover inscribe las materias del siguiente término **en el periodo activo** (el mismo en que se promueve). Al abrir el siguiente periodo, `SyncAll` crea inscripciones nuevas en ese periodo; `GradeBook` y `AcademicRecordBuilder` resuelven duplicados prefiriendo el periodo activo / la inscripción calificada. Si el cliente prefiere que la inscripción del siguiente término espere al nuevo periodo, es un cambio acotado en `PromoteGroupCommandHandler`.
+- `GET /kardex/{id}/pdf` y `/constancia/pdf` registran un `IssuedDocument` con folio nuevo en cada descarga (efecto secundario en un GET, aceptado para que cada impresión sea verificable; puede generar muchos folios si se descarga repetidamente).
+- Alumnos Presenciales con plan Cuatrimestral (u otra combinación que no corresponda a la modalidad) no aparecen en la matriz; se informan en `excludedStudentsWithOtherPlan`. **El cliente debe confirmar** si existen y cómo tratarlos.
+- Riesgos heredados, no resueltos aquí: las transacciones de Mongo son nominales (`MongoUnitOfWork` no pasa su sesión a los repositorios), así que una promoción interrumpida se recupera por ser reanudable, no por atomicidad; `M006` sigue sin registrarse en DI.
+- Diplomados quedan fuera de este alcance (sin matriz ni boletas).
+- Verificado en esta sesión: `dotnet build` (0 errores, 0 advertencias), `dotnet test` de Domain (35), Application (12), Architecture (6) e Infrastructure sin Docker (4 de 5; la prueba con Testcontainers no corre sin Docker), `ng build --configuration production` y `ng test --watch=false` (11). **No ejecutado**: `Shekinah.Api.FunctionalTests` (arrancar la API corre las migraciones —incluida M007— contra la Mongo de `appsettings.Development.json`, y se pidió no migrar ninguna base), ni prueba manual en navegador.
+
+## ADR-022 — Funciones de profesor retiradas temporalmente del panel (2026-12, pedido explícito del cliente)
+
+**Contexto**: con la captura por grupo (ADR-021) a cargo del Administrador, el cliente pidió quitar de Calificaciones/Académico todo lo relacionado con profesores y ocultar sus menús y rutas, pero **sin borrar** el rol ni sus datos, porque podrían volver más adelante.
+
+**Decisión**: se conservan el rol `Teacher`, sus usuarios, `CourseOffering.Teacher` (nullable desde ADR-015) y los endpoints de ofertas (`/academic/offerings*`). Se retiran del frontend: la entrada "Docentes" del menú y del inicio, la vista "Mis materias" de profesor y el acceso de `Teacher` a Calificaciones (ahora solo `Administrator`, también en el backend vía `[RequireRole]`). La ruta `/admin/docentes` redirige al inicio; `features/admin/teachers/` se queda en el repositorio, sin ruta, para reactivarlo.
+
+**Consecuencias**: un usuario con rol `Teacher` puede iniciar sesión pero solo ve Inicio/Avisos. Para reactivar: restaurar la ruta `docentes` en `admin.routes.ts`, su entrada en `NAV_GROUPS` (`admin-shell.component.ts`) y en el dashboard, y decidir cómo encaja la captura del profesor con la matriz por grupo (probablemente filtrando la matriz por las ofertas asignadas). Las ofertas existentes no se tocan ni se borran.
+
+## ADR-023 — Documentos con QR verificable: QRCoder, EB Garamond y verificación pública (2026-12)
+
+**Contexto**: el cliente pidió boletas, Kardex oficial y constancias con aspecto institucional (EB Garamond, dorado #c8a250 sobre azul marino #1a2744, calificación con número y letra, notas, folio, fecha, bloque Vo.Bo./Director General) y un código QR que permita a terceros comprobar que el documento es auténtico.
+
+**Decisión**:
+
+- PDFs con QuestPDF (ya usado; licencia Community). QR con **QRCoder 1.9.0** (`PngByteQRCode`, MIT, sin dependencias nativas) en `Shekinah.Infrastructure` — Domain sigue sin paquetes (R3).
+- Tipografía **EB Garamond** (SIL Open Font License; `Documents/Fonts/*.ttf` + `OFL.txt`) como recurso incrustado, registrada una vez con `FontManager.RegisterFont`, para no depender de fuentes instaladas en el servidor.
+- Folio `ITS-{B|K|C}-{AAMM}-{6 caracteres}` (`DocumentFolio`, alfabeto sin 0/O/1/I), único por índice de Mongo. Boletas: folio en `termReportCards`; Kardex y constancias: colección `issuedDocuments`.
+- El QR apunta a `{Documents:VerificationBaseUrl}/{folio}` (configuración; por defecto `http://localhost:4200/verificar`). **En producción debe configurarse** con la URL pública del sitio (variable `Documents__VerificationBaseUrl`). La página Angular pública `/verificar/:folio` consulta `GET /api/v1/public/documents/verify/{folio}`, que es `.AllowAnonymous()` + `[AllowAnonymousUseCase]` (ADR-020) y devuelve solo tipo, alumno, término/descripción, fecha y revisión — nunca calificaciones ni datos de contacto.
+
+**Consecuencias**: los folios son aleatorios (no secuenciales), por lo que no se pueden enumerar con facilidad, pero el endpoint no tiene límite de peticiones: si se vuelve un problema, añadir rate limiting. Una boleta corregida conserva su folio y la verificación avisa que la versión válida es la de mayor revisión. PDFs de muestra generados localmente con datos ficticios (fuera del repositorio).

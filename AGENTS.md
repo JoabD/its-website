@@ -29,11 +29,12 @@ cliente, no siempre presentes en todos los checkouts del repo — si no los encu
    sus hermanos.
 4. `docs/RUNBOOK.md` — operación: seed de datos, backups, despliegue, troubleshooting.
 
-**El ADR más reciente y más relevante para seguir trabajando en el módulo académico/calificaciones
-es ADR-015** (`docs/DECISIONS.md`). Léelo antes de tocar cualquier cosa relacionada con
-`CourseOffering`, `grading-roster`, "Calificar por alumno", o promoción de alumnos — ahí está el
-porqué de que `CourseOffering.Teacher` sea nullable y de cómo funciona la elegibilidad de
-promoción.
+**Los ADR más recientes y relevantes para el módulo académico/calificaciones son ADR-021, ADR-022 y
+ADR-023** (`docs/DECISIONS.md`): calificaciones decimales con piso de 7, matriz por grupo, "Promover"
+explícito que congela boletas (`TermReportCard`), Kardex oficial vs. constancia, QR verificable, y
+las funciones de profesor retiradas temporalmente. ADR-021 reemplaza la captura "por alumno" y la
+promoción por elegibilidad de ADR-015; ADR-015 sigue explicando por qué `CourseOffering.Teacher`
+es nullable. Léelos antes de tocar calificaciones, promoción, materias o documentos académicos.
 
 ## 1. Cultura de este proyecto: "alcance honesto"
 
@@ -110,18 +111,25 @@ frontend/src/app/
   core/                     # http client (ApiClient), auth (SignalStore), guards, interceptors
   shared/                   # componentes UI reutilizables (ButtonComponent, CardComponent...), SubSink base
   layouts/                  # PublicShell, AdminShell
-  features/public/          # home, planes, catálogo, contacto, admisión (sin auth)
-  features/admin/           # login, dashboard, inscripciones, usuarios, académico, calificaciones,
-                             # mis-materias, mi-perfil, pagos, cambiar-password
+  domain/                   # modelos y helpers puros del frontend (grades.ts: parseo/formato de calificaciones)
+  features/public/          # home, planes, catálogo, contacto, admisión, verify (/verificar/:folio) (sin auth)
+  features/admin/           # login, dashboard, inscripciones, usuarios, subjects (Materias), grades
+                             # (Calificaciones), kardex, students, mis-materias, mi-perfil, pagos,
+                             # cambiar-password; teachers/ sin ruta (ADR-022)
 docs/                       # DECISIONS.md (ADRs), API.md (contrato), RUNBOOK.md (operación)
 ```
 
-Módulo "académico" (el más activo recientemente — calificaciones, promoción, ofertas de materia):
-backend en `Shekinah.Application/Academics/*` (un folder por caso de uso) +
-`Shekinah.Api/Endpoints/AcademicEndpoints.cs`; frontend en
-`frontend/src/app/features/admin/academic/` (gestión de ofertas/profesores, promoción masiva) y
-`frontend/src/app/features/admin/grades/` (grades.component.ts — "Calificar por alumno", incluye
-el drawer con "Avanzar de cuatrimestre/semestre").
+Módulo "académico" (el más activo recientemente — calificaciones, promoción, boletas; ADR-021):
+backend en `Shekinah.Application/Academics/*` (`Grading/` matriz e importación, `Promotion/`),
+`Shekinah.Application/Documents/` (boletas, Kardex, constancia, corrección, verificación por folio),
+`Shekinah.Application/Catalog/ManageSubjects/` (Materias),
+`Shekinah.Domain/Academics/ReportCards/` (`TermReportCard`, `DocumentFolio`),
+`Shekinah.Infrastructure/Documents/` (PDFs QuestPDF + QR + fuentes EB Garamond),
+`Shekinah.Infrastructure/Spreadsheets/GradeWorkbook.cs` y la migración `M007_GradesToDecimal`;
+endpoints en `AcademicEndpoints.cs`, `KardexEndpoints.cs` y `CatalogEndpoints.cs`. Frontend:
+`features/admin/grades/` (contenedor + `grade-filters`, `grade-matrix`, `grade-import-dialog`,
+`promote-dialog`), `features/admin/subjects/`, `features/admin/kardex/`
+(`academic-documents.component`, reutilizado en Alumnos) y `domain/grades.ts`.
 
 ## 4. Cómo trabajar en este repo con un asistente de IA (restricciones del entorno)
 
