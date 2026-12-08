@@ -4,6 +4,7 @@ using Shekinah.Application.Abstractions;
 using Shekinah.Application.Billing.ImportPayments;
 using Shekinah.Application.Identity.RefreshToken;
 using Shekinah.Domain.Academics;
+using Shekinah.Domain.Academics.ReportCards;
 using Shekinah.Domain.Admissions;
 using Shekinah.Domain.Announcements;
 using Shekinah.Domain.Billing;
@@ -57,7 +58,9 @@ public static class DependencyInjection
         services.AddSingleton<ISpreadsheetWriter, SpreadsheetWriter>();
         services.AddScoped<IPaymentMatrixReader, PaymentMatrixReader>();
         services.AddSingleton<IFileStorage>(_ => new LocalFileStorage(configuration["Storage:RootPath"] ?? "/data/uploads"));
-        services.AddSingleton<IKardexPdfGenerator, KardexPdfGenerator>();
+        services.AddSingleton<IGradeWorkbook, GradeWorkbook>();
+        services.AddSingleton<IAcademicDocumentPdfGenerator>(_ =>
+            new AcademicDocumentPdfGenerator(configuration["Documents:VerificationBaseUrl"] ?? "http://localhost:4200/verificar"));
         services.AddSingleton<IAdmissionFichaPdfGenerator, AdmissionFichaPdfGenerator>();
         services.AddSingleton<IAdmissionRequestDocumentsPdfGenerator, AdmissionRequestDocumentsPdfGenerator>();
         services.AddSingleton<IPaymentReceiptPdfGenerator, PaymentReceiptPdfGenerator>();
@@ -70,6 +73,8 @@ public static class DependencyInjection
         services.AddScoped<IChecklistItemDefinitionRepository, ChecklistItemDefinitionRepository>();
         services.AddScoped<IAcademicPeriodRepository, AcademicPeriodRepository>();
         services.AddScoped<ICourseOfferingRepository, CourseOfferingRepository>();
+        services.AddScoped<ITermReportCardRepository, TermReportCardRepository>();
+        services.AddScoped<IIssuedDocumentRepository, IssuedDocumentRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IPaymentNoticeRepository, PaymentNoticeRepository>();
         services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
@@ -80,6 +85,7 @@ public static class DependencyInjection
         services.AddSingleton<IMongoMigration, M003_AddRegionAbbreviations>();
         services.AddSingleton<IMongoMigration, M004_SeedChecklistItemDefinitions>();
         services.AddSingleton<IMongoMigration, M005_FixNullEmailUniqueIndex>();
+        services.AddSingleton<IMongoMigration, M007_GradesToDecimal>();
         services.AddScoped<MigrationRunner>();
         services.AddScoped<DatabaseSeeder>();
 

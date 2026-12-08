@@ -21,6 +21,9 @@
          donde se fija License = LicenseType.Community). -->
     <PackageReference Include="QuestPDF" Version="2025.7.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <!-- ADR-023: QR de verificación en boletas/Kardex/constancias (genera PNG en memoria, sin
+         dependencias nativas; licencia MIT). Solo Infrastructure lo referencia. -->
+    <PackageReference Include="QRCoder" Version="1.9.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,6 +43,9 @@
        depender del working directory del proceso ni de que exista wwwroot en el servidor. -->
   <ItemGroup>
     <EmbeddedResource Include="Documents\Assets\shekina-logo.png" />
+    <!-- ADR-023: tipografía EB Garamond (SIL OFL 1.1, licencia en Documents/Fonts/OFL.txt) para
+         boletas, Kardex y constancias; se registra en QuestPDF con FontManager. -->
+    <EmbeddedResource Include="Documents\Fonts\*.ttf" />
   </ItemGroup>
 
 </Project>
