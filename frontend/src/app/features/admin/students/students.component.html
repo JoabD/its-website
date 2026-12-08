@@ -41,7 +41,7 @@
         <th class="py-2">Región</th>
         <th class="py-2">Modalidad</th>
         <th class="py-2">Plan</th>
-        <th class="py-2">Cuatrimestre</th>
+        <th class="py-2">Cuatri./Sem.</th>
         <th class="py-2">Estatus</th>
         <th class="py-2"></th>
       </tr>
@@ -56,7 +56,7 @@
           <td class="py-2">{{ student.regionName ?? '—' }}</td>
           <td class="py-2">{{ student.modality ? modalityLabel(student.modality) : '—' }}</td>
           <td class="py-2">{{ student.plan ? planLabel(student.plan) : '—' }}</td>
-          <td class="py-2">{{ student.currentTerm ?? '—' }}</td>
+          <td class="py-2">{{ student.currentTerm === 10 ? 'Egresado' : (student.currentTerm ?? '—') }}</td>
           <td class="py-2"><shk-badge [tone]="student.status === 'Active' ? 'success' : 'neutral'">{{ statusLabel(student.status) }}</shk-badge></td>
           <td class="py-2">
             <div class="flex flex-wrap items-center justify-end gap-1.5">

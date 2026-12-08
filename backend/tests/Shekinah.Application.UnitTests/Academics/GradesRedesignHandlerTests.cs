@@ -126,6 +126,30 @@ public class GradesRedesignHandlerTests
         fx.Offerings.Items.ShouldBeEmpty(); // paso 1 no escribe
     }
 
+    [Fact(DisplayName = "Importacion_de_plantilla_sin_tocar_no_cambia_calificaciones_ajustadas_RN_25")]
+    public async Task Importacion_plantilla_sin_cambios_conserva_capturado()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("sub1", "Pentateuco", 1, 1);
+        var s2 = fx.AddSubject("sub2", "Hermenéutica", 1, 2);
+        var ana = fx.AddStudent("st1", 1001, "Ana Pérez", 1);
+        await new SaveGradeMatrixCommandHandler(fx.Resolver, fx.Offerings, fx.Curriculum, fx.CurrentUser, fx.Clock)
+            .HandleAsync(new SaveGradeMatrixCommand(Modality.Online, "r1", 1, [new GradeMatrixEntry(ana.Id, s1.Id, 5.5m), new GradeMatrixEntry(ana.Id, s2.Id, 9.6m)]), Ct);
+
+        // La plantilla exporta lo registrado: 7 (ajustada desde 5.5) y 9.6.
+        var workbook = Substitute.For<IGradeWorkbook>();
+        workbook.Read(Arg.Any<Stream>(), Arg.Any<string>()).Returns(Result.Success(new GradeWorkbookContent(
+            new GradeWorkbookContext("p1", Modality.Online, "r1", 1, [s1.Id, s2.Id]),
+            [new GradeWorkbookRow(3, ana.Matricula!, "Ana Pérez", ["7", "9.6"])])));
+
+        var result = await new PreviewGradeImportQueryHandler(fx.Resolver, fx.Offerings, workbook)
+            .HandleAsync(new PreviewGradeImportQuery(Modality.Online, "r1", 1, "plantilla.xlsx", Stream.Null), Ct);
+
+        result.Value.ToSave.ShouldBe(0);
+        result.Value.Unchanged.ShouldBe(2);
+        result.Value.Entries.ShouldBeEmpty();
+    }
+
     [Fact(DisplayName = "Importacion_rechaza_plantilla_de_otro_grupo")]
     public async Task Importacion_otro_grupo()
     {

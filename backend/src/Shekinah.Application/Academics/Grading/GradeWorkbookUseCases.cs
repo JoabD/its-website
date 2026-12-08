@@ -174,10 +174,13 @@ public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, 
 
                 var grade = gradeResult.Value;
                 var existing = book.Find(student.Id, subject.Id)?.Enrollment;
-                var isChange = existing?.Grade is null
-                               || existing.Grade.Value != grade.Value
-                               || existing.Grade.CapturedValue != grade.CapturedValue
-                               || existing.NotPresented;
+                // La plantilla imprime la calificación REGISTRADA (7.0 en una ajustada), no la capturada:
+                // volver a subir ese mismo 7.0 no es un cambio y no debe pisar el valor original que se
+                // conserva para auditoría (RN-25). Encontrado en la prueba de humo con API + Mongo reales.
+                var sameAsPrinted = existing?.Grade is not null
+                                    && existing.Grade.Value == grade.Value
+                                    && (existing.Grade.CapturedValue == grade.CapturedValue || grade.CapturedValue == existing.Grade.Value);
+                var isChange = !sameAsPrinted || existing!.NotPresented;
                 cells.Add(new GradeImportCell(subject.Id, subject.Name, raw, grade.Value, grade.IsAdjusted, isChange));
 
                 if (!isChange)
