@@ -39,7 +39,8 @@ public sealed class CreateStudentCommandValidator : AbstractValidator<CreateStud
 
 public sealed class CreateStudentCommandHandler(
     IUserRepository users, Domain.Catalog.IRegionRepository regions, IEnrollmentNumberGenerator enrollmentNumbers,
-    IMatriculaGenerator matriculaGenerator, IPasswordHasher passwordHasher, IEmailSender emailSender, IClock clock)
+    IMatriculaGenerator matriculaGenerator, IPasswordHasher passwordHasher, IEmailSender emailSender, IClock clock,
+    Academics.CurriculumEnrollmentService curriculum)
     : ICommandHandler<CreateStudentCommand, CreateStudentResponse>
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(CreateStudentCommand command, CancellationToken ct)
@@ -108,6 +109,10 @@ public sealed class CreateStudentCommandHandler(
         if (userResult.IsFailure) return Result.Failure<CreateStudentResponse>(userResult.Error);
 
         await users.AddAsync(userResult.Value, ct);
+
+        // RN-31 (ADR-021): inscripción inmediata a las materias de su plan + término.
+        var enrolled = await curriculum.EnsureStudentAsync(userResult.Value, ct);
+        if (enrolled.IsFailure) return Result.Failure<CreateStudentResponse>(enrolled.Error);
 
         // Sin correo, no hay a quién enviarle credenciales — el alumno queda de alta sin acceso al
         // sistema por ahora (RN de flujo real: el administrador podrá capturar el correo después

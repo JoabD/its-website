@@ -21,7 +21,8 @@ public sealed class ApproveApplicationCommandHandler(
     IAdmissionApplicationRepository applications, IUserRepository users, IEnrollmentNumberGenerator enrollmentNumbers,
     IMatriculaGenerator matriculaGenerator, Domain.Catalog.IRegionRepository regions,
     IChecklistItemDefinitionRepository checklistItems,
-    IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock)
+    IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
+    Academics.CurriculumEnrollmentService curriculum)
     : ICommandHandler<ApproveApplicationCommand, ApproveApplicationResponse>
 {
     public async Task<Result<ApproveApplicationResponse>> HandleAsync(ApproveApplicationCommand command, CancellationToken ct)
@@ -70,6 +71,13 @@ public sealed class ApproveApplicationCommandHandler(
 
         await users.AddAsync(userResult.Value, ct);
         await applications.UpdateAsync(application, ct);
+
+        // RN-31 (ADR-021): el alumno queda inscrito de inmediato en las materias de su término.
+        var enrolled = await curriculum.EnsureStudentAsync(userResult.Value, ct);
+        if (enrolled.IsFailure)
+        {
+            return Result.Failure<ApproveApplicationResponse>(enrolled.Error);
+        }
 
         await emailSender.SendAsync(
             application.Applicant.Email.Value,

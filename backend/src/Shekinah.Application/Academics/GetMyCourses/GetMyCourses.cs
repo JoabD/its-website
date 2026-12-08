@@ -6,7 +6,8 @@ namespace Shekinah.Application.Academics.GetMyCourses;
 /// <summary>RN-10: el alumno ve únicamente sus materias del periodo activo.</summary>
 public sealed record GetMyCoursesQuery : IQuery<IReadOnlyList<StudentCourseRow>>;
 
-public sealed record StudentCourseRow(string OfferingId, string SubjectName, string TeacherName, string RegionName, string PeriodCode, int? Grade);
+/// <summary><paramref name="Grade"/>: decimal 7.0–10.0 (RN-25) o null si está pendiente; <paramref name="NotPresented"/> = RN-27.</summary>
+public sealed record StudentCourseRow(string OfferingId, string SubjectName, string TeacherName, string RegionName, string PeriodCode, decimal? Grade, bool NotPresented);
 
 public sealed class GetMyCoursesQueryHandler(
     Domain.Academics.ICourseOfferingRepository offerings, Domain.Academics.IAcademicPeriodRepository periods, ICurrentUser currentUser)
@@ -32,7 +33,7 @@ public sealed class GetMyCoursesQueryHandler(
         IReadOnlyList<StudentCourseRow> rows = myOfferings.Select(o =>
         {
             var enrollment = o.Enrollments.First(e => e.StudentId == currentUser.UserId);
-            return new StudentCourseRow(o.Id, o.Subject.Name, o.Teacher?.Name ?? "Sin profesor asignado", o.Region.Name, o.Period.Code, enrollment.Grade?.Value);
+            return new StudentCourseRow(o.Id, o.Subject.Name, o.Teacher?.Name ?? "Sin profesor asignado", o.Region.Name, o.Period.Code, enrollment.Grade?.Value, enrollment.NotPresented);
         }).ToList();
 
         return Result.Success(rows);

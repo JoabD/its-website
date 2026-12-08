@@ -28,7 +28,8 @@ public sealed record ImportStudentsResponse(string BatchId, int TotalRows, int I
 public sealed class ImportStudentsCommandHandler(
     ISpreadsheetReader spreadsheetReader, IUserRepository users, Domain.Catalog.IRegionRepository regions,
     IEnrollmentNumberGenerator enrollmentNumbers, IMatriculaGenerator matriculaGenerator,
-    IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock)
+    IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
+    Academics.CurriculumEnrollmentService curriculum)
     : ICommandHandler<ImportStudentsCommand, ImportStudentsResponse>
 {
     private static readonly string[] BirthDateFormats = ["dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd"];
@@ -189,6 +190,14 @@ public sealed class ImportStudentsCommandHandler(
             }
 
             await users.AddAsync(userResult.Value, ct);
+
+            // RN-31 (ADR-021): inscripción inmediata a las materias de su plan + término. Si falla,
+            // el alumno ya quedó dado de alta: se reporta en la fila y "Sincronizar materias" lo corrige.
+            var enrolled = await curriculum.EnsureStudentAsync(userResult.Value, ct);
+            if (enrolled.IsFailure)
+            {
+                errors.Add(new StudentImportRowError(row.RowNumber, "ENROLLMENT_FAILED", enrolled.Error.Message, raw));
+            }
 
             if (emailValue is not null)
             {
