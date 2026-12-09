@@ -4,7 +4,10 @@ import { of } from 'rxjs';
 import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { ChecklistItemListItemDto } from '../../../api/schema';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
@@ -16,7 +19,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
  */
 @Component({
   selector: 'shk-checklist-settings',
-  imports: [CardComponent, ButtonComponent],
+  imports: [ButtonComponent, IconComponent, TooltipDirective, PaginatorComponent],
   templateUrl: './checklist-settings.component.html',
   styleUrl: './checklist-settings.component.css',
 })
@@ -39,6 +42,13 @@ export class ChecklistSettingsComponent {
     ),
     { initialValue: [] as ChecklistItemListItemDto[] },
   );
+
+  /** ADR-034: 10 por página; el orden (Subir/Bajar) sigue siendo sobre la lista completa. */
+  protected readonly pager = createPager(() => this.items(), () => null);
+
+  protected indexOf(item: ChecklistItemListItemDto): number {
+    return this.items().indexOf(item);
+  }
 
   protected create(): void {
     const label = this.newLabel().trim();

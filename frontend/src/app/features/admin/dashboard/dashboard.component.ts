@@ -50,18 +50,15 @@ export class DashboardComponent {
     if (role === 'Administrator') {
       items.push(
         { routerLink: '/admin/inscripciones', title: 'Bandeja de inscripciones', description: 'Revisa, aprueba o rechaza solicitudes nuevas.', icon: ICONS.inbox },
-        { routerLink: '/admin/docentes', title: 'Docentes', description: 'Administra el cuerpo docente del instituto.', icon: ICONS.users },
-        { routerLink: '/admin/academico', title: 'Materias', description: 'Decide qué materia da cada profesor y en qué región.', icon: ICONS.academic },
+        { routerLink: '/admin/materias', title: 'Materias', description: 'Catálogo por plan y cuatrimestre/semestre, orden y temarios.', icon: ICONS.academic },
       );
     }
     if (role === 'Administrator' || role === 'RegionalCoordinator' || role === 'RegionalSecretary') {
       items.push({ routerLink: '/admin/alumnos', title: 'Alumnos', description: 'Consulta la matrícula activa y su estatus.', icon: ICONS.users });
     }
-    if (role === 'Teacher') {
-      items.push({ routerLink: '/admin/academico', title: 'Mis materias', description: 'Consulta las materias que tienes asignadas.', icon: ICONS.academic });
-    }
-    if (role === 'Teacher' || role === 'Administrator') {
-      items.push({ routerLink: '/admin/calificaciones', title: 'Calificaciones', description: 'Captura y revisa calificaciones por grupo.', icon: ICONS.grades });
+    // ADR-022: sin accesos de profesor mientras sus funciones estén retiradas.
+    if (role === 'Administrator') {
+      items.push({ routerLink: '/admin/calificaciones', title: 'Calificaciones', description: 'Captura por grupo, importa Excel, promueve y emite boletas.', icon: ICONS.grades });
     }
     if (role === 'Student') {
       items.push(

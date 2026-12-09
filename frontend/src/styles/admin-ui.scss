@@ -1,0 +1,917 @@
+/*
+  Sistema visual del panel admin (ADR-034): las piezas que nacieron en Calificaciones (ADR-027/028/031)
+  convertidas en clases globales para que todas las pantallas se vean igual — ordenadas, limpias y
+  fáciles de usar. Prefijo `shk-` para no chocar con Tailwind. Componentes con lógica (paginador,
+  tooltip, diálogos) viven en `app/shared/ui`; aquí solo va la apariencia.
+
+  Piezas:
+    .shk-page-header   título + descripción + acciones de la página
+    .shk-filterbar     barra de filtros (etiquetas en versalitas, controles alineados abajo)
+    .shk-segmented     selector tipo pestañas (Modalidad, Plan, Cuatrimestre…)
+    .shk-action-bar    franja de resumen + botones encima de una tabla
+    .shk-table-wrap / .shk-table   tabla con encabezado azul marino, filo dorado y renglones crema
+    .shk-cell-title / .shk-cell-sub   texto principal y secundario dentro de una celda
+    .shk-chip (+ .is-success | .is-muted | .is-warning | .is-danger | .is-gold | .is-navy)
+    .shk-row-actions / .shk-row-action / .shk-row-divider   píldora de acciones al pasar el mouse
+    .shk-empty         estado vacío con ícono
+    .shk-panel         tarjeta blanca simple con borde suave
+*/
+
+:root {
+  --shk-line: rgb(226 232 240);
+  --shk-line-soft: rgb(241 245 249);
+  --shk-zebra: rgb(251 248 241);
+  --shk-row-hover: rgb(246 242 231);
+  --shk-muted: rgb(100 116 139);
+  --shk-faint: rgb(148 163 184);
+}
+
+/* ---------- Encabezado de página ---------- */
+.shk-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.shk-page-header h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  color: rgb(15 23 42);
+}
+
+.shk-page-header p {
+  margin-top: 0.25rem;
+  max-width: 42rem;
+  font-size: 0.875rem;
+  color: var(--shk-muted);
+}
+
+.shk-page-header .shk-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- Paneles ---------- */
+.shk-panel,
+.shk-filterbar,
+.shk-action-bar {
+  border-radius: 0.875rem;
+  border: 1px solid var(--shk-line);
+  background: white;
+}
+
+.shk-panel {
+  padding: 1rem 1.25rem;
+}
+
+/* ---------- Barra de filtros ---------- */
+.shk-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+}
+
+.shk-filterbar > label,
+.shk-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--shk-muted);
+}
+
+.shk-filterbar > label.grow,
+.shk-filter.grow {
+  flex: 1 1 14rem;
+}
+
+.shk-filterbar select,
+.shk-filterbar input {
+  min-width: 11rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---------- Selector segmentado ---------- */
+.shk-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 0.7rem;
+  background: var(--shk-line-soft);
+}
+
+.shk-segmented button {
+  border-radius: 0.55rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: rgb(71 85 105);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.shk-segmented button:hover:not(.active) {
+  background: rgb(226 232 240);
+}
+
+.shk-segmented button:focus-visible {
+  outline: 2px solid var(--shk-color-accent);
+  outline-offset: 1px;
+}
+
+.shk-segmented.compact button {
+  min-width: 2.25rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.shk-segmented button.active {
+  background: var(--shk-color-primary);
+  color: white;
+}
+
+/* ---------- Barra de resumen/acciones ---------- */
+.shk-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  font-size: 0.875rem;
+  color: rgb(71 85 105);
+}
+
+/* ---------- Tabla ---------- */
+.shk-table-wrap {
+  overflow: auto;
+  border-radius: 0.875rem;
+  border: 1px solid var(--shk-line);
+  background: white;
+}
+
+.shk-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.shk-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--shk-color-primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 2px solid var(--shk-color-accent);
+  white-space: nowrap;
+}
+
+.shk-table tbody td,
+.shk-table tbody th {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--shk-line-soft);
+  vertical-align: middle;
+  font-weight: 400;
+}
+
+.shk-table tbody tr:nth-child(even) > td,
+.shk-table tbody tr:nth-child(even) > th {
+  background: var(--shk-zebra);
+}
+
+.shk-table tbody tr.shk-row:hover > td,
+.shk-table tbody tr.shk-row:hover > th,
+.shk-table tbody tr.shk-row:focus-within > td,
+.shk-table tbody tr.shk-row:focus-within > th {
+  background: var(--shk-row-hover);
+}
+
+.shk-table tbody tr:last-child > td,
+.shk-table tbody tr:last-child > th {
+  border-bottom: 0;
+}
+
+.shk-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.shk-table tr.shk-row-detail > td {
+  background: rgb(248 250 252);
+  padding: 0.75rem 1rem;
+}
+
+.shk-cell-title {
+  font-weight: 600;
+  color: rgb(30 41 59);
+}
+
+.shk-cell-sub {
+  margin-top: 0.05rem;
+  font-size: 0.75rem;
+  color: var(--shk-faint);
+}
+
+/* ---------- Chips de estado ---------- */
+.shk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.12rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  background: var(--shk-line-soft);
+  color: rgb(71 85 105);
+}
+
+.shk-chip::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.shk-chip.plain::before {
+  display: none;
+}
+
+.shk-chip.is-success { background: rgb(31 157 85 / 0.1); color: rgb(21 115 62); }
+.shk-chip.is-muted { background: rgb(226 232 240 / 0.7); color: rgb(100 116 139); }
+.shk-chip.is-warning { background: rgb(245 158 11 / 0.12); color: rgb(146 64 14); }
+.shk-chip.is-danger { background: rgb(185 28 28 / 0.08); color: rgb(168 50 40); }
+.shk-chip.is-gold { background: rgb(200 162 80 / 0.16); color: rgb(122 92 26); }
+.shk-chip.is-navy { background: rgb(26 39 68 / 0.08); color: var(--shk-color-primary); }
+
+/* ---------- Píldora de acciones al pasar el mouse (estilo Gmail, ADR-027/028) ---------- */
+.shk-row-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+}
+
+.shk-row-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.97);
+  border: 1px solid rgb(26 39 68 / 0.08);
+  box-shadow:
+    0 1px 2px rgb(26 39 68 / 0.06),
+    0 6px 16px -4px rgb(26 39 68 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.4rem, -50%);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.shk-row:hover .shk-row-actions,
+.shk-row:focus-within .shk-row-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none) {
+  .shk-row-actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shk-row-actions {
+    transition: none;
+  }
+}
+
+.shk-row-action {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  color: var(--shk-color-primary);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.shk-row-action svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shk-row-action:hover,
+.shk-row-action:focus-visible,
+.shk-row-action.active {
+  outline: none;
+  background: rgb(200 162 80 / 0.16);
+  color: #8a6a24;
+}
+
+.shk-row-action:focus-visible {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px var(--shk-color-accent);
+}
+
+.shk-row-action.danger:hover,
+.shk-row-action.danger:focus-visible {
+  background: rgb(176 58 46 / 0.09);
+  color: #a8443a;
+}
+
+.shk-row-action.danger:focus-visible {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px rgb(168 68 58 / 0.55);
+}
+
+.shk-row-action[aria-disabled='true'] {
+  color: rgb(26 39 68 / 0.3);
+  cursor: not-allowed;
+}
+
+.shk-row-action[aria-disabled='true']:hover {
+  background: rgb(26 39 68 / 0.05);
+  color: rgb(26 39 68 / 0.35);
+}
+
+.shk-row-divider {
+  width: 1px;
+  height: 1.1rem;
+  margin: 0 0.15rem;
+  background: rgb(26 39 68 / 0.12);
+}
+
+.shk-spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 2px solid rgb(200 162 80 / 0.3);
+  border-top-color: var(--shk-color-accent);
+  animation: shk-spin 0.7s linear infinite;
+}
+
+@keyframes shk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Estado vacío ---------- */
+.shk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--shk-faint);
+}
+
+.shk-empty i {
+  font-size: 1.75rem;
+}
+
+/* ---------- Avisos ---------- */
+.shk-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(253 230 138);
+  background: rgb(255 251 235);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.875rem;
+  color: rgb(146 64 14);
+}
+
+/* ---------- Campos de formulario ---------- */
+.shk-field {
+  border-radius: 0.6rem;
+  border: 1px solid var(--shk-line);
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: rgb(30 41 59);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.shk-field:hover {
+  border-color: rgb(203 213 225);
+}
+
+.shk-field:focus {
+  outline: none;
+  border-color: var(--shk-color-accent);
+  box-shadow: 0 0 0 3px rgb(200 162 80 / 0.18);
+}
+
+select.shk-field {
+  padding-right: 2rem;
+}
+
+/* Columna principal (nombre + acciones flotantes) de las tablas del panel. */
+.shk-table .shk-col-main {
+  width: 46%;
+  min-width: 16rem;
+  max-width: 28rem;
+}
+
+/* ---------- Indicadores (tarjetas de resumen) ---------- */
+.shk-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.shk-stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid var(--shk-line);
+  background: white;
+  padding: 0.9rem 1rem 0.9rem 1.15rem;
+}
+
+.shk-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--shk-color-accent);
+}
+
+.shk-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--shk-muted);
+}
+
+.shk-stat-value {
+  margin-top: 0.25rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--shk-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.shk-stat-hint {
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: var(--shk-faint);
+}
+
+/* Tabla compacta (resúmenes dentro de una página). */
+.shk-table.compact thead th {
+  padding: 0.5rem 0.75rem;
+}
+
+.shk-table.compact tbody td {
+  padding: 0.45rem 0.75rem;
+}
+
+/* Renglón completo clicable (p. ej. Pagos → detalle). */
+.shk-table tbody tr.shk-row.clickable {
+  cursor: pointer;
+}
+
+.shk-table tbody tr.shk-row.clickable:focus-visible {
+  outline: 2px solid var(--shk-color-accent);
+  outline-offset: -2px;
+}
+
+/* Botón de texto discreto (Limpiar filtros, Elegir otro alumno…). */
+.shk-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--shk-color-primary);
+  transition: background-color 140ms ease;
+}
+
+.shk-link-btn:hover,
+.shk-link-btn:focus-visible {
+  outline: none;
+  background: rgb(200 162 80 / 0.16);
+}
+
+/* ---------- Formularios dentro de paneles ---------- */
+.shk-panel-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--shk-color-primary);
+}
+
+.shk-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.shk-label > span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--shk-muted);
+}
+
+.shk-label .shk-field {
+  width: 100%;
+}
+
+.shk-notice.is-danger {
+  border-color: rgb(254 202 202);
+  background: rgb(254 242 242);
+  color: rgb(185 28 28);
+}
+
+/* =====================================================================
+   Celular (ADR-035). Todo lo de abajo solo aplica a pantallas angostas.
+   ===================================================================== */
+
+/* Sombra lateral cuando una tabla ancha tiene más contenido a la derecha (pista de desplazamiento). */
+.shk-table-wrap.scroll-hint {
+  background:
+    linear-gradient(to right, white 30%, rgb(255 255 255 / 0)) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, white 30%, rgb(255 255 255 / 0)) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(26 39 68 / 0.18), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(26 39 68 / 0.18), transparent) right / 0.75rem 100% no-repeat scroll,
+    white;
+}
+
+.shk-table-wrap.scroll-hint .shk-table tbody tr > td,
+.shk-table-wrap.scroll-hint .shk-table tbody tr > th {
+  background-color: transparent;
+}
+
+@media (max-width: 639.98px) {
+  /* iOS no hace zoom al enfocar un campo si la letra es de 16 px o más. */
+  /* Aplica a todo el sitio (panel y público); !important vence los tamaños text-sm de cada campo. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .shk-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shk-page-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .shk-page-actions {
+    width: 100%;
+  }
+
+  .shk-page-actions > * {
+    flex: 1 1 auto;
+  }
+
+  .shk-page-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Barra de filtros: un filtro por renglón, a todo lo ancho. */
+  .shk-filterbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .shk-filterbar > label,
+  .shk-filterbar > label.grow,
+  .shk-filterbar > .shk-filter,
+  .shk-filterbar > .shk-filter.grow {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .shk-filterbar select,
+  .shk-filterbar input:not([type='checkbox']) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+
+  /* Plegable: solo la búsqueda y el botón «Filtros» hasta que se abre. */
+  .shk-filterbar.collapsible:not(.is-open) > :not(.grow):not(.keep):not(.shk-filter-toggle) {
+    display: none;
+  }
+
+  /* Segmentados: se desplazan de lado en vez de partirse en dos renglones. */
+  .shk-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .shk-segmented::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shk-segmented button {
+    flex: 1 0 auto;
+    min-height: 2.5rem;
+    white-space: nowrap;
+  }
+
+  .shk-action-bar {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8125rem;
+  }
+
+}
+
+/* -------- Listas como tarjetas (`.shk-table.stack`): celular y tableta (< 1024 px) -------- */
+@media (max-width: 1023.98px) {
+  .shk-table-wrap:has(> .shk-table.stack) {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .shk-table.stack thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Encabezados solo para lectores de pantalla; sin sticky, que en Chrome sí cuenta para el ancho. */
+  .shk-table.stack thead th {
+    position: static;
+  }
+
+  .shk-table.stack,
+  .shk-table.stack tbody {
+    display: block;
+  }
+
+  .shk-table.stack tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-bottom: 0.6rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--shk-line);
+    border-left: 3px solid var(--shk-color-accent);
+    background: white;
+    padding: 0.75rem 0.85rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  }
+
+  .shk-table.stack tbody tr > td,
+  .shk-table.stack tbody tr > th {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+  }
+
+  /* El nombre ocupa todo el ancho; los demás datos van debajo con su etiqueta. */
+  .shk-table.stack tbody tr > .shk-col-main {
+    flex: 1 1 100%;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .shk-table.stack tbody tr > td[data-label] {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+
+  .shk-table.stack tbody tr > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--shk-faint);
+  }
+
+  .shk-table.stack .shk-chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .shk-table.stack tbody tr > td.hidden {
+    display: block;
+  }
+
+  /* Fila de "sin resultados": sin marco de tarjeta. */
+  .shk-table.stack tbody tr:has(> td[colspan]) {
+    border-left-width: 1px;
+  }
+
+  .shk-table.stack tbody tr > td[colspan] {
+    flex: 1 1 100%;
+  }
+
+  /* Acciones siempre visibles en la tarjeta, debajo del nombre, con objetivos de 44 px. */
+  .shk-table.stack .shk-row-host {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .shk-table.stack .shk-row-actions {
+    position: static;
+    align-self: flex-start;
+    flex-wrap: wrap;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+    background: var(--shk-line-soft);
+    border-color: transparent;
+  }
+
+  .shk-table.stack .shk-row-action {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .shk-table.stack .shk-row-action svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* En pantallas táctiles: sin menú contextual al mantener presionado un ícono de acción. */
+@media (hover: none) {
+  .shk-row-action {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+
+/* -------- Diálogos como hoja inferior en celular (ADR-035) --------
+   Aplica a los diálogos propios (`.dialog` con role=dialog/alertdialog). `body` sube la
+   especificidad por encima de los estilos encapsulados de cada componente. */
+@media (max-width: 639.98px) {
+  body .dialog[role='dialog'],
+  body .dialog[role='alertdialog'] {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-height: calc(100dvh - 0.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: none;
+    border-radius: 1.1rem 1.1rem 0 0;
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Botones del pie siempre a la vista, a todo lo ancho. */
+  body .dialog .flex.justify-end:last-child,
+  body .dialog .footer:last-child {
+    position: sticky;
+    bottom: calc(-1rem - env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    margin-left: -1rem;
+    margin-right: -1rem;
+    margin-bottom: calc(-1rem - env(safe-area-inset-bottom, 0px));
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--shk-line);
+    background: white;
+  }
+
+  body .dialog .flex.justify-end:last-child > * {
+    flex: 1 1 0;
+  }
+
+  body .dialog .flex.justify-end:last-child button {
+    width: 100%;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+
+}
+
+/* -------- Paneles laterales (drawers) en celular (ADR-035) --------
+   Ya ocupan toda la pantalla (w-full max-w-xl); aquí los botones del pie van a todo lo ancho y
+   respetan el área segura inferior del iPhone. */
+@media (max-width: 639.98px) {
+  aside footer.border-t {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  aside footer.border-t shk-button,
+  aside footer.border-t shk-button button,
+  aside footer.border-t > button {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .shk-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .shk-stat {
+    padding: 0.7rem 0.75rem 0.7rem 0.95rem;
+  }
+
+  .shk-stat-value {
+    font-size: 1.15rem;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .shk-table.compact td,
+  .shk-table.compact th {
+    white-space: nowrap;
+  }
+}
+
+/* En tableta (640–1023 px) las tarjetas van en dos columnas. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .shk-table.stack tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .shk-table.stack tbody tr {
+    margin-bottom: 0;
+    align-content: flex-start;
+  }
+
+  /* Detalle desplegado (Documentos) y filas vacías ocupan el ancho completo. */
+  .shk-table.stack tbody tr.shk-row-detail,
+  .shk-table.stack tbody tr:has(> td[colspan]) {
+    grid-column: 1 / -1;
+  }
+}

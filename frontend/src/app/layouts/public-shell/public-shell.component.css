@@ -1,0 +1,16 @@
+
+/* ADR-035: en celular el botón del panel queda solo con las iniciales (antes partía el texto en dos renglones). */
+.btn-acceder-panel {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .btn-acceder-panel .btn-label {
+    display: none;
+  }
+
+  .btn-acceder-panel {
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+}

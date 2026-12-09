@@ -1,0 +1,133 @@
+<div class="matrix-wrap">
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th class="sticky-col student-col">Alumno</th>
+        @for (subject of matrix().subjects; track subject.id) {
+          <th class="subject-col" [shkTooltip]="subject.name + ' · ' + subject.code" tooltipPlacement="bottom">
+            <span class="subject-name">{{ subject.name }}</span>
+          </th>
+        }
+        <th class="avg-col">Promedio</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (view of rows(); track view.row.studentId) {
+        <tr class="student-row">
+          <th class="sticky-col student-col" scope="row">
+            <div class="student-cell">
+              <div class="min-w-0">
+                <div class="student-name">{{ view.row.fullName }}</div>
+                <div class="student-meta">{{ view.row.matricula ?? view.row.enrollmentNumber }}</div>
+              </div>
+              <div class="row-actions" role="group" [attr.aria-label]="'Acciones para ' + view.row.fullName">
+                <button
+                  type="button"
+                  class="row-action"
+                  shkTooltip="Capturar calificaciones"
+                  [attr.aria-label]="'Capturar calificaciones de ' + view.row.fullName"
+                  (click)="captureGrades.emit(view.row)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z" />
+                    <path d="m13.5 8.5 3 3" />
+                    <path d="M14 20h6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="row-action"
+                  data-action="report-card"
+                  [class.busy]="downloadingStudentId() === view.row.studentId"
+                  [class.unavailable]="!view.reportCardReady"
+                  [attr.aria-disabled]="!view.reportCardReady || downloadingStudentId() === view.row.studentId"
+                  [shkTooltip]="view.reportCardHint"
+                  [attr.aria-label]="'Descargar boleta de ' + view.row.fullName + (view.reportCardReady ? '' : ' (no disponible: ' + view.reportCardHint + ')')"
+                  (click)="view.reportCardReady && downloadingStudentId() !== view.row.studentId && downloadReportCard.emit(view.row)"
+                >
+                  @if (downloadingStudentId() === view.row.studentId) {
+                    <span class="spinner" aria-hidden="true"></span>
+                  } @else {
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+                      <path d="M14 3v5h5" />
+                      <path d="M12 11v6" />
+                      <path d="m9.5 14.5 2.5 2.5 2.5-2.5" />
+                    </svg>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="row-action"
+                  shkTooltip="Editar alumno"
+                  [attr.aria-label]="'Editar a ' + view.row.fullName"
+                  (click)="editStudent.emit(view.row)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9.5" cy="7.5" r="3.5" />
+                    <path d="M3 20a6.5 6.5 0 0 1 9.6-5.7" />
+                    <path d="M15 20.5V18l4.2-4.2a1.77 1.77 0 0 1 2.5 2.5L17.5 20.5H15Z" />
+                  </svg>
+                </button>
+                <span class="divider" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  class="row-action danger"
+                  shkTooltip="Eliminar alumno"
+                  [attr.aria-label]="'Eliminar a ' + view.row.fullName"
+                  (click)="deleteStudent.emit(view.row)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16" />
+                    <path d="M9 7V4.5h6V7" />
+                    <path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12" />
+                    <path d="M10.5 11v6M13.5 11v6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </th>
+          @for (cell of view.cells; track cell.subjectId) {
+            <td
+              class="cell"
+              [class.pending]="cell.pending"
+              [class.adjusted]="cell.adjusted"
+              [class.not-presented]="cell.notPresented"
+              [shkTooltip]="cell.hint"
+            >
+              <span class="grade">{{ cell.text }}</span>
+              @if (cell.notPresented) {
+                <span class="marker np">NP</span>
+              } @else if (cell.adjusted) {
+                <span class="marker adj">aj.</span>
+              }
+            </td>
+          }
+          <td class="avg-col">
+            <span class="avg">{{ format(view.row.average) }}</span>
+            <span class="avg-count">{{ view.row.gradedCount }}/{{ view.cells.length }}</span>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="py-10 text-center text-slate-400" [attr.colspan]="matrix().subjects.length + 2">
+            @if (search()) {
+              Ningún alumno coincide con la búsqueda.
+            } @else {
+              No hay alumnos activos en este grupo.
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<shk-paginator label="Paginación de alumnos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />
+
+<div class="legend">
+  <span><span class="grade-pending">Pend.</span> Calificación pendiente</span>
+  <span><span class="marker adj">aj.</span> Ajustada a 7.0 (menor a 7)</span>
+  <span><span class="marker np">NP</span> No presentó (7.0 automático)</span>
+  <span class="legend-hint">Pasa el mouse sobre un alumno para capturar, descargar su boleta, editarlo o eliminarlo</span>
+</div>

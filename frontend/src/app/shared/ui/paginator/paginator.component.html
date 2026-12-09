@@ -1,0 +1,16 @@
+@if (total() > 0) {
+  <nav class="pager" [attr.aria-label]="label()">
+    <span class="pager-range" data-testid="pager-range">{{ rangeLabel() }}</span>
+    @if (pageCount() > 1) {
+      <div class="pager-buttons">
+        <button type="button" class="pager-btn" [disabled]="current() <= 1" (click)="go(-1)" aria-label="Página anterior">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior
+        </button>
+        <span class="pager-page" aria-live="polite">{{ current() }} / {{ pageCount() }}</span>
+        <button type="button" class="pager-btn" [disabled]="current() >= pageCount()" (click)="go(1)" aria-label="Página siguiente">
+          Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+  </nav>
+}

@@ -1,0 +1,146 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 1rem;
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.25);
+  border-top: 3px solid #c8a250;
+}
+
+.scope {
+  border-radius: 999px;
+  border: 1px solid rgb(203 213 225);
+  padding: 0.25rem 0.8rem;
+  font-weight: 600;
+  color: rgb(71 85 105);
+}
+
+.scope.active {
+  border-color: var(--shk-color-primary);
+  background: var(--shk-color-primary);
+  color: white;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.summary > div {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.75rem;
+  background: rgb(248 250 252);
+  padding: 0.6rem 0.75rem;
+}
+
+.summary strong {
+  font-size: 1.35rem;
+  color: var(--shk-color-primary);
+}
+
+.summary span {
+  font-size: 0.75rem;
+  color: rgb(100 116 139);
+}
+
+.summary .warn {
+  background: rgb(255 251 235);
+}
+
+.summary .warn strong {
+  color: rgb(180 83 9);
+}
+
+.list {
+  max-height: 40vh;
+  overflow: auto;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+}
+
+.list table {
+  width: 100%;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.list th {
+  position: sticky;
+  top: 0;
+  background: rgb(248 250 252);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(100 116 139);
+}
+
+.list td {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid rgb(241 245 249);
+  vertical-align: top;
+}
+
+.tag {
+  display: inline-block;
+  margin: 0 0.25rem 0.25rem 0;
+  border-radius: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.72rem;
+}
+
+.tag.np {
+  background: rgb(226 232 240);
+  color: rgb(51 65 85);
+}
+
+.tag.grad {
+  background: rgb(200 162 80 / 0.2);
+  color: rgb(120 84 14);
+  font-weight: 600;
+}
+
+.ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(200 162 80 / 0.5);
+  background: rgb(200 162 80 / 0.07);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  color: rgb(71 85 105);
+}
+
+.ack input {
+  margin-top: 0.2rem;
+}
+
+.result {
+  display: flex;
+  gap: 0.9rem;
+  border-radius: 0.875rem;
+  background: rgb(236 253 245);
+  padding: 1rem 1.1rem;
+}
+
+.result > i {
+  font-size: 1.75rem;
+  color: rgb(5 150 105);
+}

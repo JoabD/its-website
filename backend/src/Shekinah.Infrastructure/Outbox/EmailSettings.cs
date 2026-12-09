@@ -26,4 +26,11 @@ public sealed class EmailSettings
     /// morosidad) — sería una fuga de datos personales de un alumno hacia otro correo.
     /// </summary>
     public string? DefaultCcAddress { get; set; }
+
+    /// <summary>
+    /// ADR-025: "Smtp" (envío real) o "MongoCapture" (se guarda en la colección devMailbox y no
+    /// se envía). Vacío ⇒ MongoCapture en Development y Smtp en cualquier otro entorno — ver
+    /// <see cref="EmailDeliveryModeResolver"/>.
+    /// </summary>
+    public string? DeliveryMode { get; set; }
 }

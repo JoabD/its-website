@@ -1,0 +1,113 @@
+<div class="dialog-backdrop" (click)="finish()"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="promote-title">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h2 id="promote-title" class="text-lg font-semibold text-[var(--shk-color-primary)]">Promover grupo</h2>
+      @if (preview(); as p) {
+        <p class="text-sm text-slate-500">{{ p.termLabel }} → {{ p.nextTermLabel }} · {{ p.periodName }}</p>
+      }
+    </div>
+    <button type="button" class="text-slate-400 hover:text-slate-600" aria-label="Cerrar" (click)="finish()">✕</button>
+  </div>
+
+  @if (result(); as r) {
+    <div class="result mt-5">
+      <i class="bi bi-check-circle-fill"></i>
+      <div>
+        <p class="font-semibold text-slate-800">Promoción completada</p>
+        <ul class="mt-2 space-y-1 text-sm text-slate-600">
+          <li><strong>{{ r.promoted }}</strong> {{ r.promoted === 1 ? 'alumno promovido' : 'alumnos promovidos' }}{{ r.graduated > 0 ? ' (' + r.graduated + ' egresados)' : '' }}</li>
+          <li><strong>{{ r.reportCardsCreated }}</strong> boletas congeladas</li>
+          <li><strong>{{ r.notPresentedMarked }}</strong> materias registradas como «no presentó» (7.0)</li>
+          <li><strong>{{ r.enrollmentsCreated }}</strong> inscripciones al siguiente término</li>
+        </ul>
+        <p class="mt-3 text-xs text-slate-500">Las boletas ya se pueden imprimir con el botón «Boletas» o desde Alumnos.</p>
+      </div>
+    </div>
+    <div class="mt-5 flex justify-end">
+      <shk-button variant="primary" (click)="finish()">Listo</shk-button>
+    </div>
+  } @else {
+    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-slate-500">Alcance:</span>
+      @if (regionId()) {
+        <button type="button" class="scope" [class.active]="scopeRegionId() === regionId()" (click)="setScope(regionId())">
+          Solo {{ filteredRegionName() }}
+        </button>
+      }
+      <button type="button" class="scope" [class.active]="scopeRegionId() === null" (click)="setScope(null)">
+        {{ modality() === 'Online' ? 'Todos los alumnos virtuales' : 'Todas las regiones' }}
+      </button>
+    </div>
+
+    @if (previewError()) {
+      <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ previewError() }}</p>
+    } @else if (preview(); as p) {
+      <div class="summary mt-4">
+        <div><strong>{{ p.students.length }}</strong><span>alumnos</span></div>
+        <div><strong>{{ graduating() }}</strong><span>egresan</span></div>
+        <div [class.warn]="p.totalNotPresented > 0"><strong>{{ p.totalNotPresented }}</strong><span>materias sin calificar → 7.0 «no presentó»</span></div>
+        <div><strong>{{ p.subjectsCount }}</strong><span>materias por boleta</span></div>
+      </div>
+
+      @if (p.studentsInOtherPlan > 0) {
+        <p class="mt-3 text-xs text-amber-700">
+          {{ p.studentsInOtherPlan }} {{ p.studentsInOtherPlan === 1 ? 'alumno' : 'alumnos' }} de este término en el otro plan de estudios no se incluyen (se promueven desde su propio filtro «Plan»).
+        </p>
+      }
+
+      <div class="list mt-3">
+        <table>
+          <thead>
+            <tr><th>Alumno</th><th>Región</th><th class="text-center">Promedio</th><th>Sin calificar</th></tr>
+          </thead>
+          <tbody>
+            @for (s of p.students; track s.studentId) {
+              <tr>
+                <td>
+                  <div class="font-medium">{{ s.fullName }}</div>
+                  <div class="text-xs text-slate-400">{{ s.matricula ?? s.enrollmentNumber }}</div>
+                </td>
+                <td class="text-slate-500">{{ s.regionName ?? '—' }}</td>
+                <td class="text-center font-semibold text-[var(--shk-color-primary)]">{{ format(s.average) }}</td>
+                <td>
+                  @if (s.willGraduate) {
+                    <span class="tag grad">Egresa</span>
+                  }
+                  @for (subject of s.notPresentedSubjects; track subject) {
+                    <span class="tag np">{{ subject }}</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="py-6 text-center text-slate-400">No hay alumnos en este grupo.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (p.students.length > 0) {
+        <label class="ack mt-4">
+          <input type="checkbox" [checked]="acknowledged()" (change)="acknowledged.set($any($event.target).checked)" />
+          <span>
+            Entiendo que se congelarán las boletas del {{ p.termLabel.toLowerCase() }} de {{ scopeLabel() }}, que las materias sin
+            calificar quedarán en 7.0 como «no presentó» y que después solo podrán corregirse una por una con motivo.
+          </span>
+        </label>
+      }
+
+      @if (error()) {
+        <p class="mt-3 text-sm text-red-600">{{ error() }}</p>
+      }
+
+      <div class="mt-4 flex justify-end gap-2">
+        <shk-button variant="secondary" (click)="closed.emit()">Cancelar</shk-button>
+        <shk-button variant="primary" [loading]="promoting()" [disabled]="!acknowledged() || p.students.length === 0" (click)="promote()">
+          Promover {{ p.students.length }} {{ p.students.length === 1 ? 'alumno' : 'alumnos' }}
+        </shk-button>
+      </div>
+    } @else {
+      <p class="py-10 text-center text-slate-400">Calculando vista previa…</p>
+    }
+  }
+</div>

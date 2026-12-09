@@ -83,6 +83,14 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync(CancellationToken.None);
 }
 
+// ADR-025: una sola línea clara de cómo saldrán los correos (SMTP real o captura en devMailbox).
+var emailTransport = app.Services.GetRequiredService<Shekinah.Infrastructure.Outbox.IEmailTransport>();
+app.Logger.LogInformation(
+    emailTransport.Mode == Shekinah.Infrastructure.Outbox.EmailDeliveryMode.MongoCapture
+        ? "Correo: modo {Mode} — los correos NO se envían; se guardan en la colección devMailbox."
+        : "Correo: modo {Mode} — los correos se envían por SMTP.",
+    emailTransport.Mode);
+
 app.UseExceptionHandler();
 
 // Cabeceras de seguridad (spec técnico §11: CSP, HSTS, X-Content-Type-Options, Referrer-Policy).

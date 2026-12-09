@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
@@ -27,7 +28,7 @@ import { CalendarEventDrawerComponent } from './calendar-event-drawer.component'
  */
 @Component({
   selector: 'shk-calendar-admin',
-  imports: [CardComponent, ButtonComponent, CalendarMonthViewComponent, CalendarPreviousViewDirective, CalendarNextViewDirective, CalendarTodayDirective, CalendarEventDrawerComponent],
+  imports: [DatePipe, CardComponent, ButtonComponent, CalendarMonthViewComponent, CalendarPreviousViewDirective, CalendarNextViewDirective, CalendarTodayDirective, CalendarEventDrawerComponent],
   templateUrl: './calendar-admin.component.html',
   styleUrl: './calendar-admin.component.css',
 })

@@ -1,136 +1,160 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { combineLatest, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
-import { KardexResponseDto, KardexSubjectRowDto } from '../../../api/schema';
+import { KardexResponseDto, KardexSubjectRowDto, KardexTermGroupDto, ReportCardCorrectionRequestDto } from '../../../api/schema';
 import { AuthStore } from '../../../core/auth/auth.store';
+import { SubscriberComponent } from '../../../shared/base/subscriber.component';
 import { CardComponent } from '../../../shared/ui/card/card.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
-import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { BadgeComponent, BadgeTone } from '../../../shared/ui/badge/badge.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { MODALITY_LABELS, STUDY_PLAN_LABELS } from '../../../domain/models';
+import { formatGrade, parseGradeInput, termLabel } from '../../../domain/grades';
+import { AcademicDocumentsComponent } from './academic-documents.component';
+import { HistoricalCaptureDialogComponent } from './historical-capture-dialog.component';
 
-const PASSING_GRADE = 7;
+interface CorrectionDraft {
+  readonly reportCardId: string;
+  readonly subjectId: string;
+  readonly subjectName: string;
+  readonly grade: string;
+  readonly reason: string;
+}
 
 /**
- * Plan de control escolar, fase 8: vista del Kardex, reutilizada tanto por "Mi Kardex" (alumno,
- * studentId="me") como por el Kardex admin (Administrator/RegionalCoordinator/RegionalSecretary,
- * studentId=id real de un alumno de su alcance — el backend revalida el alcance en el handler,
- * RN-09). Descarga en PDF y envío por correo desde el día uno, confirmado por el usuario.
- *
- * Rediseño del flujo de asignación (2026-10): "en el detalle de cada alumno debería poderse
- * asignar sus calificaciones por semestre o cuatrimestre" — antes, corregir la calificación de una
- * materia de un alumno concreto obligaba a ir a Calificaciones y buscar el grupo correspondiente.
- * El input `editable` (prendido solo por KardexAdminComponent, nunca por "Mi Kardex" del alumno)
- * agrega captura en línea por materia, directamente aquí en el detalle del alumno — reutiliza
- * RecordGradeCommand (mismo endpoint que ya usa Calificaciones), así que las reglas de negocio
- * (mínimo 7, solo Teacher dueño o Administrator) se validan igual en el backend. Solo se habilita
- * de verdad para Administrator (RecordGradeCommand no acepta Coordinador/Secretario regional).
+ * Vista del Kardex (ADR-021), reutilizada por "Mi Kardex" (studentId="me") y por el Kardex admin.
+ * Ya no hay aprobada/reprobada (RN-26): cada materia es "Calificada", "Pendiente", "No presentó"
+ * (RN-27) o "Baja". Los términos con boleta congelada (RN-29) son la fuente oficial; el
+ * Administrador puede corregir una calificación de esos términos SOLO con motivo (queda bitácora y
+ * la boleta sube de revisión). La captura normal ya no se hace aquí, sino en Calificaciones.
  */
 @Component({
   selector: 'shk-kardex-view',
-  imports: [CardComponent, ButtonComponent, BadgeComponent, DecimalPipe, FormsModule],
+  imports: [CardComponent, ButtonComponent, BadgeComponent, FormsModule, AcademicDocumentsComponent, HistoricalCaptureDialogComponent],
   templateUrl: './kardex-view.component.html',
   styleUrl: './kardex-view.component.css',
 })
-export class KardexViewComponent {
+export class KardexViewComponent extends SubscriberComponent {
   readonly studentId = input.required<string>();
 
-  /** Solo KardexAdminComponent lo enciende (nunca "Mi Kardex" del alumno). Aun encendido, la
-   * captura real solo se habilita si el rol es Administrator (ver canEdit) — RecordGradeCommand
-   * no acepta RegionalCoordinator/RegionalSecretary. */
+  /** Solo KardexAdminComponent lo enciende; aun así, corregir exige rol Administrator (el backend lo revalida). */
   readonly editable = input(false);
 
   private readonly api = inject(ApiClient);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthStore);
-
-  protected readonly downloading = signal(false);
-  protected readonly sending = signal(false);
-  protected readonly overrideEmail = signal('');
-  protected readonly savingOfferingId = signal<string | null>(null);
-  protected readonly draftGrades = signal<Record<string, number | null>>({});
   private readonly refreshTick = signal(0);
 
-  protected readonly isStaff = () => this.auth.role() !== 'Student';
-  protected readonly canEdit = computed(() => this.editable() && this.auth.role() === 'Administrator');
+  protected readonly sending = signal(false);
+  protected readonly overrideEmail = signal('');
+  protected readonly correction = signal<CorrectionDraft | null>(null);
+  protected readonly savingCorrection = signal(false);
+  /** RN-33 (ADR-024): diálogo de "Captura histórica" abierto. */
+  protected readonly capturingHistory = signal(false);
+
+  protected readonly isStaff = computed(() => this.auth.role() !== 'Student');
+  protected readonly canCorrect = computed(() => this.editable() && this.auth.role() === 'Administrator');
+  protected readonly format = formatGrade;
 
   protected readonly kardex = toSignal(
     combineLatest([toObservable(this.studentId), toObservable(this.refreshTick)]).pipe(
-      switchMap(([id]) =>
-        this.api.get<KardexResponseDto>(`/kardex/${id}`).pipe(
-          tap((data) => {
-            const drafts: Record<string, number | null> = {};
-            for (const row of data.subjects) {
-              if (row.offeringId) drafts[row.offeringId] = row.grade;
-            }
-            this.draftGrades.set(drafts);
-          }),
-          catchError(() => of<KardexResponseDto | null>(null)),
-        ),
-      ),
+      switchMap(([id]) => this.api.get<KardexResponseDto>(`/kardex/${id}`).pipe(catchError(() => of<KardexResponseDto | null>(null)))),
     ),
     { initialValue: null as KardexResponseDto | null },
   );
 
-  protected onDraftChange(offeringId: string, value: number | null): void {
-    this.draftGrades.update((drafts) => ({ ...drafts, [offeringId]: value }));
+  protected readonly currentTermLabel = computed(() => {
+    const k = this.kardex();
+    if (!k) return '';
+    if (k.isGraduated) return 'Egresado';
+    return k.currentTerm ? termLabel(k.plan, k.currentTerm) : 'N/D';
+  });
+
+  protected readonly correctionError = computed(() => {
+    const draft = this.correction();
+    if (!draft) return null;
+    const parsed = parseGradeInput(draft.grade);
+    if (parsed.kind === 'empty') return 'Escribe la nueva calificación.';
+    if (parsed.kind === 'invalid') return parsed.message;
+    return draft.reason.trim().length < 5 ? 'Escribe el motivo de la corrección.' : null;
+  });
+
+  protected modalityLabel(k: KardexResponseDto): string {
+    return k.modality ? MODALITY_LABELS[k.modality] : 'N/D';
   }
 
-  protected isDirty(row: KardexSubjectRowDto): boolean {
-    if (!row.offeringId) return false;
-    const draft = this.draftGrades()[row.offeringId];
-    return (draft ?? null) !== (row.grade ?? null);
+  protected planLabel(k: KardexResponseDto): string {
+    return k.plan ? STUDY_PLAN_LABELS[k.plan] : 'N/D';
   }
 
-  protected saveGrade(row: KardexSubjectRowDto): void {
-    const offeringId = row.offeringId;
-    const draft = offeringId ? this.draftGrades()[offeringId] : null;
-    if (!offeringId || draft === null || draft === undefined || Number.isNaN(draft)) return;
-
-    this.savingOfferingId.set(offeringId);
-    this.api.put<void>(`/academic/offerings/${offeringId}/enrollments/${this.studentId()}/grade`, { grade: Math.round(draft) }).pipe(
-      tap({
-        next: () => {
-          this.toast.success(`Calificación de "${row.subjectName}" guardada.`);
-          this.refreshTick.update((n) => n + 1);
-        },
-        error: (error) => this.toast.error(error?.error?.detail ?? `No se pudo guardar la calificación de "${row.subjectName}".`),
-      }),
-      catchError(() => of(null)),
-    ).subscribe(() => this.savingOfferingId.set(null));
+  protected statusTone(status: string): BadgeTone {
+    switch (status) {
+      case 'Calificada':
+        return 'success';
+      case 'Pendiente':
+        return 'warning';
+      default:
+        return 'neutral';
+    }
   }
 
-  protected downloadPdf(): void {
-    this.downloading.set(true);
-    this.api.getBlob(`/kardex/${this.studentId()}/pdf`).pipe(
-      tap({
-        next: (blob) => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `Kardex-${this.kardex()?.enrollmentNumber ?? this.studentId()}.pdf`;
-          link.click();
-          URL.revokeObjectURL(url);
-        },
-        error: () => this.toast.error('No se pudo generar el PDF del Kardex.'),
-      }),
-      catchError(() => of(null)),
-    ).subscribe(() => this.downloading.set(false));
+  protected startCorrection(term: KardexTermGroupDto, row: KardexSubjectRowDto): void {
+    if (!term.reportCardId) return;
+    this.correction.set({ reportCardId: term.reportCardId, subjectId: row.subjectId, subjectName: row.subjectName, grade: formatGrade(row.grade), reason: '' });
+  }
+
+  protected isCorrecting(term: KardexTermGroupDto, row: KardexSubjectRowDto): boolean {
+    const draft = this.correction();
+    return !!draft && draft.reportCardId === term.reportCardId && draft.subjectId === row.subjectId;
+  }
+
+  protected updateCorrection(patch: Partial<Pick<CorrectionDraft, 'grade' | 'reason'>>): void {
+    this.correction.update((draft) => (draft ? { ...draft, ...patch } : draft));
+  }
+
+  protected saveCorrection(): void {
+    const draft = this.correction();
+    const parsed = draft ? parseGradeInput(draft.grade) : null;
+    if (!draft || !parsed || parsed.kind !== 'ok' || this.correctionError()) return;
+
+    const body: ReportCardCorrectionRequestDto = { subjectId: draft.subjectId, grade: parsed.captured, reason: draft.reason.trim() };
+    this.savingCorrection.set(true);
+    this.subs.sink = this.api
+      .post<void>(`/academic/report-cards/${draft.reportCardId}/corrections`, body)
+      .pipe(
+        tap({
+          next: () => {
+            this.toast.success(`Calificación de "${draft.subjectName}" corregida; la boleta se reemitió con una nueva revisión.`);
+            this.correction.set(null);
+            this.refreshTick.update((n) => n + 1);
+          },
+          error: (error) => this.toast.error(error?.error?.detail ?? 'No se pudo corregir la calificación.'),
+        }),
+        catchError(() => of(null)),
+      )
+      .subscribe(() => this.savingCorrection.set(false));
+  }
+
+  protected onHistoricalCaptured(): void {
+    this.capturingHistory.set(false);
+    this.refreshTick.update((n) => n + 1);
   }
 
   protected sendEmail(): void {
     this.sending.set(true);
     const email = this.overrideEmail().trim();
-
-    this.api.post(`/kardex/${this.studentId()}/email`, { email: email || null }).pipe(
-      tap({
-        next: () => this.toast.success('Kardex enviado por correo.'),
-        error: (error) => this.toast.error(error?.error?.detail ?? 'No se pudo enviar el Kardex por correo.'),
-      }),
-      catchError(() => of(null)),
-    ).subscribe(() => this.sending.set(false));
+    this.subs.sink = this.api
+      .post<{ sentTo: string }>(`/kardex/${this.studentId()}/email`, { email: email || null })
+      .pipe(
+        tap({
+          next: (r) => this.toast.success(`Documento enviado a ${r.sentTo}.`),
+          error: (error) => this.toast.error(error?.error?.detail ?? 'No se pudo enviar por correo.'),
+        }),
+        catchError(() => of(null)),
+      )
+      .subscribe(() => this.sending.set(false));
   }
 }

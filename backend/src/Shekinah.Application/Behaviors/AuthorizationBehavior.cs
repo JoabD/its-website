@@ -7,7 +7,8 @@ namespace Shekinah.Application.Behaviors;
 /// RN-08/RN-12: todo caso de uso es [Authorize] por defecto salvo <see cref="AllowAnonymousUseCaseAttribute"/>
 /// (corrige hallazgo de auditoría #1: rutas POST sensibles sin autenticación en el legado).
 /// </summary>
-public sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser currentUser) : IPipelineBehavior<TRequest, TResponse>
+public sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser currentUser, IStudentPortalSettings studentPortal)
+    : IPipelineBehavior<TRequest, TResponse>
 {
     public Task<Result<TResponse>> HandleAsync(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
@@ -19,6 +20,12 @@ public sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser curr
             if (!currentUser.IsAuthenticated)
             {
                 return Task.FromResult(Result.Failure<TResponse>(Error.Unauthorized("Auth.Required", "Se requiere autenticación.")));
+            }
+
+            // ADR-033: un token de alumno emitido antes de apagar el acceso deja de servir de inmediato.
+            if (currentUser.Role == Domain.SharedKernel.UserRole.Student && !studentPortal.StudentPortalEnabled)
+            {
+                return Task.FromResult(Result.Failure<TResponse>(StudentPortal.Disabled));
             }
 
             var requireRole = (RequireRoleAttribute?)Attribute.GetCustomAttribute(type, typeof(RequireRoleAttribute));

@@ -18,8 +18,12 @@ namespace Shekinah.Application.Identity.AdminUpdateUser;
 /// sentido pedirle "cámbiala" a alguien que acaba de recibir la que el admin escribió a mano.
 ///
 /// RN-12/seguridad: solo Administrator, nunca sobre uno mismo (mismo principio que
-/// ResetPasswordCommandHandler/UpdateUserCommandHandler) y nunca sobre un alumno — Alumnos tiene su
-/// propio flujo de edición y este panel los excluye a propósito (pedido explícito del cliente).
+/// ResetPasswordCommandHandler/UpdateUserCommandHandler).
+///
+/// ADR-032 (reemplaza la exclusión de alumnos): desde Calificaciones (ADR-027, «Editar alumno») este
+/// mismo comando edita nombre/correo/teléfono de un ALUMNO, pero los alumnos no tienen acceso al
+/// sistema por ahora ("no ocupamos darle usuario a los alumnos, al menos no ahora"): para un alumno
+/// se rechaza cualquier contraseña y no se envía el correo de "cuenta actualizada".
 ///
 /// Notificación por correo: pedido explícito del cliente, con la contraseña en texto plano en el
 /// cuerpo del correo — normalmente impensable, pero el cliente entiende el riesgo y lo acepta "por
@@ -60,9 +64,11 @@ public sealed class AdminUpdateUserCommandHandler(
             return Result.Failure<Unit>(Error.NotFound("User.NotFound", "Usuario no encontrado."));
         }
 
-        if (user.Role == UserRole.Student)
+        var isStudent = user.Role == UserRole.Student;
+        if (isStudent && !string.IsNullOrWhiteSpace(command.NewPassword))
         {
-            return Result.Failure<Unit>(Error.Validation("AdminUpdateUser.NotAStaffUser", "Los alumnos se editan desde \"Alumnos\", no desde este panel."));
+            return Result.Failure<Unit>(Error.Validation(
+                "AdminUpdateUser.StudentPasswordNotAllowed", "Los alumnos no tienen acceso al sistema por ahora; no se les asigna contraseña."));
         }
 
         var name = PersonName.Create(command.FullName);
@@ -95,6 +101,12 @@ public sealed class AdminUpdateUserCommandHandler(
         }
 
         await users.UpdateAsync(user, ct);
+
+        // ADR-032: el alumno no tiene acceso al sistema, así que no se le avisa de "su cuenta".
+        if (isStudent)
+        {
+            return Result.Success(Unit.Value);
+        }
 
         var passwordSection = plainNewPassword is not null
             ? $"<p>Tu nueva contraseña: <strong>{WebUtility.HtmlEncode(plainNewPassword)}</strong></p>"

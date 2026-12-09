@@ -1,0 +1,126 @@
+<div class="dialog-backdrop" (click)="finish()"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="historical-title">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h2 id="historical-title" class="text-lg font-semibold text-[var(--shk-color-primary)]">Captura histórica</h2>
+      @if (options(); as o) {
+        <p class="text-sm text-slate-500">{{ o.fullName }} · cursa actualmente: {{ o.currentTermLabel }}</p>
+      }
+    </div>
+    <button type="button" class="text-slate-400 hover:text-slate-600" aria-label="Cerrar" (click)="finish()">✕</button>
+  </div>
+
+  @if (result(); as r) {
+    <div class="result mt-5">
+      <i class="bi bi-check-circle-fill"></i>
+      <div>
+        <p class="font-semibold text-slate-800">Boleta histórica congelada</p>
+        <ul class="mt-2 space-y-1 text-sm text-slate-600">
+          <li>{{ r.termLabel }} · {{ r.periodName }}</li>
+          <li>Folio <strong>{{ r.folio }}</strong> · promedio <strong>{{ format(r.average) }}</strong></li>
+          @if (r.notPresentedCount > 0) {
+            <li><strong>{{ r.notPresentedCount }}</strong> {{ r.notPresentedCount === 1 ? 'materia registrada' : 'materias registradas' }} como «no presentó» (7.0)</li>
+          }
+          @if (r.adjustedCount > 0) {
+            <li><strong>{{ r.adjustedCount }}</strong> {{ r.adjustedCount === 1 ? 'calificación ajustada' : 'calificaciones ajustadas' }} a 7.0</li>
+          }
+        </ul>
+        <p class="mt-3 text-xs text-slate-500">La boleta ya aparece en el Kardex y en «Documentos». Para cambiarla después, usa «Corregir».</p>
+      </div>
+    </div>
+    <div class="mt-5 flex justify-end">
+      <shk-button variant="primary" (click)="finish()">Listo</shk-button>
+    </div>
+  } @else if (loadError(); as message) {
+    <p class="notice mt-5">{{ message }}</p>
+  } @else if (!options()) {
+    <p class="mt-6 py-6 text-center text-sm text-slate-400">Cargando…</p>
+  } @else if (!term()) {
+    <p class="notice mt-5">
+      No hay términos por capturar: los anteriores a su término actual ya tienen boleta (o el plan no tiene materias en ellos).
+      El término en curso se cierra con «Promover» en Calificaciones.
+    </p>
+    <div class="mt-5 flex justify-end">
+      <shk-button variant="secondary" (click)="finish()">Cerrar</shk-button>
+    </div>
+  } @else {
+    <p class="mt-3 text-sm text-slate-600">
+      Para términos que el alumno cursó antes de este sistema. Se congela su boleta (con folio y QR) marcada como
+      <em>captura histórica</em>; su término actual y sus materias en curso no cambian.
+    </p>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+      <label class="field">
+        <span>Término</span>
+        <select class="shk-field" (change)="selectTerm($any($event.target).value)" aria-label="Término">
+          @for (t of options()!.terms; track t.term) {
+            <option [value]="t.term" [selected]="t.term === term()!.term">{{ t.termLabel }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>Periodo en que se cursó</span>
+        <input
+          class="shk-field"
+          [value]="periodLabel()"
+          (input)="periodLabel.set($any($event.target).value)"
+          [attr.maxlength]="periodLabelMax"
+          placeholder="Enero–Abril 2025"
+        />
+      </label>
+    </div>
+    @if (labelError(); as message) {
+      <p class="mt-1 text-xs text-slate-500">{{ message }}</p>
+    }
+
+    <table class="mt-4 w-full text-left text-sm">
+      <thead class="text-slate-500">
+        <tr>
+          <th class="py-2">Materia</th>
+          <th class="w-28 py-2 text-center">Calificación</th>
+          <th class="hidden py-2 sm:table-cell"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.subject.id) {
+          <tr class="border-t border-slate-100">
+            <td class="py-2 font-medium text-slate-700">{{ row.subject.name }}</td>
+            <td class="py-2 text-center">
+              <input
+                class="shk-field grade"
+                [class.invalid]="row.parsed.kind === 'invalid'"
+                inputmode="decimal"
+                [value]="row.raw"
+                (input)="setGrade(row.subject.id, $any($event.target).value)"
+                [attr.aria-label]="'Calificación de ' + row.subject.name"
+                placeholder="—"
+              />
+            </td>
+            <td class="hint hidden py-2 sm:table-cell" [class.bad]="row.parsed.kind === 'invalid'">{{ rowHint(row) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="summary mt-4">
+      <div><span>Promedio</span><strong>{{ format(averagePreview()) }}</strong></div>
+      <div><span>No presentó</span><strong>{{ emptyCount() }}</strong></div>
+      <div><span>Ajustadas a 7.0</span><strong>{{ adjustedCount() }}</strong></div>
+      <div><span>Con error</span><strong [class.bad]="invalidCount() > 0">{{ invalidCount() }}</strong></div>
+    </div>
+
+    <label class="ack mt-4">
+      <input type="checkbox" [checked]="acknowledged()" (change)="acknowledged.set($any($event.target).checked)" />
+      <span>Entiendo que la boleta queda congelada; después solo se cambia con «Corregir», que deja bitácora.</span>
+    </label>
+
+    @if (error(); as message) {
+      <p class="notice mt-3">{{ message }}</p>
+    }
+
+    <div class="mt-5 flex justify-end gap-2">
+      <shk-button variant="secondary" (click)="finish()">Cancelar</shk-button>
+      <shk-button variant="primary" [loading]="saving()" [disabled]="!canSave()" (click)="save()">Congelar boleta</shk-button>
+    </div>
+  }
+</div>

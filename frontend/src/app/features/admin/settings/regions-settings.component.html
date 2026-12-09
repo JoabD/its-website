@@ -1,50 +1,59 @@
-<h1 class="text-2xl font-bold text-slate-900">Configuración · Regiones</h1>
-<p class="mt-1 text-sm text-slate-500">
-  Ajusta qué modalidades ofrece cada región y su abreviatura para la matrícula (ITS/{{ '{' }}Abreviatura{{ '}' }}/consecutivo).
-</p>
+<header class="shk-page-header">
+  <div>
+    <h1>Regiones</h1>
+    <p>Qué modalidades ofrece cada región y su abreviatura para la matrícula (ITS/{{ '{' }}Abreviatura{{ '}' }}/consecutivo).</p>
+  </div>
+</header>
 
-<div class="mt-6 grid gap-4">
-  @for (region of drafts(); track region.id) {
-    <shk-card>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div class="font-[var(--shk-font-heading)] text-base font-semibold text-slate-900">{{ region.name }}</div>
-          <div class="mt-1 text-xs text-slate-400">Código legado {{ region.code }}</div>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label class="text-xs font-medium text-slate-500" [for]="'abbr-' + region.id">Abreviatura</label>
-          <input
-            [id]="'abbr-' + region.id"
-            type="text"
-            maxlength="3"
-            class="shk-field w-28 text-center uppercase tracking-widest"
-            [value]="region.abbreviation"
-            (input)="region.abbreviation = $any($event.target).value.toUpperCase()"
-          />
-        </div>
-      </div>
-
-      <div class="mt-4 flex flex-wrap gap-2">
-        @for (modality of allModalities; track modality) {
-          <button
-            type="button"
-            class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition"
-            [class]="region.modalityScope.has(modality)
-              ? 'border-transparent bg-[var(--shk-color-primary)] text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
-            (click)="toggleModality(region, modality)"
-          >
-            {{ modalityLabel(modality) }}
-          </button>
-        }
-      </div>
-
-      <div class="mt-4 flex justify-end">
-        <shk-button variant="secondary" [loading]="savingId() === region.id" (click)="save(region)">Guardar cambios</shk-button>
-      </div>
-    </shk-card>
-  } @empty {
-    <p class="text-sm text-slate-400">No hay regiones configuradas todavía.</p>
-  }
+<div class="shk-table-wrap mt-4">
+  <table class="shk-table stack">
+    <thead>
+      <tr>
+        <th scope="col">Región</th>
+        <th scope="col">Abreviatura</th>
+        <th scope="col">Modalidades</th>
+        <th scope="col"><span class="sr-only">Guardar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (region of pager.rows(); track region.id) {
+        <tr class="shk-row">
+          <th scope="row" class="shk-col-main">
+            <div class="shk-cell-title">{{ region.name }}</div>
+            <div class="shk-cell-sub">Código legado {{ region.code }}</div>
+          </th>
+          <td data-label="Abreviatura">
+            <input
+              type="text"
+              maxlength="3"
+              class="shk-field w-20 text-center uppercase tracking-widest"
+              [attr.aria-label]="'Abreviatura de ' + region.name"
+              [value]="region.abbreviation"
+              (input)="region.abbreviation = $any($event.target).value.toUpperCase()"
+            />
+          </td>
+          <td data-label="Modalidades">
+            <div class="shk-segmented" role="group" [attr.aria-label]="'Modalidades de ' + region.name">
+              @for (modality of allModalities; track modality) {
+                <button type="button" [class.active]="region.modalityScope.has(modality)" [attr.aria-pressed]="region.modalityScope.has(modality)" (click)="toggleModality(region, modality)">
+                  {{ modalityLabel(modality) }}
+                </button>
+              }
+            </div>
+          </td>
+          <td class="save-cell text-right">
+            <shk-button variant="secondary" [loading]="savingId() === region.id" (click)="save(region)">Guardar</shk-button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">
+            <div class="shk-empty"><i class="bi bi-geo-alt"></i><p>No hay regiones configuradas todavía.</p></div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </div>
+
+<shk-paginator label="Paginación de regiones" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />

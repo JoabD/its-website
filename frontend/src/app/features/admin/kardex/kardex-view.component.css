@@ -6,3 +6,20 @@
   font-size: 0.875rem;
 }
 .shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
+.np, .adj {
+  margin-left: 0.35rem;
+  border-radius: 0.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.np { background: #e2e8f0; color: #475569; }
+.adj { background: #fef3c7; color: #92400e; }
+.link { font-size: 0.8rem; color: var(--shk-color-primary); text-decoration: underline; }
+.correction {
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 0.75rem;
+}

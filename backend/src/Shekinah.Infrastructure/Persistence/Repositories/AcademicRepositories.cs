@@ -111,6 +111,26 @@ public sealed class CourseOfferingRepository(MongoContext context) : ICourseOffe
         return docs.Select(ToDomain).ToList();
     }
 
+    public async Task<IReadOnlyList<CourseOffering>> GetBySubjectsAndRegionAsync(IReadOnlyCollection<string> subjectIds, string regionId, CancellationToken ct)
+    {
+        if (subjectIds.Count == 0)
+        {
+            return [];
+        }
+
+        var filter = Builders<BsonDocument>.Filter.In("subject.id", subjectIds.Select(ObjectId.Parse)) &
+                     Builders<BsonDocument>.Filter.Eq("region.id", ObjectId.Parse(regionId));
+        var docs = await context.CourseOfferings.Find(filter).ToListAsync(ct);
+        return docs.Select(ToDomain).ToList();
+    }
+
+    public async Task<bool> AnyGradeForSubjectAsync(string subjectId, CancellationToken ct)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("subject.id", ObjectId.Parse(subjectId)) &
+                     new BsonDocumentFilterDefinition<BsonDocument>(new BsonDocument("enrollments", new BsonDocument("$elemMatch", new BsonDocument("grade", new BsonDocument("$ne", BsonNull.Value)))));
+        return await context.CourseOfferings.Find(filter).AnyAsync(ct);
+    }
+
     public async Task AddAsync(CourseOffering offering, CancellationToken ct) => await context.CourseOfferings.InsertOneAsync(ToBson(offering), cancellationToken: ct);
 
     public async Task UpdateAsync(CourseOffering offering, CancellationToken ct) =>
@@ -135,7 +155,12 @@ public sealed class CourseOfferingRepository(MongoContext context) : ICourseOffe
             ["enrollmentNumber"] = e.EnrollmentNumber,
             ["studentName"] = e.StudentName,
             ["termAtEnrollment"] = e.TermAtEnrollment.Value,
-            ["grade"] = e.Grade?.Value ?? (BsonValue)BsonNull.Value,
+            // RN-25 (ADR-021): decimal como Decimal128; capturedValue = lo capturado antes del piso de 7
+            // (solo auditoría); notPresented = RN-27. Documentos previos con grade Int32 se convierten
+            // en M007_GradesToDecimal y, por si acaso, ReadDecimal tolera cualquier tipo numérico.
+            ["grade"] = e.Grade is null ? BsonNull.Value : new BsonDecimal128(e.Grade.Value),
+            ["capturedValue"] = e.Grade is null ? BsonNull.Value : new BsonDecimal128(e.Grade.CapturedValue),
+            ["notPresented"] = e.NotPresented,
             ["gradedAt"] = e.GradedAtUtc.HasValue ? e.GradedAtUtc.Value : BsonNull.Value,
             ["gradedBy"] = e.GradedByUserId is null ? BsonNull.Value : ObjectId.Parse(e.GradedByUserId),
             ["enrolledAt"] = e.EnrolledAtUtc,
@@ -165,11 +190,14 @@ public sealed class CourseOfferingRepository(MongoContext context) : ICourseOffe
                 e["enrollmentNumber"].AsInt32,
                 e["studentName"].AsString,
                 TermNumber.Create(e["termAtEnrollment"].AsInt32).Value,
-                e.TryGetValue("grade", out var g) && !g.IsBsonNull ? Grade.Create(g.AsInt32).Value : null,
+                e.TryGetValue("grade", out var g) && !g.IsBsonNull
+                    ? Grade.Rehydrate(BsonMappingExtensions.ReadDecimal(g), e.TryGetValue("capturedValue", out var cv) && !cv.IsBsonNull ? BsonMappingExtensions.ReadDecimal(cv) : null)
+                    : null,
                 e.TryGetValue("gradedAt", out var ga) && !ga.IsBsonNull ? ga.ToUniversalTime() : (DateTime?)null,
                 e.TryGetValue("gradedBy", out var gb) && !gb.IsBsonNull ? gb.AsObjectId.ToString() : null,
                 e["enrolledAt"].ToUniversalTime(),
-                Enum.Parse<EnrollmentStatus>(e["status"].AsString));
+                Enum.Parse<EnrollmentStatus>(e["status"].AsString),
+                e.TryGetValue("notPresented", out var np) && np.IsBoolean && np.AsBoolean);
         });
 
         return CourseOffering.Rehydrate(

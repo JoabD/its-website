@@ -1,0 +1,22 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 1rem;
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.25);
+  border-top: 3px solid #c8a250;
+}

@@ -1,84 +1,98 @@
-<h1 class="text-2xl font-bold text-slate-900">Configuración · Documentos de inscripción</h1>
-<p class="mt-1 text-sm text-slate-500">
-  Estos son los documentos que el checklist del panel de revisión pide verificar antes de inscribir a un solicitante.
-  Desactivar un documento no borra el progreso ya marcado en solicitudes existentes.
-</p>
-
-<shk-card class="mt-6">
-  <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-    <div class="flex-1">
-      <label class="text-xs font-medium text-slate-500" for="new-item-label">Nuevo documento</label>
-      <input
-        id="new-item-label"
-        type="text"
-        class="shk-field mt-1 w-full"
-        placeholder="Ej. Fotografía tamaño credencial"
-        [value]="newLabel()"
-        (input)="newLabel.set($any($event.target).value)"
-        (keydown.enter)="create()"
-      />
-    </div>
-    <shk-button variant="primary" [loading]="creating()" (click)="create()">Agregar documento</shk-button>
+<header class="shk-page-header">
+  <div>
+    <h1>Documentos de inscripción</h1>
+    <p>
+      Los documentos que el checklist de revisión pide verificar antes de inscribir a un solicitante. Desactivar un documento no
+      borra el progreso ya marcado en solicitudes existentes.
+    </p>
   </div>
-</shk-card>
+</header>
 
-<shk-card class="mt-4 overflow-x-auto p-0">
-  <table class="w-full text-left text-sm">
-    <thead class="text-slate-500">
-      <tr class="border-b border-slate-100">
-        <th class="px-6 py-3 font-medium">Documento</th>
-        <th class="hidden px-6 py-3 font-medium sm:table-cell">Orden</th>
-        <th class="px-6 py-3 font-medium">Activo</th>
-        <th class="px-6 py-3"></th>
+<div class="shk-filterbar mt-4">
+  <label class="grow">
+    <span>Nuevo documento</span>
+    <input
+      type="text"
+      class="shk-field"
+      placeholder="Ej. Fotografía tamaño credencial"
+      [value]="newLabel()"
+      (input)="newLabel.set($any($event.target).value)"
+      (keydown.enter)="create()"
+    />
+  </label>
+  <shk-button variant="primary" [loading]="creating()" (click)="create()"><i class="bi bi-plus-lg"></i> Agregar documento</shk-button>
+</div>
+
+<div class="shk-table-wrap mt-4">
+  <table class="shk-table stack">
+    <thead>
+      <tr>
+        <th scope="col" class="w-16 text-center">Orden</th>
+        <th scope="col" class="shk-col-main">Documento</th>
+        <th scope="col">Estatus</th>
       </tr>
     </thead>
     <tbody>
-      @for (item of items(); track item.id; let i = $index; let count = $count) {
-        <tr class="border-b border-slate-50 last:border-0">
-          <td class="px-6 py-3">
-            @if (editingId() === item.id) {
-              <input type="text" class="shk-field w-full" [value]="editingLabel()" (input)="editingLabel.set($any($event.target).value)" />
-            } @else {
-              <span [class.text-slate-400]="!item.isActive">{{ item.label }}</span>
-            }
-          </td>
-          <td class="hidden px-6 py-3 sm:table-cell">
-            <div class="flex items-center gap-1">
-              <button type="button" class="shk-order-btn" [disabled]="i === 0 || busyId() === item.id" (click)="move(item, -1)" aria-label="Subir">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" /></svg>
+      @for (item of pager.rows(); track item.id) {
+        <tr class="shk-row">
+          <td class="order-cell text-center">
+            <div class="order">
+              <button type="button" class="shk-row-action" shkTooltip="Subir" [attr.aria-label]="'Subir ' + item.label" [disabled]="indexOf(item) === 0 || busyId() === item.id" (click)="move(item, -1)">
+                <i class="bi bi-chevron-up"></i>
               </button>
-              <button type="button" class="shk-order-btn" [disabled]="i === count - 1 || busyId() === item.id" (click)="move(item, 1)" aria-label="Bajar">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+              <button
+                type="button"
+                class="shk-row-action"
+                shkTooltip="Bajar"
+                [attr.aria-label]="'Bajar ' + item.label"
+                [disabled]="indexOf(item) === items().length - 1 || busyId() === item.id"
+                (click)="move(item, 1)"
+              >
+                <i class="bi bi-chevron-down"></i>
               </button>
             </div>
           </td>
-          <td class="px-6 py-3">
-            <button
-              type="button"
-              class="relative h-6 w-11 rounded-full transition"
-              [class]="item.isActive ? 'bg-[var(--shk-color-accent)]' : 'bg-slate-200'"
-              [disabled]="busyId() === item.id"
-              (click)="toggleActive(item)"
-              [attr.aria-pressed]="item.isActive"
-              aria-label="Activo"
-            >
-              <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition" [class]="item.isActive ? 'left-5' : 'left-0.5'"></span>
-            </button>
-          </td>
-          <td class="px-6 py-3 text-right">
+          <th scope="row" class="shk-col-main">
             @if (editingId() === item.id) {
-              <div class="flex justify-end gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" class="shk-field min-w-0 flex-1" [attr.aria-label]="'Nuevo nombre de ' + item.label" [value]="editingLabel()" (input)="editingLabel.set($any($event.target).value)" (keydown.enter)="saveEdit(item)" />
                 <shk-button variant="ghost" (click)="cancelEdit()">Cancelar</shk-button>
                 <shk-button variant="secondary" [loading]="busyId() === item.id" (click)="saveEdit(item)">Guardar</shk-button>
               </div>
             } @else {
-              <shk-button variant="ghost" (click)="startEdit(item)">Editar</shk-button>
+              <div class="shk-row-host">
+                <span class="shk-cell-title" [class.text-slate-400]="!item.isActive">{{ item.label }}</span>
+                <div class="shk-row-actions" role="group" [attr.aria-label]="'Acciones para ' + item.label">
+                  <button type="button" class="shk-row-action" shkTooltip="Editar nombre" [attr.aria-label]="'Editar ' + item.label" (click)="startEdit(item)">
+                    <shk-icon name="edit" />
+                  </button>
+                  <button
+                    type="button"
+                    class="shk-row-action"
+                    [shkTooltip]="item.isActive ? 'Desactivar' : 'Activar'"
+                    [attr.aria-label]="(item.isActive ? 'Desactivar ' : 'Activar ') + item.label"
+                    [attr.aria-disabled]="busyId() === item.id"
+                    (click)="busyId() !== item.id && toggleActive(item)"
+                  >
+                    <shk-icon [name]="item.isActive ? 'power' : 'restore'" />
+                  </button>
+                </div>
+              </div>
             }
+          </th>
+          <td data-label="Estatus">
+            <span [class]="'shk-chip ' + (item.isActive ? 'is-success' : 'is-muted')">{{ item.isActive ? 'Activo' : 'Inactivo' }}</span>
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="4" class="px-6 py-10 text-center text-slate-400">Sin documentos configurados.</td></tr>
+        <tr>
+          <td colspan="3">
+            <div class="shk-empty"><i class="bi bi-ui-checks"></i><p>Sin documentos configurados.</p></div>
+          </td>
+        </tr>
       }
     </tbody>
   </table>
-</shk-card>
+</div>
+
+<shk-paginator label="Paginación de documentos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />

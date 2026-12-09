@@ -1,8 +1,9 @@
-.shk-field {
-  border-radius: 0.5rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+.student-col {
+  width: 46%;
+  min-width: 16rem;
+  max-width: 28rem;
 }
-.shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
+
+tr.is-inactive .shk-cell-title {
+  color: rgb(100 116 139);
+}

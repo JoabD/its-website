@@ -28,7 +28,7 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 /// </summary>
 public sealed class LoginCommandHandler(
     IUserRepository users, IPasswordHasher passwordHasher, ITokenService tokenService,
-    Shekinah.Application.Identity.RefreshToken.IRefreshTokenStore refreshTokenStore, IClock clock)
+    Shekinah.Application.Identity.RefreshToken.IRefreshTokenStore refreshTokenStore, IClock clock, IStudentPortalSettings studentPortal)
     : ICommandHandler<LoginCommand, LoginResponse>
 {
     private static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Correo o contraseña incorrectos.");
@@ -51,6 +51,12 @@ public sealed class LoginCommandHandler(
             user.RegisterFailedLogin(clock, maxAttempts: 5, lockDuration: TimeSpan.FromMinutes(15));
             await users.UpdateAsync(user, ct);
             return Result.Failure<LoginResponse>(InvalidCredentials);
+        }
+
+        // ADR-033: se revisa DESPUÉS de la contraseña para no revelar qué correos son de alumnos.
+        if (user.Role == UserRole.Student && !studentPortal.StudentPortalEnabled)
+        {
+            return Result.Failure<LoginResponse>(StudentPortal.Disabled);
         }
 
         if (!user.CanAuthenticate(out var blockReason))

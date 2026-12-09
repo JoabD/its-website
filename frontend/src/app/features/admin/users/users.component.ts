@@ -5,8 +5,12 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { PagedResultDto, ResetPasswordResponseDto, UserListItemDto } from '../../../api/schema';
-import { CardComponent } from '../../../shared/ui/card/card.component';
-import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { FormsModule } from '@angular/forms';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { FilterToggleComponent } from '../../../shared/ui/filter-toggle/filter-toggle.component';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ROLE_LABELS, UserRole } from '../../../domain/models';
@@ -35,7 +39,7 @@ const ROLE_FILTER_OPTIONS: readonly UserRole[] = ['Administrator', 'Teacher', 'R
  */
 @Component({
   selector: 'shk-users',
-  imports: [CardComponent, BadgeComponent, ButtonComponent, AddUserDrawerComponent, EditUserDrawerComponent],
+  imports: [ButtonComponent, FormsModule, IconComponent, TooltipDirective, PaginatorComponent, FilterToggleComponent, AddUserDrawerComponent, EditUserDrawerComponent],
   templateUrl: './users.component.html',
   styleUrl: './users.component.css',
 })
@@ -51,6 +55,8 @@ export class UsersComponent {
   protected readonly editingUser = signal<UserListItemDto | null>(null);
   protected readonly searchText = signal('');
   protected readonly roleFilter = signal<UserRole | null>(null);
+  protected readonly filtersOpen = signal(false);
+  protected readonly statusFilter = signal<'Active' | 'Inactive' | null>(null);
   protected readonly resettingId = signal<string | null>(null);
   protected readonly statusUpdatingId = signal<string | null>(null);
   protected readonly deletingId = signal<string | null>(null);
@@ -72,15 +78,28 @@ export class UsersComponent {
     const items = this.users()?.items ?? [];
     const search = this.searchText().trim().toLowerCase();
     const role = this.roleFilter();
+    const status = this.statusFilter();
 
     return items.filter((user) => {
       if (user.role === 'Student') return false;
       const matchesSearch =
         !search || user.fullName.toLowerCase().includes(search) || String(user.enrollmentNumber).includes(search) || (user.matricula ?? '').toLowerCase().includes(search);
       const matchesRole = !role || user.role === role;
-      return matchesSearch && matchesRole;
-    });
+      const matchesStatus = !status || (status === 'Active' ? user.status === 'Active' : user.status !== 'Active');
+      return matchesSearch && matchesRole && matchesStatus;
+    }).sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'));
   });
+
+  /** ADR-034: 10 por página; vuelve a la 1 al cambiar búsqueda o filtros. */
+  protected readonly pager = createPager(() => this.filteredUsers(), () => [this.searchText(), this.roleFilter(), this.statusFilter()]);
+
+  protected statusLabel(status: string): string {
+    return status === 'Active' ? 'Activo' : status === 'Blocked' ? 'Bloqueado' : 'Inhabilitado';
+  }
+
+  protected statusTone(status: string): string {
+    return status === 'Active' ? 'is-success' : status === 'Blocked' ? 'is-danger' : 'is-muted';
+  }
 
   protected roleLabel(role: UserRole): string {
     return ROLE_LABELS[role];

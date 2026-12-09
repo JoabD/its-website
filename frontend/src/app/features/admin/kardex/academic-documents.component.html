@@ -1,0 +1,38 @@
+<div class="docs" [class.compact]="compact()">
+  <div class="doc">
+    <div class="doc-title"><i class="bi bi-file-earmark-text"></i> Boleta</div>
+    @if (frozenTerms().length > 0) {
+      <div class="doc-actions">
+        <select class="shk-field" [ngModel]="selectedCardId() || frozenTerms().at(-1)?.reportCardId" (ngModelChange)="selectedCardId.set($event)" aria-label="Boleta">
+          @for (term of frozenTerms(); track term.reportCardId) {
+            <option [value]="term.reportCardId">{{ term.termLabel }}{{ term.isHistorical ? ' · histórica' : '' }}{{ term.revision > 1 ? ' (rev. ' + term.revision + ')' : '' }}</option>
+          }
+        </select>
+        <shk-button variant="secondary" [loading]="busy() === 'card'" (click)="downloadCard()">PDF</shk-button>
+      </div>
+    } @else {
+      <p class="hint">Aún no hay boletas: se generan al promover el grupo.</p>
+    }
+  </div>
+
+  <div class="doc">
+    <div class="doc-title"><i class="bi bi-journal-text"></i> Kardex oficial</div>
+    <div class="doc-actions">
+      <shk-button variant="secondary" [disabled]="!kardex().officialKardexAvailable" [loading]="busy() === 'kardex'" (click)="downloadKardex()">
+        Descargar
+      </shk-button>
+    </div>
+    @if (kardexHint(); as hint) {
+      <p class="hint">{{ hint }}</p>
+    }
+  </div>
+
+  @if (canIssueCertificate()) {
+    <div class="doc">
+      <div class="doc-title"><i class="bi bi-patch-check"></i> Constancia de estudios</div>
+      <div class="doc-actions">
+        <shk-button variant="secondary" [loading]="busy() === 'certificate'" (click)="downloadCertificate()">Descargar</shk-button>
+      </div>
+    </div>
+  }
+</div>

@@ -51,9 +51,9 @@ shekinah-next/
 │       ├── shared/            # componentes ui reutilizables, SubSink base
 │       ├── layouts/           # PublicShell, AdminShell
 │       └── features/
-│           ├── public/        # home, planes, catálogo, contacto, admisión
-│           └── admin/         # login, dashboard, inscripciones, usuarios, académico,
-│                               # calificaciones, mis-materias, mi-perfil, pagos, cambiar-password
+│           ├── public/        # home, planes, catálogo, contacto, admisión, verificar/:folio
+│           └── admin/         # login, dashboard, inscripciones, usuarios, materias,
+│                               # calificaciones, kardex, mis-materias, mi-perfil, pagos, cambiar-password
 ├── docs/                      # DECISIONS.md, API.md, RUNBOOK.md
 ├── .github/workflows/         # ci.yml (build+test) y deploy-api.yml (Azure App Service)
 └── .env.example               # referencia de las variables de entorno reales (no se lee directo)
@@ -71,6 +71,7 @@ dotnet dev-certs https --trust   # una sola vez: genera y confía en el certific
 dotnet build Shekinah.sln
 cp src/Shekinah.Api/appsettings.Development.json.example src/Shekinah.Api/appsettings.Development.json
 # edita el archivo con tu Jwt:SigningKey, EmailSettings:SenderAppPassword y Seed:AdminPassword
+# (en local los correos no se envían: se guardan en la colección devMailbox — ADR-025, docs/RUNBOOK.md)
 dotnet run --project src/Shekinah.Api
 # perfil "https" (Properties/launchSettings.json): https://localhost:5081 y http://localhost:5080
 ```

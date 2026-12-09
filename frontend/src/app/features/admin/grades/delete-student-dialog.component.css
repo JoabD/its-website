@@ -1,0 +1,50 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: min(28rem, calc(100vw - 2rem));
+  transform: translate(-50%, -50%);
+  border-radius: 1rem;
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.25);
+  border-top: 3px solid #c8a250;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: rgb(254 226 226);
+  color: rgb(185 28 28);
+  font-size: 1.15rem;
+}
+
+.permanent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(254 202 202);
+  background: rgb(254 242 242);
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  color: rgb(127 29 29);
+  cursor: pointer;
+}
+
+.permanent input {
+  margin-top: 0.2rem;
+  accent-color: rgb(185 28 28);
+}

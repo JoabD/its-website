@@ -10,6 +10,9 @@
 */
 @import "@ionic/angular/css/core.css";
 
+/* ADR-034: sistema visual del panel admin (encabezados, filtros, tablas, chips, acciones por renglón). */
+@import "./styles/admin-ui";
+
 /*
   Sistema de diseño del ITS — portado 1:1 desde resources/views + public/css/site.css del proyecto
   Laravel original (C:\laragon\www\shekinah). Los tokens y las reglas de abajo son una traducción
@@ -412,4 +415,59 @@ ul { padding-left: 0; list-style: none; }
   .seccion { padding: 60px 0; }
   .hero-botones { flex-direction: column; align-items: stretch; }
   .btn { justify-content: center; }
+}
+
+/* Tooltip propio (TooltipDirective, ADR-028): se monta en <body> con posición fija. */
+.shk-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 16rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.45rem;
+  background: #1a2744;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgb(26 39 68 / 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.shk-tooltip[data-placement='bottom'] {
+  transform: translateY(-2px);
+}
+
+.shk-tooltip.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.shk-tooltip::after {
+  content: '';
+  position: absolute;
+  left: var(--shk-tooltip-arrow-x, 50%);
+  width: 0.5rem;
+  height: 0.5rem;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.shk-tooltip[data-placement='top']::after {
+  bottom: -0.22rem;
+}
+
+.shk-tooltip[data-placement='bottom']::after {
+  top: -0.22rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shk-tooltip {
+    transition: none;
+  }
 }

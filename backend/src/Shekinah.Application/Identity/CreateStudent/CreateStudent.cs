@@ -13,13 +13,14 @@ namespace Shekinah.Application.Identity.CreateStudent;
 /// RN de producto), aquí el administrador captura los datos directamente y decide plan
 /// (Cuatrimestral/Semestral) y en qué cuatrimestre/semestre entra — pensado sobre todo para alumnos
 /// que ya venían cursando fuera del sistema. RN-12: solo Administrator.
+/// ADR-033: sin acceso de alumnos, no se envían credenciales y <c>TemporaryPassword</c> es null.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
 public sealed record CreateStudentCommand(
     string FullName, string? Email, string? Phone, DateOnly BirthDate, string RegionId,
     Modality Modality, StudyPlan Plan, int CurrentTerm) : ICommand<CreateStudentResponse>;
 
-public sealed record CreateStudentResponse(string UserId, int EnrollmentNumber, string Matricula, string TemporaryPassword);
+public sealed record CreateStudentResponse(string UserId, int EnrollmentNumber, string Matricula, string? TemporaryPassword);
 
 public sealed class CreateStudentCommandValidator : AbstractValidator<CreateStudentCommand>
 {
@@ -39,7 +40,8 @@ public sealed class CreateStudentCommandValidator : AbstractValidator<CreateStud
 
 public sealed class CreateStudentCommandHandler(
     IUserRepository users, Domain.Catalog.IRegionRepository regions, IEnrollmentNumberGenerator enrollmentNumbers,
-    IMatriculaGenerator matriculaGenerator, IPasswordHasher passwordHasher, IEmailSender emailSender, IClock clock)
+    IMatriculaGenerator matriculaGenerator, IPasswordHasher passwordHasher, IEmailSender emailSender, IClock clock,
+    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal)
     : ICommandHandler<CreateStudentCommand, CreateStudentResponse>
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(CreateStudentCommand command, CancellationToken ct)
@@ -109,9 +111,19 @@ public sealed class CreateStudentCommandHandler(
 
         await users.AddAsync(userResult.Value, ct);
 
+        // RN-31 (ADR-021): inscripción inmediata a las materias de su plan + término.
+        var enrolled = await curriculum.EnsureStudentAsync(userResult.Value, ct);
+        if (enrolled.IsFailure) return Result.Failure<CreateStudentResponse>(enrolled.Error);
+
         // Sin correo, no hay a quién enviarle credenciales — el alumno queda de alta sin acceso al
         // sistema por ahora (RN de flujo real: el administrador podrá capturar el correo después
         // desde "editar alumno" para habilitarle el acceso).
+        // ADR-033: con el acceso de alumnos apagado, la contraseña aleatoria nunca se revela.
+        if (!studentPortal.StudentPortalEnabled)
+        {
+            return Result.Success(new CreateStudentResponse(userResult.Value.Id, enrollmentNumber.Value, matricula, null));
+        }
+
         if (emailValue is not null)
         {
             await emailSender.SendAsync(

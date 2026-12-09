@@ -74,6 +74,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/public/calendar/calendar.component').then((m) => m.PublicCalendarComponent),
       },
+      {
+        // ADR-023: destino del código QR de boletas, Kardex oficial y constancias.
+        path: 'verificar/:folio',
+        title: 'Verificación de documentos | Instituto Shekinah',
+        data: { noIndex: true },
+        loadComponent: () =>
+          import('./features/public/verify/verify-document.component').then((m) => m.VerifyDocumentComponent),
+      },
       // Alias de compatibilidad con las rutas previas del sitio Angular.
       { path: 'planes-de-estudio', redirectTo: 'planes' },
       { path: 'materias', redirectTo: 'programas' },

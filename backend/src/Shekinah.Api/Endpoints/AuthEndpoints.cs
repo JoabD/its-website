@@ -35,9 +35,15 @@ public static class AuthEndpoints
             return (await dispatcher.SendAsync(command, ct)).ToApiResult();
         }).RequireAuthorization();
 
+        // ADR-033: banderas públicas que el frontend necesita antes de iniciar sesión (menú/rutas de alumno).
+        group.MapGet("/features", (IStudentPortalSettings studentPortal) =>
+            Results.Ok(new FeaturesResponse(studentPortal.StudentPortalEnabled))).AllowAnonymous();
+
         group.MapGet("/me", async (IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new GetCurrentUserQuery(), ct)).ToApiResult()).RequireAuthorization();
     }
 
     public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+    public sealed record FeaturesResponse(bool StudentPortalEnabled);
 }

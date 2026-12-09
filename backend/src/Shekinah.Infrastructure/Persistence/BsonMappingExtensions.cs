@@ -81,6 +81,18 @@ public static class BsonMappingExtensions
     public static Money? MoneyFromBson(BsonValue? value) =>
         value is null || value.IsBsonNull ? null : Money.Create(value.AsBsonDocument["amount"].ToDecimal(), value.AsBsonDocument["currency"].AsString).Value;
 
+    /// <summary>Lee un número guardado con cualquier tipo BSON (Int32 heredado, Double o Decimal128)
+    /// como decimal exacto: las calificaciones pasaron de entero a decimal en ADR-021.</summary>
+    public static decimal ReadDecimal(BsonValue value) => value.BsonType switch
+    {
+        BsonType.Decimal128 => (decimal)value.AsDecimal128,
+        BsonType.Int32 => value.AsInt32,
+        BsonType.Int64 => value.AsInt64,
+        BsonType.Double => decimal.Round((decimal)value.AsDouble, 1),
+        BsonType.String => decimal.Parse(value.AsString, System.Globalization.CultureInfo.InvariantCulture),
+        _ => throw new FormatException($"No se puede leer un número de un valor BSON de tipo {value.BsonType}."),
+    };
+
     public static string NewId() => ObjectIdOrGuid();
 
     private static string ObjectIdOrGuid() => ObjectId.GenerateNewId().ToString();

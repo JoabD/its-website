@@ -1,17 +1,12 @@
-<div class="flex flex-wrap items-center justify-between gap-3">
+<header class="shk-page-header">
   <div>
-    <h1 class="text-2xl font-bold text-slate-900">Calendario</h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Estos eventos se muestran públicamente en /calendario, sin necesidad de iniciar sesión.
-    </p>
+    <h1>Calendario</h1>
+    <p>Estos eventos se muestran públicamente en /calendario, sin necesidad de iniciar sesión. Haz clic en un día para agregar un evento.</p>
   </div>
-  <shk-button variant="primary" (click)="openCreate(null)">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-4 w-4">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
-    Agregar evento
-  </shk-button>
-</div>
+  <div class="shk-page-actions">
+    <shk-button variant="primary" (click)="openCreate(null)"><i class="bi bi-plus-lg"></i> Agregar evento</shk-button>
+  </div>
+</header>
 
 @if (regionesActivas().length) {
   <div class="mt-4 flex flex-wrap gap-2.5">
@@ -26,7 +21,7 @@
   </div>
 }
 
-<shk-card class="mt-6 calendar-card">
+<shk-card class="mt-4 calendar-card">
   <div class="calendar-toolbar">
     <div class="calendar-toolbar-nav">
       <button type="button" class="nav-btn" mwlCalendarPreviousView view="month" [viewDate]="viewDate()" (viewDateChange)="viewDate.set($event)" aria-label="Mes anterior">
@@ -51,6 +46,7 @@
     [events]="ngxEvents()"
     locale="es-MX"
     [weekStartsOn]="1"
+    [headerTemplate]="weekHeader"
     (dayClicked)="onDayClicked($event.day)"
     (eventClicked)="onEventClicked($event.event)"
   />
@@ -65,3 +61,15 @@
   (saved)="refreshTick.set(refreshTick() + 1)"
   (deleted)="refreshTick.set(refreshTick() + 1)"
 />
+
+<!-- ADR-035: encabezado propio para mostrar el día corto (lun, mar, mié…) en celular. -->
+<ng-template #weekHeader let-days="days">
+  <div class="cal-cell-row cal-header" role="row">
+    @for (day of days; track day.date.getTime()) {
+      <div class="cal-cell" role="columnheader" [class.cal-weekend]="day.isWeekend" [class.cal-today]="day.isToday">
+        <span class="dia-largo">{{ day.date | date: 'EEEE' : undefined : 'es-MX' }}</span>
+        <span class="dia-corto" aria-hidden="true">{{ day.date | date: 'EEE' : undefined : 'es-MX' }}</span>
+      </div>
+    }
+  </div>
+</ng-template>
