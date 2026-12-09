@@ -1,31 +1,25 @@
-.shk-tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 0.75rem;
-  background: rgb(241 245 249);
-}
-
-.shk-tabs button {
-  border-radius: 0.6rem;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.875rem;
+.count {
+  margin-left: 0.3rem;
+  border-radius: 999px;
+  padding: 0 0.4rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: rgb(71 85 105);
-  transition: background 0.15s, color 0.15s;
+  background: rgb(26 39 68 / 0.08);
 }
 
-.shk-tabs button.active {
-  background: white;
-  color: var(--shk-color-primary);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+.shk-segmented button.active .count {
+  background: rgb(255 255 255 / 0.2);
 }
 
-.shk-tabs .count {
-  margin-left: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgb(148 163 184);
+.toggle {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.45rem !important;
+  padding-bottom: 0.55rem;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
 }
 
 .order-bar {
@@ -42,63 +36,54 @@
   color: rgb(71 85 105);
 }
 
-.subject-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0;
-}
-
-.subject-row.inactive {
-  opacity: 0.55;
+.order-col {
+  width: 3rem;
+  text-align: center;
 }
 
 .order-controls {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 1.75rem;
   font-size: 0.75rem;
-  font-weight: 600;
-  color: rgb(100 116 139);
+  font-weight: 700;
+  color: var(--shk-color-primary);
 }
 
 .order-controls button {
   line-height: 1;
+  border-radius: 0.4rem;
+  padding: 0 0.3rem;
   color: rgb(148 163 184);
 }
 
-.order-controls button:hover:not(:disabled) {
-  color: var(--shk-color-primary);
+.order-controls button:hover:not(:disabled),
+.order-controls button:focus-visible {
+  outline: none;
+  color: #8a6a24;
+  background: rgb(200 162 80 / 0.16);
 }
 
 .order-controls button:disabled {
   opacity: 0.25;
 }
 
-.row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.25rem;
+tr.inactive .shk-cell-title {
+  color: rgb(148 163 184);
 }
 
-.row-actions button {
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.55rem;
-  font-size: 0.75rem;
+.syllabus {
+  color: #8a6a24;
   font-weight: 600;
-  color: rgb(71 85 105);
 }
 
-.row-actions button:hover:not(:disabled) {
-  background: rgb(241 245 249);
+.syllabus:hover {
+  text-decoration: underline;
 }
 
-.row-actions button.danger {
-  color: rgb(220 38 38);
-}
-
-.row-actions button:disabled {
-  opacity: 0.4;
+.toggle input {
+  min-width: 0 !important;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--shk-color-primary);
 }

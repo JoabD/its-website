@@ -1,117 +1,249 @@
-<div class="flex items-center justify-between">
-  <h1 class="text-2xl font-bold text-slate-900">Alumnos</h1>
-  <shk-button variant="primary" (click)="drawerOpen.set(true)">Agregar alumno</shk-button>
-</div>
+<header class="shk-page-header">
+  <div>
+    <h1>Alumnos</h1>
+    <p>Filtra por modalidad, plan y estatus. Pasa el mouse sobre un alumno para ver su Kardex, descargar sus documentos, editarlo, darlo de baja o eliminarlo.</p>
+  </div>
+  <div class="shk-page-actions">
+    <shk-button variant="primary" (click)="drawerOpen.set(true)"><i class="bi bi-person-plus"></i> Agregar alumno</shk-button>
+  </div>
+</header>
 
-<shk-add-student-drawer
-  [open]="drawerOpen()"
-  (close)="drawerOpen.set(false)"
-  (added)="refreshTick.set(refreshTick() + 1)"
-/>
+<shk-add-student-drawer [open]="drawerOpen()" (close)="drawerOpen.set(false)" (added)="reload()" />
 
-<div class="mt-4 flex flex-wrap gap-3">
-  <input
-    type="search"
-    placeholder="Buscar por nombre o matrícula…"
-    class="shk-field w-64"
-    (input)="searchText.set($any($event.target).value)"
-  />
-  <select class="shk-field" (change)="modalityFilter.set($any($event.target).value || null)">
-    <option value="">Todas las modalidades</option>
-    <option value="Onsite">Presencial</option>
-    <option value="Online">Virtual</option>
-    <option value="Diploma">Diplomado</option>
-  </select>
-  <select class="shk-field" (change)="statusFilter.set($any($event.target).value || null)">
-    <option value="">Todos los estatus</option>
-    <option value="Active">Activo</option>
-    <option value="Blocked">Bloqueado</option>
-    <option value="Inactive">Inactivo</option>
-  </select>
-</div>
-
-<shk-card class="mt-6 overflow-x-auto">
-  <table class="w-full text-left text-sm">
-    <thead class="text-slate-500">
-      <tr>
-        <th class="py-2">No. control</th>
-        <th class="py-2">Matrícula</th>
-        <th class="py-2">Nombre</th>
-        <th class="py-2">Correo</th>
-        <th class="py-2">Región</th>
-        <th class="py-2">Modalidad</th>
-        <th class="py-2">Plan</th>
-        <th class="py-2">Cuatri./Sem.</th>
-        <th class="py-2">Estatus</th>
-        <th class="py-2"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (student of filteredStudents(); track student.id) {
-        <tr class="border-t border-slate-100">
-          <td class="py-2 text-slate-500">{{ student.enrollmentNumber }}</td>
-          <td class="py-2 font-medium">{{ student.matricula ?? '—' }}</td>
-          <td class="py-2">{{ student.fullName }}</td>
-          <td class="py-2 text-slate-500">{{ student.email ?? 'Sin correo' }}</td>
-          <td class="py-2">{{ student.regionName ?? '—' }}</td>
-          <td class="py-2">{{ student.modality ? modalityLabel(student.modality) : '—' }}</td>
-          <td class="py-2">{{ student.plan ? planLabel(student.plan) : '—' }}</td>
-          <td class="py-2">{{ student.currentTerm === 10 ? 'Egresado' : (student.currentTerm ?? '—') }}</td>
-          <td class="py-2"><shk-badge [tone]="student.status === 'Active' ? 'success' : 'neutral'">{{ statusLabel(student.status) }}</shk-badge></td>
-          <td class="py-2">
-            <div class="flex flex-wrap items-center justify-end gap-1.5">
-              <a
-                class="rounded-lg border border-[var(--shk-color-accent)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--shk-color-accent)] transition hover:bg-[var(--shk-color-accent)]/10"
-                [routerLink]="['/admin/kardex']"
-                [queryParams]="{ studentId: student.id }"
-                title="Ver el Kardex del alumno"
-              >
-                Kardex
-              </a>
-              <button
-                type="button"
-                class="rounded-lg border border-[var(--shk-color-accent)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--shk-color-accent)] transition hover:bg-[var(--shk-color-accent)]/10"
-                [attr.aria-expanded]="documentsStudentId() === student.id"
-                title="Boletas por cuatrimestre/semestre, Kardex oficial o constancia"
-                (click)="toggleDocuments(student.id)"
-              >
-                Documentos
-              </button>
-              <button
-                type="button"
-                class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                [disabled]="statusUpdatingId() === student.id"
-                [title]="student.status === 'Inactive' ? 'Reactivar alumno' : 'Dar de baja'"
-                (click)="toggleStatus(student)"
-              >
-                {{ statusUpdatingId() === student.id ? 'Guardando…' : (student.status === 'Inactive' ? 'Reactivar' : 'Dar de baja') }}
-              </button>
-              <button
-                type="button"
-                class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                [disabled]="student.status !== 'Inactive' || deletingId() === student.id"
-                [title]="student.status !== 'Inactive' ? 'Primero da de baja al alumno para poder eliminarlo.' : 'Eliminar alumno'"
-                (click)="deleteStudent(student)"
-              >
-                {{ deletingId() === student.id ? 'Eliminando…' : 'Eliminar' }}
-              </button>
-            </div>
-          </td>
-        </tr>
-        @if (documentsStudentId() === student.id) {
-          <tr class="bg-slate-50/70">
-            <td colspan="10" class="px-3 py-3">
-              @if (documentsKardex(); as kardex) {
-                <shk-academic-documents [kardex]="kardex" [studentId]="student.id" [compact]="true" />
-              } @else {
-                <p class="text-sm text-slate-400">Cargando documentos…</p>
-              }
-            </td>
-          </tr>
-        }
-      } @empty {
-        <tr><td colspan="10" class="py-6 text-center text-slate-400">Sin alumnos que coincidan con el filtro.</td></tr>
+<div class="shk-filterbar collapsible mt-4" role="search" [class.is-open]="filtersOpen()">
+  <shk-filter-toggle [(open)]="filtersOpen" [active]="activeFilterCount()" />
+  <label>
+    <span>Modalidad</span>
+    <div class="shk-segmented" role="radiogroup" aria-label="Modalidad">
+      <button type="button" role="radio" [attr.aria-checked]="filters().modality === null" [class.active]="filters().modality === null" (click)="setFilter('modality', null)">Todas</button>
+      <button type="button" role="radio" [attr.aria-checked]="filters().modality === 'Onsite'" [class.active]="filters().modality === 'Onsite'" (click)="setFilter('modality', 'Onsite')">Presencial</button>
+      <button type="button" role="radio" [attr.aria-checked]="filters().modality === 'Online'" [class.active]="filters().modality === 'Online'" (click)="setFilter('modality', 'Online')">Virtual</button>
+      @if (hasDiploma()) {
+        <button type="button" role="radio" [attr.aria-checked]="filters().modality === 'Diploma'" [class.active]="filters().modality === 'Diploma'" (click)="setFilter('modality', 'Diploma')">Diplomado</button>
       }
-    </tbody>
-  </table>
-</shk-card>
+    </div>
+  </label>
+
+  @if (filters().modality === 'Onsite') {
+    <label>
+      <span>Región</span>
+      <select class="shk-field" aria-label="Región" [ngModel]="filters().regionName ?? ''" (ngModelChange)="setFilter('regionName', $event || null)">
+        <option value="">Todas las regiones</option>
+        @for (region of onsiteRegions(); track region.id) {
+          <option [value]="region.name">{{ region.name }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  <label>
+    <span>Plan</span>
+    <div class="shk-segmented" role="radiogroup" aria-label="Plan de estudios">
+      <button type="button" role="radio" [attr.aria-checked]="filters().plan === null" [class.active]="filters().plan === null" (click)="setFilter('plan', null)">Todos</button>
+      <button type="button" role="radio" [attr.aria-checked]="filters().plan === 'Quarterly'" [class.active]="filters().plan === 'Quarterly'" (click)="setFilter('plan', 'Quarterly')">Cuatrimestral</button>
+      <button type="button" role="radio" [attr.aria-checked]="filters().plan === 'Semester'" [class.active]="filters().plan === 'Semester'" (click)="setFilter('plan', 'Semester')">Semestral</button>
+    </div>
+  </label>
+
+  <label>
+    <span>{{ termUnit() }}</span>
+    <div class="shk-segmented compact" role="radiogroup" [attr.aria-label]="termUnit()">
+      <button type="button" role="radio" [attr.aria-checked]="filters().term === null" [class.active]="filters().term === null" (click)="setFilter('term', null)">Todos</button>
+      @for (term of termOptions; track term) {
+        <button type="button" role="radio" [attr.aria-checked]="filters().term === term" [class.active]="filters().term === term" (click)="setFilter('term', term)">{{ term }}</button>
+      }
+    </div>
+  </label>
+
+  <label>
+    <span>Estatus</span>
+    <select class="shk-field" aria-label="Estatus" [ngModel]="filters().status ?? ''" (ngModelChange)="setFilter('status', $event || null)">
+      <option value="">Todos</option>
+      <option value="Active">Activos</option>
+      <option value="Inactive">Dados de baja</option>
+      <option value="Graduated">Egresados</option>
+      <option value="Blocked">Bloqueados</option>
+    </select>
+  </label>
+
+  <label class="grow">
+    <span>Buscar alumno</span>
+    <input type="search" class="shk-field" placeholder="Nombre, matrícula o correo…" [ngModel]="filters().search" (ngModelChange)="setFilter('search', $event)" />
+  </label>
+</div>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="py-10 text-center text-slate-400">Cargando alumnos…</p>
+  }
+  @case ('error') {
+    <div class="shk-panel mt-4">
+      <div class="shk-empty text-red-600"><i class="bi bi-exclamation-triangle"></i><p>No se pudieron cargar los alumnos.</p></div>
+    </div>
+  }
+  @default {
+    <div class="shk-action-bar mt-4">
+      <span>
+        <strong class="text-slate-800">{{ pager.total() }}</strong> {{ pager.total() === 1 ? 'alumno' : 'alumnos' }}
+        @if (hasActiveFilters()) {
+          <span class="text-slate-400">· con los filtros aplicados</span>
+        }
+      </span>
+      @if (hasActiveFilters()) {
+        <button type="button" class="shk-link-btn" (click)="clearFilters()"><i class="bi bi-x-circle"></i> Limpiar filtros</button>
+      }
+    </div>
+
+    @if (truncated()) {
+      <p class="shk-notice mt-3"><i class="bi bi-info-circle"></i> Se muestran los primeros 500 alumnos; usa la búsqueda para encontrar a los demás.</p>
+    }
+
+    <div class="shk-table-wrap mt-3">
+      <table class="shk-table stack">
+        <thead>
+          <tr>
+            <th scope="col" class="student-col">Alumno</th>
+            <th scope="col">Modalidad · Región</th>
+            <th scope="col">Plan</th>
+            <th scope="col">Estatus</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (view of pager.rows(); track view.student.id) {
+            <tr class="shk-row" [class.is-inactive]="view.isInactive">
+              <th scope="row" class="student-col shk-col-main">
+                <div class="shk-row-host">
+                  <div class="min-w-0">
+                    <div class="shk-cell-title truncate">{{ view.student.fullName }}</div>
+                    <div class="shk-cell-sub truncate">{{ view.code }} · {{ view.contact }}</div>
+                  </div>
+                  <div class="shk-row-actions" role="group" [attr.aria-label]="'Acciones para ' + view.student.fullName">
+                    <a
+                      class="shk-row-action"
+                      data-action="kardex"
+                      [routerLink]="['/admin/kardex']"
+                      [queryParams]="{ studentId: view.student.id }"
+                      shkTooltip="Ver Kardex"
+                      [attr.aria-label]="'Ver el Kardex de ' + view.student.fullName"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" />
+                        <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5" />
+                        <path d="M9 8h7M9 11.5h5" />
+                      </svg>
+                    </a>
+                    <button
+                      type="button"
+                      class="shk-row-action"
+                      data-action="documents"
+                      [class.active]="documentsStudentId() === view.student.id"
+                      [attr.aria-expanded]="documentsStudentId() === view.student.id"
+                      shkTooltip="Documentos: boletas, Kardex oficial o constancia"
+                      [attr.aria-label]="'Documentos de ' + view.student.fullName"
+                      (click)="toggleDocuments(view.student.id)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+                        <path d="M14 3v5h5" />
+                        <path d="M12 11v6" />
+                        <path d="m9.5 14.5 2.5 2.5 2.5-2.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="shk-row-action"
+                      data-action="edit"
+                      shkTooltip="Editar alumno"
+                      [attr.aria-label]="'Editar a ' + view.student.fullName"
+                      (click)="editingUser.set(view.student)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="9.5" cy="7.5" r="3.5" />
+                        <path d="M3 20a6.5 6.5 0 0 1 9.6-5.7" />
+                        <path d="M15 20.5V18l4.2-4.2a1.77 1.77 0 0 1 2.5 2.5L17.5 20.5H15Z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="shk-row-action"
+                      data-action="status"
+                      [shkTooltip]="view.isInactive ? 'Reactivar alumno' : 'Dar de baja'"
+                      [attr.aria-label]="(view.isInactive ? 'Reactivar a ' : 'Dar de baja a ') + view.student.fullName"
+                      [attr.aria-disabled]="statusUpdatingId() === view.student.id"
+                      (click)="statusUpdatingId() !== view.student.id && toggleStatus(view)"
+                    >
+                      @if (statusUpdatingId() === view.student.id) {
+                        <span class="shk-spinner" aria-hidden="true"></span>
+                      } @else if (view.isInactive) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 12a8 8 0 1 0 2.3-5.6" />
+                          <path d="M4 4v4.5h4.5" />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="9.5" cy="7.5" r="3.5" />
+                          <path d="M3 20a6.5 6.5 0 0 1 11-4.7" />
+                          <path d="M16 18h6" />
+                        </svg>
+                      }
+                    </button>
+                    <span class="shk-row-divider" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="shk-row-action danger"
+                      data-action="delete"
+                      shkTooltip="Eliminar alumno"
+                      [attr.aria-label]="'Eliminar a ' + view.student.fullName"
+                      (click)="askDelete(view)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V4.5h6V7" />
+                        <path d="M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12" />
+                        <path d="M10.5 11v6M13.5 11v6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </th>
+              <td data-label="Modalidad · Región">
+                <div class="text-slate-700">{{ view.modalityLabel }}</div>
+                <div class="shk-cell-sub">{{ view.placeLabel }}</div>
+              </td>
+              <td data-label="Plan"><span class="shk-chip plain is-navy">{{ view.planLabel }}</span></td>
+              <td data-label="Estatus"><span [class]="'shk-chip ' + view.statusTone" data-testid="status-chip">{{ view.statusLabel }}</span></td>
+            </tr>
+            @if (documentsStudentId() === view.student.id) {
+              <tr class="shk-row-detail">
+                <td colspan="4">
+                  @if (documentsKardex(); as kardex) {
+                    <shk-academic-documents [kardex]="kardex" [studentId]="view.student.id" [compact]="true" />
+                  } @else {
+                    <p class="text-sm text-slate-400">Cargando documentos…</p>
+                  }
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="shk-empty">
+                  <i class="bi bi-people"></i>
+                  <p>{{ hasActiveFilters() ? 'Ningún alumno coincide con los filtros.' : 'Todavía no hay alumnos.' }}</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <shk-paginator label="Paginación de alumnos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />
+  }
+}
+
+<shk-edit-user-drawer [open]="editingUser() !== null" [user]="editingUser()" (close)="editingUser.set(null)" (updated)="reload()" />
+
+@if (deletingStudent(); as student) {
+  <shk-delete-student-dialog [student]="student" (closed)="deletingStudent.set(null)" (done)="onDeleted($event)" />
+}

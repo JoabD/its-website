@@ -110,6 +110,8 @@ backend/tests/              # Domain, Application, Architecture, Infrastructure,
 frontend/src/app/
   core/                     # http client (ApiClient), auth (SignalStore), guards, interceptors
   shared/                   # componentes UI reutilizables (ButtonComponent, CardComponent...), SubSink base
+                             # ui/paginator (createPager + <shk-paginator>, 10 por página), ui/icon (<shk-icon>), ui/filter-toggle (filtros plegables en celular, ADR-035)
+  (src/styles/admin-ui.scss) # clases shk-* del panel admin: encabezado, filtros, tablas, chips, acciones (ADR-034)
   layouts/                  # PublicShell, AdminShell
   domain/                   # modelos y helpers puros del frontend (grades.ts: parseo/formato de calificaciones)
   features/public/          # home, planes, catálogo, contacto, admisión, verify (/verificar/:folio) (sin auth)
@@ -124,11 +126,11 @@ backend en `Shekinah.Application/Academics/*` (`Grading/` matriz e importación,
 `Shekinah.Application/Documents/` (boletas, Kardex, constancia, corrección, verificación por folio),
 `Shekinah.Application/Catalog/ManageSubjects/` (Materias),
 `Shekinah.Domain/Academics/ReportCards/` (`TermReportCard`, `DocumentFolio`),
-`Shekinah.Infrastructure/Documents/` (PDFs QuestPDF + QR + fuentes EB Garamond),
+`Shekinah.Infrastructure/Documents/` (PDFs QuestPDF + QR + fuente Lato, estilo Material, ADR-030),
 `Shekinah.Infrastructure/Spreadsheets/GradeWorkbook.cs` y la migración `M007_GradesToDecimal`;
 endpoints en `AcademicEndpoints.cs`, `KardexEndpoints.cs` y `CatalogEndpoints.cs`. Frontend:
 `features/admin/grades/` (contenedor + `grade-filters`, `grade-matrix`, `grade-import-dialog`,
-`promote-dialog`), `features/admin/subjects/`, `features/admin/kardex/`
+`promote-dialog`, `student-grades-dialog`, `delete-student-dialog`; matriz de solo lectura, ADR-027), `features/admin/subjects/`, `features/admin/kardex/`
 (`academic-documents.component`, reutilizado en Alumnos) y `domain/grades.ts`.
 
 ## 4. Cómo trabajar en este repo con un asistente de IA (restricciones del entorno)

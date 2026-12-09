@@ -1,21 +1,28 @@
-<h1 class="font-[var(--shk-font-heading)] text-2xl font-bold text-[var(--shk-color-primary)]">Mi información</h1>
+<header class="shk-page-header">
+  <div>
+    <h1>Mi información</h1>
+    <p>Tus datos de contacto. La matrícula, región y cuatrimestre los administra control escolar.</p>
+  </div>
+</header>
 
-<shk-card class="mt-6 max-w-xl">
-  <dl class="grid grid-cols-2 gap-4 text-sm text-slate-600">
-    <div><dt class="font-semibold text-slate-500">Matrícula</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.enrollmentNumber }}</dd></div>
-    <div><dt class="font-semibold text-slate-500">Región</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.regionName ?? '—' }}</dd></div>
-    <div><dt class="font-semibold text-slate-500">Cuatrimestre</dt><dd class="mt-0.5 text-slate-800">{{ auth.user()?.currentTerm ?? '—' }}</dd></div>
+<div class="shk-panel mt-4 max-w-xl">
+  <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+    <div class="shk-label"><dt><span>Matrícula</span></dt><dd class="shk-cell-title">{{ auth.user()?.enrollmentNumber }}</dd></div>
+    <div class="shk-label"><dt><span>Región</span></dt><dd class="shk-cell-title">{{ auth.user()?.regionName ?? '—' }}</dd></div>
+    <div class="shk-label"><dt><span>Cuatrimestre</span></dt><dd class="shk-cell-title">{{ auth.user()?.currentTerm ?? '—' }}</dd></div>
   </dl>
 
-  <form [formGroup]="form" class="mt-6 space-y-4 border-t border-slate-100 pt-6" (ngSubmit)="submit()">
-    <label class="flex flex-col gap-1.5 text-sm">
-      <span class="font-medium text-slate-700">Correo electrónico</span>
+  <form [formGroup]="form" class="mt-5 space-y-4 border-t border-slate-100 pt-5" (ngSubmit)="submit()">
+    <label class="shk-label">
+      <span>Correo electrónico</span>
       <input formControlName="email" type="email" class="shk-field" />
     </label>
-    <label class="flex flex-col gap-1.5 text-sm">
-      <span class="font-medium text-slate-700">Teléfono</span>
+    <label class="shk-label">
+      <span>Teléfono</span>
       <input formControlName="phone" class="shk-field" />
     </label>
-    <shk-button type="submit" [loading]="saving()" [disabled]="form.invalid">Guardar cambios</shk-button>
+    <div class="flex justify-end">
+      <shk-button type="submit" [loading]="saving()" [disabled]="form.invalid">Guardar cambios</shk-button>
+    </div>
   </form>
-</shk-card>
+</div>

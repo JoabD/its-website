@@ -20,7 +20,7 @@ import { formatGrade } from '../../../domain/grades';
 })
 export class GradeImportDialogComponent extends SubscriberComponent {
   readonly modality = input.required<ModalityDto>();
-  readonly regionId = input.required<string>();
+  readonly regionId = input<string | null>(null);
   readonly plan = input.required<StudyPlanDto>();
   readonly term = input.required<number>();
   readonly groupLabel = input('');
@@ -56,7 +56,9 @@ export class GradeImportDialogComponent extends SubscriberComponent {
 
     const form = new FormData();
     form.append('file', file);
-    const query = new URLSearchParams({ modality: this.modality(), regionId: this.regionId(), plan: this.plan(), term: String(this.term()) });
+    const query = new URLSearchParams({ modality: this.modality(), plan: this.plan(), term: String(this.term()) });
+    const regionId = this.regionId();
+    if (regionId) query.set('regionId', regionId); // ADR-027: Virtual sin región
     this.subs.sink = this.api
       .postForm<GradeImportPreviewResponseDto>(`/academic/grades/import/preview?${query.toString()}`, form)
       .pipe(

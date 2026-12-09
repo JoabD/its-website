@@ -1,4 +1,20 @@
-import { formatGrade, parseGradeInput, termLabel, termUnit, truncatedAverage } from './grades';
+import { formatGrade, parseGradeInput, reportCardStatus, termLabel, termUnit, truncatedAverage } from './grades';
+
+describe('reportCardStatus (ADR-029)', () => {
+  const subjects = [
+    { id: 's1', name: 'Pentateuco' },
+    { id: 's2', name: 'Homilética' },
+  ];
+  it('is ready when frozen or when every subject has a grade', () => {
+    expect(reportCardStatus({ reportCardId: 'c1', cells: [] }, subjects).ready).toBe(true);
+    expect(reportCardStatus({ cells: [{ subjectId: 's1', grade: 8 }, { subjectId: 's2', grade: 7 }] }, subjects).ready).toBe(true);
+  });
+  it('lists the missing subjects otherwise', () => {
+    expect(reportCardStatus({ cells: [] }, subjects)).toEqual({ ready: false, missing: ['Pentateuco', 'Homilética'], message: 'Faltan 2 calificaciones: Pentateuco, Homilética' });
+    expect(reportCardStatus({ cells: [{ subjectId: 's1', grade: 9 }, { subjectId: 's2', grade: null }] }, subjects)).toMatchObject({ message: 'Falta 1 calificación: Homilética' });
+    expect(reportCardStatus({ cells: [] }, []).ready).toBe(false);
+  });
+});
 
 describe('grades (ADR-021)', () => {
   it('RN-25: acepta un decimal con punto o coma y rechaza dos decimales', () => {

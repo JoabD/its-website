@@ -2,6 +2,7 @@ using FluentValidation;
 using Shekinah.Application.Abstractions;
 using Shekinah.Domain.Academics;
 using Shekinah.Domain.Academics.Policies;
+using Shekinah.Domain.Academics.ReportCards;
 using Shekinah.Domain.Common;
 using Shekinah.Domain.SharedKernel;
 
@@ -13,10 +14,10 @@ public sealed record GradeMatrixCell(string SubjectId, decimal? Grade, decimal? 
 
 public sealed record GradeMatrixRow(
     string StudentId, int EnrollmentNumber, string? Matricula, string FullName, string? RegionName,
-    IReadOnlyList<GradeMatrixCell> Cells, decimal? Average, int GradedCount);
+    IReadOnlyList<GradeMatrixCell> Cells, decimal? Average, int GradedCount, string? ReportCardId = null);
 
 public sealed record GradeMatrixResponse(
-    string PeriodId, string PeriodName, Modality Modality, StudyPlan Plan, string RegionId, string RegionName, int Term, string TermLabel,
+    string PeriodId, string PeriodName, Modality Modality, StudyPlan Plan, string? RegionId, string RegionName, int Term, string TermLabel,
     IReadOnlyList<GradeMatrixSubject> Subjects, IReadOnlyList<GradeMatrixRow> Rows, int StudentsInOtherPlan);
 
 /// <summary>
@@ -25,9 +26,11 @@ public sealed record GradeMatrixResponse(
 /// <c>grading-roster</c> y a las vistas "por oferta"/"por alumno". Solo Administrador (ADR-022).
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record GetGradeMatrixQuery(Modality Modality, string RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeMatrixResponse>;
+public sealed record GetGradeMatrixQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeMatrixResponse>;
 
-public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings)
+/// <remarks>ADR-028/ADR-029: <see cref="GradeMatrixRow.ReportCardId"/> es la boleta congelada del alumno
+/// para ese término, si existe: «Descargar boleta» la baja aunque falten calificaciones en la matriz.</remarks>
+public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, ITermReportCardRepository reportCards)
     : IQueryHandler<GetGradeMatrixQuery, GradeMatrixResponse>
 {
     public async Task<Result<GradeMatrixResponse>> HandleAsync(GetGradeMatrixQuery query, CancellationToken ct)
@@ -40,6 +43,9 @@ public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICou
 
         var group = groupResult.Value;
         var book = await GradeBook.LoadAsync(group, offerings, new OfferingWorkset(offerings), ct);
+        var frozen = (await reportCards.GetByTermAsync(group.Term, group.Modality, group.Plan, group.Region?.Id, ct))
+            .GroupBy(c => c.Student.StudentId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.CreatedAtUtc).First().Id);
 
         var rows = group.Students.Select(student =>
         {
@@ -53,11 +59,11 @@ public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICou
             var graded = cells.Where(c => c.Grade is not null).Select(c => c.Grade!.Value).ToList();
             return new GradeMatrixRow(
                 student.Id, student.EnrollmentNumber.Value, student.Matricula, student.Profile.FullName.FullName, student.Region?.Name,
-                cells, GradeAveragePolicy.Average(graded), graded.Count);
+                cells, GradeAveragePolicy.Average(graded), graded.Count, frozen.GetValueOrDefault(student.Id));
         }).ToList();
 
         return Result.Success(new GradeMatrixResponse(
-            group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.Region!.Id, group.Region.Name, group.Term, group.TermLabel,
+            group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.Region?.Id, group.RegionLabel, group.Term, group.TermLabel,
             group.Subjects.Select(s => new GradeMatrixSubject(s.Id, s.Code, s.Name, s.DisplayOrder)).ToList(),
             rows, group.StudentsInOtherPlan));
     }
@@ -77,14 +83,14 @@ public sealed record SaveGradeMatrixResponse(int Saved, int Adjusted, int Unchan
 /// </summary>
 [RequireRole(UserRole.Administrator)]
 public sealed record SaveGradeMatrixCommand(
-    Modality Modality, string RegionId, int Term, IReadOnlyList<GradeMatrixEntry> Entries, StudyPlan Plan = StudyPlan.Quarterly)
+    Modality Modality, string? RegionId, int Term, IReadOnlyList<GradeMatrixEntry> Entries, StudyPlan Plan = StudyPlan.Quarterly)
     : ICommand<SaveGradeMatrixResponse>, ITransactionalCommand;
 
 public sealed class SaveGradeMatrixCommandValidator : AbstractValidator<SaveGradeMatrixCommand>
 {
     public SaveGradeMatrixCommandValidator()
     {
-        RuleFor(x => x.RegionId).NotEmpty();
+        RuleFor(x => x.RegionId).NotEmpty().When(x => x.Modality == Modality.Onsite).WithMessage("Selecciona una región.");
         RuleFor(x => x.Entries).NotNull();
         RuleFor(x => x.Entries.Count).LessThanOrEqualTo(5000).WithMessage("Demasiadas calificaciones en un solo guardado.");
     }

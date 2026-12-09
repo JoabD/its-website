@@ -35,7 +35,8 @@
             <shk-input label="Correo" type="email" [required]="true" [ngModel]="email()" (ngModelChange)="email.set($event)" [ngModelOptions]="{standalone: true}" />
             <shk-input label="Teléfono" [required]="true" [ngModel]="phone()" (ngModelChange)="phone.set($event)" [ngModelOptions]="{standalone: true}" />
 
-            <div class="rounded-xl border border-dashed border-slate-300 p-4">
+            @if (!isStudent()) {
+            <div class="rounded-xl border border-dashed border-slate-300 p-4" data-testid="password-section">
               <shk-input
                 label="Nueva contraseña (opcional)"
                 type="text"
@@ -49,6 +50,7 @@
                 Al guardar se le envía por correo junto con el resto de su información.
               </p>
             </div>
+            }
 
             @if (error()) {
               <p class="text-sm text-red-600">{{ error() }}</p>

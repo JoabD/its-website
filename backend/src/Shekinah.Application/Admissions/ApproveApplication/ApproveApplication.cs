@@ -11,18 +11,22 @@ namespace Shekinah.Application.Admissions.ApproveApplication;
 /// RN-05: en UNA SOLA transacción, aprueba la solicitud, crea el User (matrícula secuencial,
 /// Student, cuatrimestre 1, mustChangePassword=true, contraseña temporal) y encola el correo de
 /// credenciales. Por eso implementa <see cref="ITransactionalCommand"/> (spec técnico §3.7).
+///
+/// ADR-033: con <c>Features:StudentPortalEnabled</c> apagado, la contraseña aleatoria se hashea y se
+/// descarta (nadie la conoce, así que la cuenta queda sin acceso), no se envía el correo de
+/// credenciales y la respuesta trae <c>TemporaryPassword = null</c>.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
 public sealed record ApproveApplicationCommand(string ApplicationId, bool ViaQuickAction = false) : ICommand<ApproveApplicationResponse>, ITransactionalCommand;
 
-public sealed record ApproveApplicationResponse(string UserId, int EnrollmentNumber, string Matricula, string TemporaryPassword);
+public sealed record ApproveApplicationResponse(string UserId, int EnrollmentNumber, string Matricula, string? TemporaryPassword);
 
 public sealed class ApproveApplicationCommandHandler(
     IAdmissionApplicationRepository applications, IUserRepository users, IEnrollmentNumberGenerator enrollmentNumbers,
     IMatriculaGenerator matriculaGenerator, Domain.Catalog.IRegionRepository regions,
     IChecklistItemDefinitionRepository checklistItems,
     IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
-    Academics.CurriculumEnrollmentService curriculum)
+    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal)
     : ICommandHandler<ApproveApplicationCommand, ApproveApplicationResponse>
 {
     public async Task<Result<ApproveApplicationResponse>> HandleAsync(ApproveApplicationCommand command, CancellationToken ct)
@@ -77,6 +81,11 @@ public sealed class ApproveApplicationCommandHandler(
         if (enrolled.IsFailure)
         {
             return Result.Failure<ApproveApplicationResponse>(enrolled.Error);
+        }
+
+        if (!studentPortal.StudentPortalEnabled)
+        {
+            return Result.Success(new ApproveApplicationResponse(userResult.Value.Id, enrollmentNumber.Value, matricula, null));
         }
 
         await emailSender.SendAsync(

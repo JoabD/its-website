@@ -1,19 +1,32 @@
-.shk-field {
-  border-radius: 0.5rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+.order {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
-.shk-field:focus { outline: none; border-color: var(--shk-color-accent); }
-.shk-order-btn {
-  display: grid;
-  place-items: center;
-  height: 1.75rem;
-  width: 1.75rem;
-  border-radius: 0.5rem;
-  color: #64748b;
-  transition: all 0.15s ease;
+
+.order .shk-row-action {
+  width: 1.6rem;
+  height: 1.4rem;
 }
-.shk-order-btn:hover:not(:disabled) { background: #f1f5f9; color: var(--shk-color-primary); }
-.shk-order-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.order .shk-row-action:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+@media (max-width: 639.98px) {
+  /* En la tarjeta, Subir/Bajar van en horizontal al lado del estatus. */
+  .order-cell {
+    order: 3;
+  }
+
+  .order {
+    flex-direction: row;
+    gap: 0.25rem;
+  }
+
+  .order .shk-row-action {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

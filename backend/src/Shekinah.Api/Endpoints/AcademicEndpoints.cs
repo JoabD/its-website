@@ -50,20 +50,20 @@ public static class AcademicEndpoints
         group.MapPost("/offerings/auto-enroll", async (AutoEnrollRequest request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new AutoEnrollCommand(request.PeriodId), ct)).ToApiResult());
 
-        // --- Calificaciones (ADR-021; plan como filtro propio, ADR-026: si se omite, Cuatrimestral) -------------------------------------------------------------
+        // --- Calificaciones (ADR-021; plan como filtro propio, ADR-026: si se omite, Cuatrimestral; ADR-027: regionId opcional en Virtual) -------------------------------------------------------------
 
-        group.MapGet("/grades/matrix", async (Modality modality, string regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+        group.MapGet("/grades/matrix", async (Modality modality, string? regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new GetGradeMatrixQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToApiResult());
 
         group.MapPut("/grades/matrix", async (SaveGradeMatrixCommand command, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(command, ct)).ToApiResult());
 
-        group.MapGet("/grades/template", async (Modality modality, string regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+        group.MapGet("/grades/template", async (Modality modality, string? regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new GetGradeTemplateQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToApiResult());
 
         // Paso 1 de 2 de la importación: solo lee y valida, no guarda. El paso 2 (confirmar) reenvía
         // las "entries" de la vista previa a PUT /grades/matrix.
-        group.MapPost("/grades/import/preview", async (Modality modality, string regionId, int term, StudyPlan? plan, IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
+        group.MapPost("/grades/import/preview", async (Modality modality, string? regionId, int term, StudyPlan? plan, IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
         {
             await using var stream = file.OpenReadStream();
             return (await dispatcher.QueryAsync(new PreviewGradeImportQuery(modality, regionId, term, file.FileName, stream, plan ?? StudyPlan.Quarterly), ct)).ToApiResult();
@@ -80,7 +80,12 @@ public static class AcademicEndpoints
         // --- Boletas congeladas -------------------------------------------------------------------
 
         group.MapGet("/report-cards/bulk/pdf", async (Modality modality, string? regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new GetBulkReportCardsPdfQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToFileResult());
+            (await dispatcher.SendAsync(new IssueBulkReportCardsCommand(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToFileResult());
+
+        // ADR-029: boleta de un alumno para el término filtrado en Calificaciones — la congelada si
+        // existe; si no, solo con TODAS las calificaciones del término (folio + QR registrados).
+        group.MapGet("/students/{studentId}/report-card/pdf", async (string studentId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new IssueStudentTermReportCardCommand(studentId, term, plan ?? StudyPlan.Quarterly), ct)).ToFileResult());
 
         group.MapPost("/report-cards/{id}/corrections", async (string id, ReportCardCorrectionRequest request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new CorrectReportCardGradeCommand(id, request.SubjectId, request.Grade, request.Reason), ct)).ToApiResult());

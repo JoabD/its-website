@@ -1,0 +1,1139 @@
+2026-12-09 07:40:43.482 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 07:40:43.490 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:19:16 AM', Current time (UTC): '12/9/2026 1:40:43 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 07:40:43.493 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:19:16 AM', Current time (UTC): '12/9/2026 1:40:43 PM'.
+2026-12-09 07:40:43.495 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 07:40:43.496 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 07:40:43.498 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 16.2146ms
+2026-12-09 07:40:43.549 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 07:40:43.554 -06:00 [INF] CORS policy execution successful.
+2026-12-09 07:40:43.556 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:19:16 AM', Current time (UTC): '12/9/2026 1:40:43 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 07:40:43.559 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:19:16 AM', Current time (UTC): '12/9/2026 1:40:43 PM'.
+2026-12-09 07:40:43.561 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 07:40:43.565 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 07:40:43.574 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 07:40:43.576 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:40:43.578 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 07:40:43.580 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 07:40:43.583 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 33.949ms
+2026-12-09 07:40:43.658 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 07:40:43.662 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:40:43.665 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 07:40:43.667 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 07:40:43.669 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:40:43.671 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 07:40:43.673 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:40:43.674 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 16.0979ms
+2026-12-09 07:40:43.718 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:40:43.723 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:40:43.733 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:40:43.740 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:40:43.742 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:40:43.744 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:40:43.745 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:40:43.747 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 28.9954ms
+2026-12-09 07:40:52.629 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Prueba%20Cinco%20Virtual&pageSize=50 - null null
+2026-12-09 07:40:52.634 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:40:52.636 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 07:40:52.640 -06:00 [INF] GetUsersQuery completado
+2026-12-09 07:40:52.642 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:40:52.645 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 07:40:52.647 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:40:52.649 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Prueba%20Cinco%20Virtual&pageSize=50 - 200 null application/json; charset=utf-8 19.4819ms
+2026-12-09 07:41:50.838 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=1 - null null
+2026-12-09 07:41:50.843 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:50.844 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:50.849 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:50.851 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:50.853 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:50.855 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:50.858 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=1 - 200 null application/json; charset=utf-8 19.9148ms
+2026-12-09 07:41:52.449 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=2 - null null
+2026-12-09 07:41:52.453 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:52.455 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:52.460 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:52.461 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:52.463 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:52.465 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:52.467 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=2 - 200 null application/json; charset=utf-8 17.7297ms
+2026-12-09 07:41:53.184 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=3 - null null
+2026-12-09 07:41:53.188 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:53.190 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:53.194 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:53.195 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:53.197 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:53.199 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:53.200 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=3 - 200 null application/json; charset=utf-8 16.3277ms
+2026-12-09 07:41:53.882 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=4 - null null
+2026-12-09 07:41:53.886 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:53.888 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:53.892 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:53.894 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:53.896 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:53.897 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:53.899 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=4 - 200 null application/json; charset=utf-8 16.9744ms
+2026-12-09 07:41:54.423 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=5 - null null
+2026-12-09 07:41:54.427 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:54.428 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:54.432 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:54.434 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:54.436 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:54.438 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:54.440 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=5 - 200 null application/json; charset=utf-8 16.5396ms
+2026-12-09 07:41:54.803 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=6 - null null
+2026-12-09 07:41:54.807 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:54.808 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:54.812 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:54.813 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:54.815 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:54.817 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:54.819 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=6 - 200 null application/json; charset=utf-8 16.1906ms
+2026-12-09 07:41:56.133 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=1 - null null
+2026-12-09 07:41:56.136 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:56.138 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:56.142 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:56.144 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:56.146 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:56.147 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:56.149 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Semester&term=1 - 200 null application/json; charset=utf-8 16.6423ms
+2026-12-09 07:41:56.808 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-09 07:41:56.812 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:41:56.813 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 07:41:56.817 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 07:41:56.819 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:56.820 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 07:41:56.822 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:41:56.824 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 15.6503ms
+2026-12-09 07:41:58.105 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=1 - null null
+2026-12-09 07:41:58.109 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:58.111 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:41:58.114 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:41:58.116 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:41:58.117 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:41:58.119 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:41:58.121 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=1 - 200 null application/json; charset=utf-8 15.8745ms
+2026-12-09 07:42:03.991 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=2 - null null
+2026-12-09 07:42:03.996 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:42:03.997 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:42:04.001 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:42:04.002 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:42:04.004 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:42:04.006 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:42:04.007 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=2 - 200 null application/json; charset=utf-8 16.3558ms
+2026-12-09 07:42:04.872 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=3 - null null
+2026-12-09 07:42:04.876 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:42:04.877 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:42:04.881 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:42:04.883 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:42:04.885 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:42:04.887 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:42:04.889 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=3 - 200 null application/json; charset=utf-8 16.6174ms
+2026-12-09 07:42:53.278 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Ikai%20Gundogan&pageSize=50 - null null
+2026-12-09 07:42:53.281 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:42:53.283 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 07:42:53.286 -06:00 [INF] GetUsersQuery completado
+2026-12-09 07:42:53.288 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:42:53.289 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 07:42:53.291 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:42:53.293 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Ikai%20Gundogan&pageSize=50 - 200 null application/json; charset=utf-8 15.0076ms
+2026-12-09 07:43:05.775 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 07:43:05.782 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:43:05.784 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-09 07:43:05.784 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 07:43:05.791 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:43:05.792 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 07:43:05.793 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 07:43:05.794 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 07:43:05.797 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:43:05.799 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:43:05.802 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 07:43:05.803 -06:00 [INF] GetUsersQuery completado
+2026-12-09 07:43:05.804 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 07:43:05.805 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 07:43:05.806 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:43:05.808 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:43:05.810 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:43:05.812 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 07:43:05.814 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 499 null application/json; charset=utf-8 38.6287ms
+2026-12-09 07:43:05.815 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 07:43:05.817 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:43:05.824 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:43:05.826 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 42.0561ms
+2026-12-09 07:43:05.828 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 35.154ms
+2026-12-09 07:46:03.093 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:03.098 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:03.100 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:03.110 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:03.112 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:03.114 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:03.116 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:03.118 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 24.3656ms
+2026-12-09 07:46:08.956 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:08.960 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:08.961 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:08.968 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:08.970 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:08.972 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:08.974 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:08.976 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 19.9272ms
+2026-12-09 07:46:09.201 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:09.205 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:09.207 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:09.212 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:09.213 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:09.215 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:09.217 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:09.219 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.8882ms
+2026-12-09 07:46:09.370 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:09.373 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:09.375 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:09.380 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:09.381 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:09.383 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:09.385 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:09.387 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.9359ms
+2026-12-09 07:46:10.738 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:10.742 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:10.743 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:10.748 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:10.750 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:10.752 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:10.754 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:10.756 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.6217ms
+2026-12-09 07:46:12.585 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:12.589 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.590 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:12.595 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:12.597 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:12.599 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:12.601 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.603 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.3384ms
+2026-12-09 07:46:12.761 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:12.765 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.766 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:12.771 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:12.772 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:12.774 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:12.776 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.778 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.0796ms
+2026-12-09 07:46:12.938 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:12.942 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.943 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:12.948 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:12.950 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:12.952 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:12.953 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:12.956 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.6562ms
+2026-12-09 07:46:13.122 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:13.126 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:13.128 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:13.132 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:13.134 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:13.136 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:13.137 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:13.139 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.9408ms
+2026-12-09 07:46:22.564 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=2 - null null
+2026-12-09 07:46:22.567 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:22.569 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:22.572 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:22.574 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:22.575 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:22.577 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:22.579 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=2 - 200 null application/json; charset=utf-8 15.6638ms
+2026-12-09 07:46:24.803 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:24.806 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:24.808 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:24.813 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:24.814 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:24.816 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:24.817 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:24.820 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.8312ms
+2026-12-09 07:46:49.362 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 07:46:49.365 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:46:49.373 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 07:46:49.375 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 07:46:49.377 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:49.379 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 07:46:49.381 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:46:49.383 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 21.2003ms
+2026-12-09 07:46:49.561 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:46:49.565 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:49.568 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:46:49.578 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:46:49.579 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:46:49.581 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:46:49.583 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:46:49.585 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 24.7312ms
+2026-12-09 07:49:12.826 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 07:49:12.830 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:49:12.831 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 07:49:12.834 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 07:49:12.835 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:49:12.837 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 07:49:12.839 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:49:12.841 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 15.5878ms
+2026-12-09 07:49:13.019 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:49:13.023 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:49:13.025 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:49:13.031 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:49:13.034 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:49:13.036 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:49:13.038 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:49:13.040 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 20.9322ms
+2026-12-09 07:49:18.862 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-09 07:49:18.866 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:49:18.868 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 07:49:18.870 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 07:49:18.871 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:49:18.873 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 07:49:18.875 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 07:49:18.877 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 15.317ms
+2026-12-09 07:49:20.378 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - null null
+2026-12-09 07:49:20.381 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:49:20.383 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:49:20.387 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:49:20.389 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:49:20.390 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:49:20.392 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:49:20.394 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.4173ms
+2026-12-09 07:50:13.852 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Prueba%20Cinco%20Sanmiguel&pageSize=50 - null null
+2026-12-09 07:50:13.856 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:50:13.857 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 07:50:13.860 -06:00 [INF] GetUsersQuery completado
+2026-12-09 07:50:13.862 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:50:13.864 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 07:50:13.866 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 07:50:13.868 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&search=Prueba%20Cinco%20Sanmiguel&pageSize=50 - 200 null application/json; charset=utf-8 16.0354ms
+2026-12-09 07:54:06.969 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 07:54:06.973 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:54:06.974 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 07:54:06.976 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 07:54:06.978 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:54:06.980 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 07:54:06.982 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 07:54:06.984 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 15.7074ms
+2026-12-09 07:54:07.199 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 07:54:07.204 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:54:07.206 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 07:54:07.212 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 07:54:07.213 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 07:54:07.215 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 07:54:07.218 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 07:54:07.222 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 22.769ms
+2026-12-09 10:14:18.238 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:14:18.242 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 1:55:43 PM', Current time (UTC): '12/9/2026 4:14:18 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:14:18.245 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 1:55:43 PM', Current time (UTC): '12/9/2026 4:14:18 PM'.
+2026-12-09 10:14:18.247 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 10:14:18.248 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 10:14:18.250 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 11.7144ms
+2026-12-09 10:14:18.261 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 10:14:18.265 -06:00 [INF] CORS policy execution successful.
+2026-12-09 10:14:18.266 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 1:55:43 PM', Current time (UTC): '12/9/2026 4:14:18 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:14:18.268 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 1:55:43 PM', Current time (UTC): '12/9/2026 4:14:18 PM'.
+2026-12-09 10:14:18.269 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:14:18.277 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 10:14:18.292 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 10:14:18.294 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:14:18.296 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 10:14:18.298 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:14:18.300 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 38.4301ms
+2026-12-09 10:14:18.314 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:14:18.318 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:14:18.320 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:14:18.322 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:14:18.324 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:14:18.327 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:14:18.331 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:14:18.334 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 20.2936ms
+2026-12-09 10:14:18.480 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 10:14:18.484 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:14:18.486 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 10:14:18.495 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 10:14:18.497 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:14:18.499 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 10:14:18.501 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:14:18.503 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 22.9539ms
+2026-12-09 10:14:20.000 -06:00 [INF] Application is shutting down...
+2026-12-09 10:14:33.418 -06:00 [INF] Correo: modo "MongoCapture" — los correos NO se envían; se guardan en la colección devMailbox.
+2026-12-09 10:14:33.523 -06:00 [INF] User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-09 10:14:34.069 -06:00 [INF] Now listening on: https://localhost:5081
+2026-12-09 10:14:34.072 -06:00 [INF] Now listening on: http://localhost:5080
+2026-12-09 10:14:34.073 -06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-09 10:14:34.074 -06:00 [INF] Hosting environment: Development
+2026-12-09 10:14:34.075 -06:00 [INF] Content root path: C:\NG\Angular\shekina-site\backend\src\Shekinah.Api
+2026-12-09 10:14:34.426 -06:00 [INF] Request starting HTTP/2 GET https://localhost:5081/scalar/v1 - null null
+2026-12-09 10:14:34.621 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 10:14:34.627 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 10:14:34.631 -06:00 [INF] Request finished HTTP/2 GET https://localhost:5081/scalar/v1 - 401 0 null 210.6051ms
+2026-12-09 10:14:42.793 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:14:42.908 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:14:42.914 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:14:42.939 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:14:42.949 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:14:42.955 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:14:42.975 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:14:42.984 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 191.0004ms
+2026-12-09 10:14:43.017 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 10:14:43.026 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:14:43.036 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 10:14:43.205 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 10:14:43.207 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:14:43.214 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 10:14:43.238 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:14:43.240 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 223.4001ms
+2026-12-09 10:21:01.764 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:21:01.771 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:21:01.775 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:21:01.778 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:21:01.780 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:21:01.784 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:21:01.787 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:21:01.790 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 25.6991ms
+2026-12-09 10:21:01.909 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:21:01.915 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 6.2649ms
+2026-12-09 10:21:01.922 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:21:02.071 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 10:21:02.079 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:21:02.084 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 10:21:02.091 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 10:21:02.094 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:21:02.096 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 10:21:02.098 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:21:02.101 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 29.6503ms
+2026-12-09 10:21:51.757 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:21:51.763 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:21:51.771 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:21:51.774 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:21:51.781 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:21:51.784 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:21:51.786 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:21:51.788 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 31.2031ms
+2026-12-09 10:21:51.843 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:21:51.849 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 5.68ms
+2026-12-09 10:21:51.855 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:21:51.970 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 10:21:51.975 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:21:51.987 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 10:21:51.996 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 10:21:51.998 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:21:52.001 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 10:21:52.004 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 10:21:52.006 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 35.772ms
+2026-12-09 10:22:09.021 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 10:22:09.027 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-09 10:22:09.036 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:09.040 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 10:22:09.042 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 10:22:09.046 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 10:22:09.049 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:09.052 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 10:22:09.054 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 10:22:09.057 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 10:22:09.058 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 10:22:09.060 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:09.062 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:09.065 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 10:22:09.067 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 10:22:09.077 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:09.079 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:09.080 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 40.1923ms
+2026-12-09 10:22:09.084 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 499 null application/json; charset=utf-8 62.2228ms
+2026-12-09 10:22:09.108 -06:00 [INF] GetUsersQuery completado
+2026-12-09 10:22:09.112 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:09.120 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 10:22:09.134 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 10:22:09.136 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 109.1342ms
+2026-12-09 10:22:10.347 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 10:22:10.347 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/periods/current - null null
+2026-12-09 10:22:10.353 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:10.357 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/periods/current'
+2026-12-09 10:22:10.363 -06:00 [INF] Ejecutando GetCurrentPeriodQuery
+2026-12-09 10:22:10.363 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 10:22:10.367 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 10:22:10.369 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:10.371 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 10:22:10.373 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:22:10.376 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 29.096ms
+2026-12-09 10:22:10.377 -06:00 [INF] GetCurrentPeriodQuery completado
+2026-12-09 10:22:10.385 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:10.388 -06:00 [INF] Writing value of type 'CurrentPeriodResponse' as Json.
+2026-12-09 10:22:10.396 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/periods/current'
+2026-12-09 10:22:10.398 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/periods/current - 200 null application/json; charset=utf-8 50.5732ms
+2026-12-09 10:22:10.408 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/payments/matrix?periodId=1e11697f1368455f50edeeef&page=1&pageSize=500 - null null
+2026-12-09 10:22:10.408 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/payments/summary?monthCode=202609 - null null
+2026-12-09 10:22:10.412 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/payments/matrix'
+2026-12-09 10:22:10.417 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/payments/summary'
+2026-12-09 10:22:10.419 -06:00 [INF] Ejecutando GetPaymentMatrixQuery
+2026-12-09 10:22:10.421 -06:00 [INF] Ejecutando GetBillingSummaryQuery
+2026-12-09 10:22:10.450 -06:00 [INF] GetPaymentMatrixQuery completado
+2026-12-09 10:22:10.451 -06:00 [INF] GetBillingSummaryQuery completado
+2026-12-09 10:22:10.453 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:10.454 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:22:10.458 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 10:22:10.459 -06:00 [INF] Writing value of type 'BillingSummaryResponse' as Json.
+2026-12-09 10:22:10.468 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/payments/matrix'
+2026-12-09 10:22:10.471 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/payments/matrix?periodId=1e11697f1368455f50edeeef&page=1&pageSize=500 - 200 null application/json; charset=utf-8 62.9985ms
+2026-12-09 10:22:10.471 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/payments/summary'
+2026-12-09 10:22:10.480 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/payments/summary?monthCode=202609 - 200 null application/json; charset=utf-8 71.8371ms
+2026-12-09 10:24:59.039 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-09 10:24:59.040 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 10:24:59.046 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 10:24:59.051 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:24:59.054 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 10:24:59.054 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 10:24:59.058 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 10:24:59.059 -06:00 [INF] GetUsersQuery completado
+2026-12-09 10:24:59.060 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:24:59.062 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:24:59.064 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 10:24:59.067 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 10:24:59.069 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 10:24:59.071 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 10:24:59.073 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 32.8476ms
+2026-12-09 10:24:59.075 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 35.3755ms
+2026-12-09 10:29:54.790 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:29:54.799 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:29:54.812 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+2026-12-09 10:29:54.814 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 10:29:54.817 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 10:29:54.820 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 29.6095ms
+2026-12-09 10:29:54.897 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 10:29:54.903 -06:00 [INF] CORS policy execution successful.
+2026-12-09 10:29:54.905 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:29:54.907 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:29:54.910 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+2026-12-09 10:29:54.914 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:29:54.916 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:29:54.919 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+2026-12-09 10:29:54.922 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 10:29:54.924 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 10:29:54.927 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 401 0 null 20.7364ms
+2026-12-09 10:29:54.945 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 10:29:54.951 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 10:29:54.955 -06:00 [INF] CORS policy execution successful.
+2026-12-09 10:29:54.957 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 10:29:54.961 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:29:18 PM', Current time (UTC): '12/9/2026 4:29:54 PM'.
+2026-12-09 10:29:54.963 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:29:54.966 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 10:29:55.169 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 10:29:55.172 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:29:55.169 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 10:29:55.180 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:29:55.181 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 10:29:55.184 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 10:29:55.198 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:29:55.199 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 10:29:55.202 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 251.0459ms
+2026-12-09 10:29:55.207 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 310.3593ms
+2026-12-09 10:29:55.255 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:29:55.255 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:29:55.261 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:29:55.272 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 17.6453ms
+2026-12-09 10:29:55.274 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:29:55.283 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:29:55.286 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:29:55.292 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:29:55.294 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:29:55.298 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:29:55.301 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 46.6151ms
+2026-12-09 10:30:07.853 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:30:07.876 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:30:07.882 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:30:07.923 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:30:07.943 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:30:07.960 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:30:07.967 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:30:07.979 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:30:07.980 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 127.5448ms
+2026-12-09 10:30:07.995 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 15.7192ms
+2026-12-09 10:30:08.055 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:32:25.246 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:32:25.251 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:32:25.253 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:32:25.255 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:32:25.257 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:32:25.259 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:32:25.261 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:32:25.263 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 17.1048ms
+2026-12-09 10:32:25.291 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:32:25.298 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 6.7771ms
+2026-12-09 10:32:25.305 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:37:32.855 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:37:32.881 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:37:32.885 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:37:32.888 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:37:32.892 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:37:32.903 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:37:32.905 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:37:32.914 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 58.7097ms
+2026-12-09 10:37:33.017 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:37:33.022 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.6633ms
+2026-12-09 10:37:33.027 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:37:37.734 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:37:37.739 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:37:37.741 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:37:37.744 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:37:37.745 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:37:37.747 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:37:37.749 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:37:37.752 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 17.705ms
+2026-12-09 10:37:37.780 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:37:37.785 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 5.1128ms
+2026-12-09 10:37:37.791 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:38:14.892 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:38:14.915 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:38:14.918 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:38:14.921 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:38:14.924 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:38:14.928 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:38:14.931 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:38:14.936 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 44.5927ms
+2026-12-09 10:38:15.025 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:38:15.040 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 15.6865ms
+2026-12-09 10:38:15.064 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:39:02.125 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:39:02.131 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:39:02.133 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:39:02.136 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:39:02.139 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:39:02.141 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:39:02.144 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:39:02.147 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 21.8496ms
+2026-12-09 10:39:02.180 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:39:02.186 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 5.6642ms
+2026-12-09 10:39:02.195 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:39:48.811 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:39:48.820 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:39:48.850 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:39:48.854 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:39:48.885 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:39:48.893 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:39:48.896 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:39:48.899 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 88.3608ms
+2026-12-09 10:39:48.946 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:39:49.013 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 67.0249ms
+2026-12-09 10:39:49.065 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:40:18.749 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:40:18.753 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:40:18.755 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:40:18.757 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:40:18.759 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:40:18.761 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:40:18.763 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:40:18.766 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 16.8556ms
+2026-12-09 10:40:18.868 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:40:18.914 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 45.9735ms
+2026-12-09 10:40:18.977 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:40:25.744 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:40:25.754 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:40:25.756 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:40:25.759 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:40:25.761 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:40:25.763 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:40:25.765 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:40:25.768 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 24.652ms
+2026-12-09 10:40:25.801 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:40:25.806 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 5.3457ms
+2026-12-09 10:40:25.814 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:41:21.837 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:41:21.847 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:41:21.859 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:41:21.863 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:41:21.866 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:41:21.880 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:41:21.889 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:41:21.895 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 57.9159ms
+2026-12-09 10:41:22.061 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:41:22.067 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 6.8674ms
+2026-12-09 10:41:22.078 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:41:57.763 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:41:57.767 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:41:57.769 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:41:57.771 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:41:57.773 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:41:57.775 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:41:57.777 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:41:57.779 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 15.5935ms
+2026-12-09 10:41:57.823 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:41:57.827 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 3.9314ms
+2026-12-09 10:41:57.832 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:42:22.782 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:42:22.786 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:42:22.787 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:42:22.790 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:42:22.792 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:42:22.794 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:42:22.796 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:42:22.798 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 16.1418ms
+2026-12-09 10:42:22.828 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:42:22.834 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 5.9894ms
+2026-12-09 10:42:22.840 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 10:43:11.747 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 10:43:11.752 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:43:11.753 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 10:43:11.757 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 10:43:11.759 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 10:43:11.761 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 10:43:11.762 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 10:43:11.765 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 17.1645ms
+2026-12-09 10:43:11.799 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 10:43:11.803 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.3218ms
+2026-12-09 10:43:11.809 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:48:06.045 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:48:06.049 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:44:54 PM', Current time (UTC): '12/9/2026 5:48:06 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 11:48:06.052 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:44:54 PM', Current time (UTC): '12/9/2026 5:48:06 PM'.
+2026-12-09 11:48:06.054 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 11:48:06.056 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 11:48:06.057 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 11.9445ms
+2026-12-09 11:48:06.070 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 11:48:06.074 -06:00 [INF] CORS policy execution successful.
+2026-12-09 11:48:06.077 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:44:54 PM', Current time (UTC): '12/9/2026 5:48:06 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 11:48:06.080 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 4:44:54 PM', Current time (UTC): '12/9/2026 5:48:06 PM'.
+2026-12-09 11:48:06.081 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 11:48:06.090 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 11:48:06.098 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 11:48:06.100 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:48:06.101 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 11:48:06.103 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 11:48:06.106 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 35.5695ms
+2026-12-09 11:48:06.123 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:48:06.127 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:48:06.128 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:48:06.129 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:48:06.131 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:48:06.134 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.8613ms
+2026-12-09 11:48:06.136 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:48:06.141 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:48:06.143 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:48:06.147 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:48:06.149 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 26.4722ms
+2026-12-09 11:48:58.600 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:48:58.608 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:48:58.611 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:48:58.615 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:48:58.617 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:48:58.619 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:48:58.622 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:48:58.624 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 23.8438ms
+2026-12-09 11:48:58.794 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:48:58.937 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 143.0894ms
+2026-12-09 11:48:59.170 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:49:51.677 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:49:51.701 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:49:51.708 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:49:51.710 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:49:51.720 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:49:51.723 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:49:51.726 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:49:51.739 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 62.4737ms
+2026-12-09 11:49:51.807 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:49:51.820 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 13.3019ms
+2026-12-09 11:49:51.827 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:49:59.554 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:49:59.558 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:49:59.559 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:49:59.561 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:49:59.563 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:49:59.564 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:49:59.566 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:49:59.567 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 13.3691ms
+2026-12-09 11:49:59.596 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:49:59.601 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.8767ms
+2026-12-09 11:49:59.606 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:51:15.587 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:51:15.591 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:51:15.592 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:51:15.595 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:51:15.596 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:51:15.598 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:51:15.600 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:51:15.603 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 15.7692ms
+2026-12-09 11:51:15.627 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:51:15.632 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.7293ms
+2026-12-09 11:51:15.638 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:54:20.684 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:54:20.690 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:54:20.694 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:54:20.700 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:54:20.703 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:54:20.707 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:54:20.711 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:54:20.718 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 34.3071ms
+2026-12-09 11:54:20.783 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:54:20.797 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 13.7802ms
+2026-12-09 11:54:20.804 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 11:58:05.662 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 11:58:05.667 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:58:05.668 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 11:58:05.671 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 11:58:05.673 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 11:58:05.676 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 11:58:05.678 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 11:58:05.680 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 18.4356ms
+2026-12-09 11:58:05.824 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 11:58:05.828 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 4.809ms
+2026-12-09 11:58:05.834 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 12:02:05.584 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 12:02:05.588 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:02:05.589 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 12:02:05.591 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 12:02:05.593 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:02:05.595 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 12:02:05.597 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:02:05.599 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 14.8374ms
+2026-12-09 12:02:05.621 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 12:02:05.627 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 404 0 null 6.0752ms
+2026-12-09 12:02:05.634 -06:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET https://localhost:5081/api/v1/auth/features, Response status code: 404
+2026-12-09 12:06:02.632 -06:00 [INF] Application is shutting down...
+2026-12-09 12:06:13.576 -06:00 [INF] Correo: modo "MongoCapture" — los correos NO se envían; se guardan en la colección devMailbox.
+2026-12-09 12:06:13.720 -06:00 [INF] User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-09 12:06:14.338 -06:00 [INF] Now listening on: https://localhost:5081
+2026-12-09 12:06:14.342 -06:00 [INF] Now listening on: http://localhost:5080
+2026-12-09 12:06:14.345 -06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-09 12:06:14.347 -06:00 [INF] Hosting environment: Development
+2026-12-09 12:06:14.348 -06:00 [INF] Content root path: C:\NG\Angular\shekina-site\backend\src\Shekinah.Api
+2026-12-09 12:06:14.842 -06:00 [INF] Request starting HTTP/2 GET https://localhost:5081/scalar/v1 - null null
+2026-12-09 12:06:15.062 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 12:06:15.069 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 12:06:15.073 -06:00 [INF] Request finished HTTP/2 GET https://localhost:5081/scalar/v1 - 401 0 null 236.371ms
+2026-12-09 12:06:18.686 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 12:06:18.793 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 12:06:18.868 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:18 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 12:06:19.041 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:19 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 12:06:19.058 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:18 PM'.
+2026-12-09 12:06:19.116 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:19 PM'.
+2026-12-09 12:06:19.125 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 12:06:19.165 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 12:06:19.170 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 12:06:19.173 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 486.9466ms
+2026-12-09 12:06:19.190 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 12:06:19.211 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:19.265 -06:00 [INF] CORS policy execution successful.
+2026-12-09 12:06:19.284 -06:00 [INF] Writing value of type 'FeaturesResponse' as Json.
+2026-12-09 12:06:19.298 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:19 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 12:06:19.376 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 12:06:19.396 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:03:06 PM', Current time (UTC): '12/9/2026 6:06:19 PM'.
+2026-12-09 12:06:19.452 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 200 null application/json; charset=utf-8 658.3093ms
+2026-12-09 12:06:19.455 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 12:06:19.628 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 12:06:19.953 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 12:06:19.957 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:19.962 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 12:06:19.970 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 12:06:19.981 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 790.7526ms
+2026-12-09 12:06:19.991 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 12:06:20.012 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:06:20.017 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 12:06:20.027 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 12:06:20.029 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:20.034 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 12:06:20.048 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:06:20.051 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 60.2975ms
+2026-12-09 12:06:25.946 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/announcements?limit=30 - null null
+2026-12-09 12:06:25.953 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/announcements/'
+2026-12-09 12:06:25.960 -06:00 [INF] Ejecutando GetAnnouncementsQuery
+2026-12-09 12:06:26.013 -06:00 [INF] GetAnnouncementsQuery completado
+2026-12-09 12:06:26.015 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:26.018 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:06:26.022 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/announcements/'
+2026-12-09 12:06:26.024 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/announcements?limit=30 - 200 null application/json; charset=utf-8 77.7692ms
+2026-12-09 12:06:27.352 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Pending&page=1&pageSize=10 - null null
+2026-12-09 12:06:27.356 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:06:27.359 -06:00 [INF] Ejecutando GetApplicationsQuery
+2026-12-09 12:06:27.410 -06:00 [INF] GetApplicationsQuery completado
+2026-12-09 12:06:27.412 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:27.424 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:06:27.432 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:06:27.434 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Pending&page=1&pageSize=10 - 200 null application/json; charset=utf-8 81.8904ms
+2026-12-09 12:06:45.087 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications/ce2228591f63e906a928fca1 - null null
+2026-12-09 12:06:45.093 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications/{id}'
+2026-12-09 12:06:45.097 -06:00 [INF] Ejecutando GetApplicationByIdQuery
+2026-12-09 12:06:45.112 -06:00 [INF] GetApplicationByIdQuery completado
+2026-12-09 12:06:45.114 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:45.120 -06:00 [INF] Writing value of type 'ApplicationDetail' as Json.
+2026-12-09 12:06:45.143 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications/{id}'
+2026-12-09 12:06:45.145 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications/ce2228591f63e906a928fca1 - 200 null application/json; charset=utf-8 57.8999ms
+2026-12-09 12:06:55.754 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications/fe9db4db611221562620992a - null null
+2026-12-09 12:06:55.758 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications/{id}'
+2026-12-09 12:06:55.761 -06:00 [INF] Ejecutando GetApplicationByIdQuery
+2026-12-09 12:06:55.765 -06:00 [INF] GetApplicationByIdQuery completado
+2026-12-09 12:06:55.767 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:06:55.769 -06:00 [INF] Writing value of type 'ApplicationDetail' as Json.
+2026-12-09 12:06:55.771 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications/{id}'
+2026-12-09 12:06:55.773 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications/fe9db4db611221562620992a - 200 null application/json; charset=utf-8 18.7264ms
+2026-12-09 12:07:02.611 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Approved&page=1&pageSize=10 - null null
+2026-12-09 12:07:02.615 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:02.618 -06:00 [INF] Ejecutando GetApplicationsQuery
+2026-12-09 12:07:02.623 -06:00 [INF] GetApplicationsQuery completado
+2026-12-09 12:07:02.624 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:02.626 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:02.628 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:02.630 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Approved&page=1&pageSize=10 - 200 null application/json; charset=utf-8 19.3488ms
+2026-12-09 12:07:03.456 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Rejected&page=1&pageSize=10 - null null
+2026-12-09 12:07:03.461 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:03.469 -06:00 [INF] Ejecutando GetApplicationsQuery
+2026-12-09 12:07:03.472 -06:00 [INF] GetApplicationsQuery completado
+2026-12-09 12:07:03.474 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:03.477 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:03.479 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:03.481 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Rejected&page=1&pageSize=10 - 200 null application/json; charset=utf-8 25.0112ms
+2026-12-09 12:07:04.414 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?page=1&pageSize=10 - null null
+2026-12-09 12:07:04.418 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:04.420 -06:00 [INF] Ejecutando GetApplicationsQuery
+2026-12-09 12:07:04.424 -06:00 [INF] GetApplicationsQuery completado
+2026-12-09 12:07:04.426 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:04.428 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:04.430 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-09 12:07:04.431 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?page=1&pageSize=10 - 200 null application/json; charset=utf-8 17.2262ms
+2026-12-09 12:07:06.646 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:06.653 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:06.656 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?pageSize=500 - null null
+2026-12-09 12:07:06.658 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:06.662 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:06.669 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 12:07:06.669 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:06.672 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:06.673 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:06.678 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:06.680 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:06.682 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:06.684 -06:00 [INF] GetUsersQuery completado
+2026-12-09 12:07:06.686 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:06.687 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:06.688 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:06.690 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:06.692 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:06.692 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:06.694 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 499 null application/json; charset=utf-8 48.0569ms
+2026-12-09 12:07:06.698 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:06.707 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 34.8545ms
+2026-12-09 12:07:06.709 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:06.717 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?pageSize=500 - 200 null application/json; charset=utf-8 61.2154ms
+2026-12-09 12:07:18.763 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/subjects/admin - null null
+2026-12-09 12:07:18.767 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/subjects/admin'
+2026-12-09 12:07:18.770 -06:00 [INF] Ejecutando GetSubjectsAdminQuery
+2026-12-09 12:07:18.787 -06:00 [INF] GetSubjectsAdminQuery completado
+2026-12-09 12:07:18.789 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:18.791 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:18.799 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/subjects/admin'
+2026-12-09 12:07:18.801 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/subjects/admin - 200 null application/json; charset=utf-8 37.7739ms
+2026-12-09 12:07:25.838 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 12:07:25.844 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 12:07:25.848 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 12:07:25.914 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 12:07:25.916 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:25.922 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 12:07:25.937 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 12:07:25.939 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 100.9208ms
+2026-12-09 12:07:28.635 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:28.635 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/periods/current - null null
+2026-12-09 12:07:28.641 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:28.648 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/periods/current'
+2026-12-09 12:07:28.656 -06:00 [INF] Ejecutando GetCurrentPeriodQuery
+2026-12-09 12:07:28.656 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:28.660 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:28.663 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:28.666 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:28.669 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:28.671 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 36.3226ms
+2026-12-09 12:07:28.671 -06:00 [INF] GetCurrentPeriodQuery completado
+2026-12-09 12:07:28.681 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:28.686 -06:00 [INF] Writing value of type 'CurrentPeriodResponse' as Json.
+2026-12-09 12:07:28.690 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/periods/current'
+2026-12-09 12:07:28.693 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/periods/current - 200 null application/json; charset=utf-8 57.8659ms
+2026-12-09 12:07:28.704 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/payments/summary?monthCode=202609 - null null
+2026-12-09 12:07:28.704 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/payments/matrix?periodId=1e11697f1368455f50edeeef&page=1&pageSize=500 - null null
+2026-12-09 12:07:28.708 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/payments/summary'
+2026-12-09 12:07:28.712 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/payments/matrix'
+2026-12-09 12:07:28.716 -06:00 [INF] Ejecutando GetBillingSummaryQuery
+2026-12-09 12:07:28.718 -06:00 [INF] Ejecutando GetPaymentMatrixQuery
+2026-12-09 12:07:28.764 -06:00 [INF] GetPaymentMatrixQuery completado
+2026-12-09 12:07:28.767 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:28.771 -06:00 [INF] GetBillingSummaryQuery completado
+2026-12-09 12:07:28.772 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:28.773 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:28.779 -06:00 [INF] Writing value of type 'BillingSummaryResponse' as Json.
+2026-12-09 12:07:28.784 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/payments/matrix'
+2026-12-09 12:07:28.787 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/payments/matrix?periodId=1e11697f1368455f50edeeef&page=1&pageSize=500 - 200 null application/json; charset=utf-8 82.6172ms
+2026-12-09 12:07:28.792 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/payments/summary'
+2026-12-09 12:07:28.797 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/payments/summary?monthCode=202609 - 200 null application/json; charset=utf-8 93.5168ms
+2026-12-09 12:07:31.877 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:31.881 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/calendar?from=2026-11-24T06:00:00.000Z&to=2027-01-07T06:00:00.000Z - null null
+2026-12-09 12:07:31.882 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:31.886 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 12:07:31.887 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:31.892 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:31.893 -06:00 [INF] Ejecutando GetPublicCalendarEventsQuery
+2026-12-09 12:07:31.894 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:31.898 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:31.900 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:31.903 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 26.3168ms
+2026-12-09 12:07:31.903 -06:00 [INF] GetPublicCalendarEventsQuery completado
+2026-12-09 12:07:31.909 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:31.912 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:31.916 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:31.918 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:31.919 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:31.922 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 12:07:31.923 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:31.925 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/calendar?from=2026-11-24T06:00:00.000Z&to=2027-01-07T06:00:00.000Z - 200 null application/json; charset=utf-8 43.7042ms
+2026-12-09 12:07:31.927 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:31.935 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:31.937 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:31.939 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 29.8874ms
+2026-12-09 12:07:37.114 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:37.120 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-09 12:07:37.122 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.129 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:37.131 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:37.136 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 12:07:37.138 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:37.142 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.144 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:37.145 -06:00 [INF] GetUsersQuery completado
+2026-12-09 12:07:37.146 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.148 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.150 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 36.6178ms
+2026-12-09 12:07:37.152 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:37.153 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:37.163 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:37.168 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.170 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 49.7097ms
+2026-12-09 12:07:37.172 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:37.184 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:37.189 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.191 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:37.194 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.196 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 499 null application/json; charset=utf-8 43.2859ms
+2026-12-09 12:07:37.217 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 12:07:37.221 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:07:37.224 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 12:07:37.226 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 12:07:37.228 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.230 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 12:07:37.232 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 12:07:37.234 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 17.2222ms
+2026-12-09 12:07:37.275 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 12:07:37.281 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 12:07:37.283 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.285 -06:00 [INF] Writing value of type 'FeaturesResponse' as Json.
+2026-12-09 12:07:37.286 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 12:07:37.288 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 200 null application/json; charset=utf-8 13.0486ms
+2026-12-09 12:07:37.367 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:37.372 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.374 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:37.378 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:37.380 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.381 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-09 12:07:37.382 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:37.387 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:37.389 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.397 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 30.0483ms
+2026-12-09 12:07:37.398 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 12:07:37.402 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-09 12:07:37.410 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.413 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 12:07:37.414 -06:00 [INF] GetUsersQuery completado
+2026-12-09 12:07:37.415 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 12:07:37.416 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.418 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:07:37.420 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-09 12:07:37.422 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:07:37.424 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-09 12:07:37.426 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 12:07:37.428 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 47.7857ms
+2026-12-09 12:07:37.430 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 32.5014ms
+2026-12-09 12:08:11.806 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions/admin - null null
+2026-12-09 12:08:11.813 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions/admin'
+2026-12-09 12:08:11.818 -06:00 [INF] Ejecutando GetRegionsAdminQuery
+2026-12-09 12:08:11.824 -06:00 [INF] GetRegionsAdminQuery completado
+2026-12-09 12:08:11.826 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:08:11.828 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:08:11.832 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions/admin'
+2026-12-09 12:08:11.834 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions/admin - 200 null application/json; charset=utf-8 28.3117ms
+2026-12-09 12:08:20.326 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/checklist-items - null null
+2026-12-09 12:08:20.330 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/checklist-items/'
+2026-12-09 12:08:20.334 -06:00 [INF] Ejecutando GetChecklistItemsQuery
+2026-12-09 12:08:20.340 -06:00 [INF] GetChecklistItemsQuery completado
+2026-12-09 12:08:20.341 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:08:20.344 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 12:08:20.348 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/checklist-items/'
+2026-12-09 12:08:20.350 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/checklist-items - 200 null application/json; charset=utf-8 23.5424ms
+2026-12-09 12:09:00.521 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - null null
+2026-12-09 12:09:00.527 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 12:09:00.530 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-09 12:09:00.544 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-09 12:09:00.546 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 12:09:00.548 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-09 12:09:00.551 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-09 12:09:00.553 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 31.8818ms

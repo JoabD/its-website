@@ -29,7 +29,7 @@ public sealed class ImportStudentsCommandHandler(
     ISpreadsheetReader spreadsheetReader, IUserRepository users, Domain.Catalog.IRegionRepository regions,
     IEnrollmentNumberGenerator enrollmentNumbers, IMatriculaGenerator matriculaGenerator,
     IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
-    Academics.CurriculumEnrollmentService curriculum)
+    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal)
     : ICommandHandler<ImportStudentsCommand, ImportStudentsResponse>
 {
     private static readonly string[] BirthDateFormats = ["dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd"];
@@ -199,7 +199,8 @@ public sealed class ImportStudentsCommandHandler(
                 errors.Add(new StudentImportRowError(row.RowNumber, "ENROLLMENT_FAILED", enrolled.Error.Message, raw));
             }
 
-            if (emailValue is not null)
+            // ADR-033: sin acceso de alumnos no se envían credenciales (la contraseña aleatoria se descarta).
+            if (emailValue is not null && studentPortal.StudentPortalEnabled)
             {
                 await emailSender.SendAsync(
                     emailValue.Value,

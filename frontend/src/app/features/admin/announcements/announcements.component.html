@@ -1,32 +1,43 @@
-<h1 class="text-2xl font-bold text-slate-900">Avisos</h1>
+<header class="shk-page-header">
+  <div>
+    <h1>Avisos</h1>
+    <p>Comunicados institucionales{{ auth.role() === 'Administrator' ? '. Al publicar uno se envía por correo a todos los docentes activos.' : '.' }}</p>
+  </div>
+</header>
 
 @if (auth.role() === 'Administrator') {
-  <shk-card class="mt-6">
-    <form [formGroup]="form" class="space-y-3" (ngSubmit)="submit()">
-      <label class="flex flex-col gap-1.5 text-sm">
-        <span class="font-medium text-slate-700">Título</span>
-        <input formControlName="title" type="text" class="shk-field" placeholder="Ej. Suspensión de clases" />
-      </label>
-      <label class="flex flex-col gap-1.5 text-sm">
-        <span class="font-medium text-slate-700">Contenido</span>
-        <textarea formControlName="body" rows="4" class="shk-field" placeholder="Detalle del aviso…"></textarea>
-      </label>
-      <p class="text-xs text-slate-500">Se enviará por correo a todos los docentes activos.</p>
-      <shk-button type="submit" [loading]="publishing()" [disabled]="form.invalid">Publicar aviso</shk-button>
-    </form>
-  </shk-card>
+  <form [formGroup]="form" class="shk-panel mt-4 space-y-3" (ngSubmit)="submit()">
+    <h2 class="shk-panel-title">Nuevo aviso</h2>
+    <label class="shk-label">
+      <span>Título</span>
+      <input formControlName="title" type="text" class="shk-field" placeholder="Ej. Suspensión de clases" />
+    </label>
+    <label class="shk-label">
+      <span>Contenido</span>
+      <textarea formControlName="body" rows="4" class="shk-field" placeholder="Detalle del aviso…"></textarea>
+    </label>
+    <div class="flex justify-end">
+      <shk-button type="submit" [loading]="publishing()" [disabled]="form.invalid"><i class="bi bi-send"></i> Publicar aviso</shk-button>
+    </div>
+  </form>
 }
 
-<div class="mt-6 space-y-4">
-  @for (item of announcements(); track item.id) {
-    <shk-card>
-      <div class="flex items-start justify-between gap-4">
-        <h2 class="font-semibold text-slate-900">{{ item.title }}</h2>
-        <span class="shrink-0 text-xs text-slate-400">{{ item.publishedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
+<div class="shk-action-bar mt-4">
+  <span><strong class="text-slate-800">{{ pager.total() }}</strong> {{ pager.total() === 1 ? 'aviso publicado' : 'avisos publicados' }}</span>
+</div>
+
+<div class="mt-3 space-y-3">
+  @for (item of pager.rows(); track item.id) {
+    <article class="shk-panel notice">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <h2 class="shk-cell-title">{{ item.title }}</h2>
+        <span class="shk-chip plain is-navy">{{ item.publishedAtUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
       </div>
       <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ item.body }}</p>
-    </shk-card>
+    </article>
   } @empty {
-    <p class="py-6 text-center text-slate-400">Sin avisos publicados todavía.</p>
+    <div class="shk-panel"><div class="shk-empty"><i class="bi bi-megaphone"></i><p>Sin avisos publicados todavía.</p></div></div>
   }
 </div>
+
+<shk-paginator label="Paginación de avisos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />

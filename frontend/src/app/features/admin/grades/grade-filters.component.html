@@ -11,6 +11,7 @@
     </div>
   </label>
 
+  @if (value().modality === 'Onsite') {
   <label>
     <span>Región</span>
     <select class="shk-field" [ngModel]="value().regionId ?? ''" (ngModelChange)="set('regionId', $event || null)">
@@ -20,6 +21,7 @@
       }
     </select>
   </label>
+  }
 
   <label>
     <span>Plan</span>

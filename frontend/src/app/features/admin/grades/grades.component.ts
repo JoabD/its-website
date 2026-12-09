@@ -6,37 +6,58 @@ import { ApiClient } from '../../../core/http/api-client';
 import {
   GradeMatrixEntryDto,
   GradeMatrixResponseDto,
+  GradeMatrixRowDto,
   GradeTemplateResponseDto,
   ModalityDto,
+  PagedResultDto,
   RegionListItemDto,
   SaveGradeMatrixRequestDto,
   SaveGradeMatrixResponseDto,
+  UserListItemDto,
 } from '../../../api/schema';
 import { SubscriberComponent } from '../../../shared/base/subscriber.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../shared/ui/card/card.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
-import { downloadBase64, downloadBlob, parseGradeInput, termLabel } from '../../../domain/grades';
+import { downloadBase64, downloadBlob, reportCardStatus, termLabel } from '../../../domain/grades';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { EditUserDrawerComponent } from '../users/edit-user-drawer.component';
+import { DeleteStudentDialogComponent, DeleteStudentOutcome } from './delete-student-dialog.component';
 import { GradeFilters, GradeFiltersComponent } from './grade-filters.component';
-import { GradeMatrixComponent, cellKey } from './grade-matrix.component';
 import { GradeImportDialogComponent } from './grade-import-dialog.component';
+import { GradeMatrixComponent } from './grade-matrix.component';
 import { PromoteDialogComponent } from './promote-dialog.component';
+import { StudentGradesDialogComponent } from './student-grades-dialog.component';
 
 type MatrixState = { readonly status: 'idle' } | { readonly status: 'loading' } | { readonly status: 'error'; readonly message: string } | { readonly status: 'ready'; readonly data: GradeMatrixResponseDto };
 
+/** Un grupo se puede cargar si es Virtual (ADR-027: sin región, todos los virtuales) o Presencial con región. */
+export function canLoadGroup(filters: Pick<GradeFilters, 'modality' | 'regionId'>): boolean {
+  return filters.modality === 'Online' || !!filters.regionId;
+}
+
 /**
- * Calificaciones (ADR-021, ADR-026): un grupo = modalidad + región + plan + cuatrimestre/semestre del
- * periodo activo, capturado en una matriz alumnos × materias tipo hoja de cálculo. Sustituye a
- * "Calificar por alumno"/grading-roster. Solo Administrador (ADR-022: los docentes quedan fuera de
- * este flujo de forma temporal). Barra de acciones: plantilla, importar (vista previa + confirmar),
- * Promover (vista previa + confirmar) y boletas masivas del término ya promovido.
- *
- * Contenedor: estado de filtros, borradores de celdas y llamadas HTTP; la presentación vive en
- * componentes pequeños (filtros, matriz, diálogos de importación y promoción).
+ * Calificaciones (ADR-021, ADR-026, ADR-027): un grupo = modalidad + región (solo Presencial) + plan
+ * + cuatrimestre/semestre del periodo activo. La matriz es de solo lectura; cada renglón ofrece, al
+ * pasar el mouse, «Capturar calificaciones» (modal por alumno), «Editar alumno» (el mismo panel de
+ * Usuarios), «Descargar boleta» (ADR-029: solo si el término está congelado o completo)
+ * y «Eliminar alumno» (baja y, si se confirma, borrado). La captura en lote sigue siendo la
+ * plantilla de Excel. Barra de acciones: plantilla, importar, boletas masivas y Promover.
  */
 @Component({
   selector: 'shk-grades',
-  imports: [CardComponent, ButtonComponent, GradeFiltersComponent, GradeMatrixComponent, GradeImportDialogComponent, PromoteDialogComponent],
+  imports: [
+    CardComponent,
+    ButtonComponent,
+    GradeFiltersComponent,
+    GradeMatrixComponent,
+    GradeImportDialogComponent,
+    PromoteDialogComponent,
+    StudentGradesDialogComponent,
+    DeleteStudentDialogComponent,
+    EditUserDrawerComponent,
+    TooltipDirective,
+  ],
   templateUrl: './grades.component.html',
   styleUrl: './grades.component.css',
 })
@@ -47,17 +68,21 @@ export class GradesComponent extends SubscriberComponent {
 
   protected readonly filters = signal<GradeFilters>({ modality: 'Online', regionId: null, plan: 'Quarterly', term: 1, search: '' });
 
-  /** Borradores por celda ("studentId|subjectId" → texto tecleado). Solo los distintos al valor guardado. */
-  protected readonly drafts = signal<Record<string, string>>({});
-  protected readonly saving = signal(false);
   protected readonly downloading = signal<'template' | 'bulk' | null>(null);
   protected readonly importOpen = signal(false);
   protected readonly promoteOpen = signal(false);
+  protected readonly capturingStudent = signal<GradeMatrixRowDto | null>(null);
+  protected readonly deletingStudent = signal<GradeMatrixRowDto | null>(null);
+  protected readonly editingUser = signal<UserListItemDto | null>(null);
+  protected readonly loadingEdit = signal<string | null>(null);
+  protected readonly downloadingStudentId = signal<string | null>(null);
 
   protected readonly regions = toSignal(
     toObservable(computed(() => this.filters().modality)).pipe(
       switchMap((modality) =>
-        this.api.get<RegionListItemDto[]>('/catalog/regions', { modality }).pipe(catchError(() => of<RegionListItemDto[]>([]))),
+        modality === 'Online'
+          ? of<RegionListItemDto[]>([]) // ADR-027: en Virtual no hay selector de región.
+          : this.api.get<RegionListItemDto[]>('/catalog/regions', { modality }).pipe(catchError(() => of<RegionListItemDto[]>([]))),
       ),
     ),
     { initialValue: [] as RegionListItemDto[] },
@@ -65,15 +90,14 @@ export class GradesComponent extends SubscriberComponent {
 
   private readonly groupKey = computed(() => {
     const { modality, regionId, plan, term } = this.filters();
-    return { modality, regionId, plan, term };
+    return { modality, regionId: modality === 'Online' ? null : regionId, plan, term };
   });
 
   protected readonly matrixState = toSignal(
     combineLatest([toObservable(this.groupKey), toObservable(this.reloadTick)]).pipe(
-      switchMap(([{ modality, regionId, plan, term }]) => {
-        if (!regionId) return of<MatrixState>({ status: 'idle' });
-        return this.api.get<GradeMatrixResponseDto>('/academic/grades/matrix', { modality, regionId, plan, term }).pipe(
-          tap(() => this.drafts.set({})),
+      switchMap(([group]) => {
+        if (!canLoadGroup(group)) return of<MatrixState>({ status: 'idle' });
+        return this.api.get<GradeMatrixResponseDto>('/academic/grades/matrix', group).pipe(
           map((data): MatrixState => ({ status: 'ready', data })),
           catchError((error) => of<MatrixState>({ status: 'error', message: error?.error?.detail ?? 'No se pudo cargar el grupo.' })),
           startWith<MatrixState>({ status: 'loading' }),
@@ -95,79 +119,90 @@ export class GradesComponent extends SubscriberComponent {
 
   protected readonly termUnitLabel = computed(() => termLabel(this.filters().plan, this.filters().term));
 
-  /** Celdas con un valor válido y distinto del guardado — lo que "Guardar" mandaría. */
-  protected readonly pendingEntries = computed<GradeMatrixEntryDto[]>(() => {
-    const data = this.matrix();
-    if (!data) return [];
-    const entries: GradeMatrixEntryDto[] = [];
-    for (const [key, raw] of Object.entries(this.drafts())) {
-      const parsed = parseGradeInput(raw);
-      if (parsed.kind !== 'ok') continue;
-      const [studentId, subjectId] = key.split('|') as [string, string];
-      entries.push({ studentId, subjectId, grade: parsed.captured });
-    }
-    return entries;
-  });
-
-  protected readonly invalidCount = computed(() => Object.values(this.drafts()).filter((raw) => parseGradeInput(raw).kind === 'invalid').length);
-
-  protected readonly dirtyCount = computed(() => this.pendingEntries().length);
-
   protected onFiltersChange(next: GradeFilters): void {
     const current = this.filters();
-    const groupChanges = next.modality !== current.modality || next.regionId !== current.regionId || next.plan !== current.plan || next.term !== current.term;
-    if (groupChanges && this.dirtyCount() > 0 && !confirm(`Tienes ${this.dirtyCount()} calificaciones sin guardar. ¿Descartarlas?`)) {
-      this.filters.set({ ...current }); // fuerza a los filtros a volver a mostrar el grupo actual
-      return;
-    }
-
     // Una región que no ofrece la nueva modalidad se limpia (la lista de regiones depende de la modalidad).
     this.filters.set(next.modality !== current.modality ? { ...next, regionId: null } : next);
   }
 
-  protected onCellChange(change: { studentId: string; subjectId: string; raw: string }): void {
-    const data = this.matrix();
-    if (!data) return;
-    const key = cellKey(change.studentId, change.subjectId);
-    const saved = data.rows.find((r) => r.studentId === change.studentId)?.cells.find((c) => c.subjectId === change.subjectId);
-    const parsed = parseGradeInput(change.raw);
-
-    this.drafts.update((drafts) => {
-      const next = { ...drafts };
-      // Vacía sobre una celda sin calificación = nada que hacer. Vacía sobre una calificada se
-      // conserva como borrador (para que el campo no "regrese" solo), pero no se manda: vacía = sin cambio.
-      const unchanged =
-        (parsed.kind === 'empty' && (saved?.grade ?? null) === null) ||
-        (parsed.kind === 'ok' && saved?.grade === parsed.stored && (saved.capturedValue ?? saved.grade) === parsed.captured && !saved.notPresented);
-      if (unchanged) delete next[key];
-      else next[key] = change.raw;
-      return next;
-    });
-  }
-
-  protected discard(): void {
-    if (this.dirtyCount() > 0 && !confirm('¿Descartar los cambios sin guardar?')) return;
-    this.drafts.set({});
-  }
-
-  protected save(): void {
-    const data = this.matrix();
-    const entries = this.pendingEntries();
-    if (!data || entries.length === 0) return;
-    this.saveEntries(entries, data);
-  }
-
-  /** Paso 2 de la importación: las entradas confirmadas en la vista previa van por el mismo camino que la matriz. */
+  /** Paso 2 de la importación: las entradas confirmadas en la vista previa se guardan en lote. */
   protected onImportConfirmed(entries: GradeMatrixEntryDto[]): void {
     const data = this.matrix();
     if (!data) return;
     this.importOpen.set(false);
-    this.saveEntries(entries, data);
+    const body: SaveGradeMatrixRequestDto = { modality: data.modality, regionId: data.regionId, term: data.term, plan: data.plan, entries };
+    this.subs.sink = this.api
+      .put<SaveGradeMatrixResponseDto>('/academic/grades/matrix', body)
+      .pipe(
+        tap({
+          next: (result) => this.notifySaved(result),
+          error: (error) => this.toast.error(error?.error?.detail ?? 'No se pudieron guardar las calificaciones.'),
+        }),
+        catchError(() => of(null)),
+      )
+      .subscribe(() => this.reload());
+  }
+
+  protected onStudentGradesSaved(result: SaveGradeMatrixResponseDto): void {
+    this.capturingStudent.set(null);
+    this.notifySaved(result);
+    this.reload();
+  }
+
+  /** «Editar alumno»: reutiliza el panel de Usuarios, que necesita el renglón completo (correo y teléfono). */
+  protected editStudent(row: GradeMatrixRowDto): void {
+    if (this.loadingEdit()) return;
+    this.loadingEdit.set(row.studentId);
+    this.subs.sink = this.api
+      .get<PagedResultDto<UserListItemDto>>('/users', { role: 'Student', search: escapeRegex(row.fullName), pageSize: 50 })
+      .pipe(
+        map((page) => page.items.find((u) => u.id === row.studentId) ?? null),
+        catchError(() => of(null)),
+      )
+      .subscribe((user) => {
+        this.loadingEdit.set(null);
+        if (!user) {
+          this.toast.error('No se pudo abrir el alumno. Intenta desde Alumnos.');
+          return;
+        }
+        this.editingUser.set(user);
+      });
+  }
+
+  /** ADR-029: la congelada si existe; si no, solo con todas las calificaciones (se emite con folio + QR). */
+  protected downloadStudentReportCard(row: GradeMatrixRowDto): void {
+    const data = this.matrix();
+    if (this.downloadingStudentId() || !data) return;
+    const status = reportCardStatus(row, data.subjects);
+    if (!status.ready) {
+      this.toast.error(`No se puede descargar la boleta de ${row.fullName}. ${status.message}.`);
+      return;
+    }
+    const { plan, term } = this.filters();
+    this.downloadingStudentId.set(row.studentId);
+    this.subs.sink = this.api
+      .getBlob(`/academic/students/${encodeURIComponent(row.studentId)}/report-card/pdf`, { plan, term })
+      .pipe(
+        tap({
+          next: (blob) =>
+            downloadBlob(blob, `Boleta-${row.matricula ?? row.enrollmentNumber}-${this.termUnitLabel().replace(/\s+/g, '-')}.pdf`.replace(/\//g, '-')),
+          error: () => this.toast.error(`No se pudo generar la boleta de ${row.fullName}.`),
+        }),
+        catchError(() => of(null)),
+      )
+      .subscribe(() => this.downloadingStudentId.set(null));
+  }
+
+  protected onStudentDeleted(outcome: DeleteStudentOutcome): void {
+    const name = this.deletingStudent()?.fullName ?? 'El alumno';
+    this.deletingStudent.set(null);
+    this.toast.success(outcome === 'deleted' ? `${name} fue eliminado.` : `${name} fue dado de baja.`);
+    this.reload();
   }
 
   protected downloadTemplate(): void {
-    const { modality, regionId, plan, term } = this.filters();
-    if (!regionId) return;
+    const { modality, regionId, plan, term } = this.groupKey();
+    if (!canLoadGroup({ modality, regionId })) return;
     this.downloading.set('template');
     this.subs.sink = this.api
       .get<GradeTemplateResponseDto>('/academic/grades/template', { modality, regionId, plan, term })
@@ -181,15 +216,31 @@ export class GradesComponent extends SubscriberComponent {
       .subscribe(() => this.downloading.set(null));
   }
 
+  /**
+   * ADR-029: solo entran los alumnos con el término congelado o completo. Los demás se omiten y se
+   * avisa quiénes; si no queda ninguno, se explica en lugar de descargar un PDF vacío.
+   */
   protected downloadBulkReportCards(): void {
-    const { modality, regionId, plan, term } = this.filters();
+    const data = this.matrix();
+    if (!data) return;
+    const { modality, regionId, plan, term } = this.groupKey();
+    const skipped = data.rows.filter((row) => !reportCardStatus(row, data.subjects).ready);
+    if (data.rows.length > 0 && skipped.length === data.rows.length) {
+      this.toast.error(
+        `Ningún alumno de este grupo tiene todas sus calificaciones del ${this.termUnitLabel().toLowerCase()}. Captúralas para poder descargar las boletas.`,
+      );
+      return;
+    }
     this.downloading.set('bulk');
     this.subs.sink = this.api
       .getBlob('/academic/report-cards/bulk/pdf', { modality, regionId, plan, term })
       .pipe(
         tap({
-          next: (blob) => downloadBlob(blob, `Boletas-${this.termUnitLabel().replace(/\s+/g, '-')}.pdf`),
-          error: () => this.toast.error(`Todavía no hay boletas del ${this.termUnitLabel().toLowerCase()} para este grupo: se generan al promover.`),
+          next: (blob) => {
+            downloadBlob(blob, `Boletas-${this.termUnitLabel().replace(/\s+/g, '-')}.pdf`);
+            if (skipped.length > 0) this.toast.info(skippedMessage(skipped.map((row) => row.fullName)));
+          },
+          error: (error) => this.toast.error(error?.error?.detail ?? `No hay boletas del ${this.termUnitLabel().toLowerCase()} para este grupo.`),
         }),
         catchError(() => of(null)),
       )
@@ -201,34 +252,34 @@ export class GradesComponent extends SubscriberComponent {
     this.reload();
   }
 
-  private saveEntries(entries: GradeMatrixEntryDto[], data: GradeMatrixResponseDto): void {
-    const body: SaveGradeMatrixRequestDto = { modality: data.modality, regionId: data.regionId, term: data.term, plan: data.plan, entries };
-    this.saving.set(true);
-    this.subs.sink = this.api
-      .put<SaveGradeMatrixResponseDto>('/academic/grades/matrix', body)
-      .pipe(
-        tap({
-          next: (result) => {
-            const adjusted = result.adjusted > 0 ? ` ${result.adjusted} se registraron como 7.` : '';
-            if (result.errors.length > 0) {
-              this.toast.error(`Se guardaron ${result.saved}; ${result.errors.length} no se pudieron guardar: ${result.errors[0]!.message}`);
-            } else {
-              this.toast.success(`Se guardaron ${result.saved} calificaciones.${adjusted}`);
-            }
-            this.reload();
-          },
-          error: (error) => this.toast.error(error?.error?.detail ?? 'No se pudieron guardar las calificaciones.'),
-        }),
-        catchError(() => of(null)),
-      )
-      .subscribe(() => this.saving.set(false));
-  }
-
-  private reload(): void {
+  protected reload(): void {
     this.reloadTick.update((n) => n + 1);
   }
 
   protected modalityValue(): ModalityDto {
     return this.filters().modality;
   }
+
+  private notifySaved(result: SaveGradeMatrixResponseDto): void {
+    const adjusted = result.adjusted > 0 ? ` ${result.adjusted} se registraron como 7.` : '';
+    if (result.errors.length > 0) {
+      this.toast.error(`Se guardaron ${result.saved}; ${result.errors.length} no se pudieron guardar: ${result.errors[0]!.message}`);
+    } else {
+      this.toast.success(`Se guardaron ${result.saved} calificaciones.${adjusted}`);
+    }
+  }
+}
+
+/** "Se omitieron 3 alumnos con calificaciones pendientes: Ana, Beto, Carla y 2 más." */
+export function skippedMessage(names: readonly string[]): string {
+  const shown = names.slice(0, 4).join(', ');
+  const more = names.length > 4 ? ` y ${names.length - 4} más` : '';
+  const verb = names.length === 1 ? 'Se omitió' : 'Se omitieron';
+  const who = names.length === 1 ? 'alumno' : 'alumnos';
+  return `${verb} ${names.length} ${who} con calificaciones pendientes: ${shown}${more}.`;
+}
+
+/** La búsqueda de /users es una expresión regular sobre el nombre: se escapan sus caracteres especiales. */
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

@@ -140,12 +140,13 @@ public class HistoricalCaptureAndPlanChangeHandlerTests
         var ana = fx.AddStudent("st1", 1001, "Ana Pérez", 2);
         var captured = await Capture(fx).HandleAsync(new CaptureHistoricalTermCommand(ana.Id, 1, "Enero–Abril 2025", [new HistoricalGradeInput(s1.Id, 8m)]), Ct);
 
-        var verified = await new VerifyDocumentQueryHandler(fx.ReportCards, Substitute.For<IIssuedDocumentRepository>())
+        var verified = await new VerifyDocumentQueryHandler(fx.ReportCards, Substitute.For<IIssuedDocumentRepository>(), fx.Users)
             .HandleAsync(new VerifyDocumentQuery(captured.Value.Folio), Ct);
 
         verified.IsSuccess.ShouldBeTrue();
         verified.Value.Description.ShouldBe("Primer cuatrimestre — Enero–Abril 2025");
         verified.Value.Note!.ShouldContain("Captura histórica");
+        verified.Value.Matricula.ShouldNotBeNullOrWhiteSpace(); // ADR-030: la verificación muestra la matrícula
     }
 
     // ------------------------------------------------------------------------------ cambio de plan

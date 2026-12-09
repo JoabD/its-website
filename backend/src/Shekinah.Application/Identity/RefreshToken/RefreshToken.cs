@@ -22,7 +22,7 @@ public interface IRefreshTokenStore
 }
 
 public sealed class RefreshTokenCommandHandler(
-    IRefreshTokenStore store, Domain.Identity.IUserRepository users, ITokenService tokenService)
+    IRefreshTokenStore store, Domain.Identity.IUserRepository users, ITokenService tokenService, IStudentPortalSettings studentPortal)
     : ICommandHandler<RefreshTokenCommand, RefreshTokenResponse>
 {
     public async Task<Result<RefreshTokenResponse>> HandleAsync(RefreshTokenCommand command, CancellationToken ct)
@@ -37,6 +37,13 @@ public sealed class RefreshTokenCommandHandler(
         if (user is null || !user.CanAuthenticate(out _))
         {
             return Result.Failure<RefreshTokenResponse>(Error.Unauthorized("Auth.InvalidRefreshToken", "El refresh token no es válido o expiró."));
+        }
+
+        // ADR-033: una sesión de alumno abierta antes de apagar el acceso ya no se renueva.
+        if (user.Role == Domain.SharedKernel.UserRole.Student && !studentPortal.StudentPortalEnabled)
+        {
+            await store.RevokeAsync(command.RefreshToken, null, ct);
+            return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(StudentPortal.Disabled.Code, StudentPortal.Disabled.Message));
         }
 
         var (accessToken, expiresAt) = tokenService.CreateAccessToken(user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles);

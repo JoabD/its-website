@@ -63,6 +63,9 @@ public static class DependencyInjection
                 : ActivatorUtilities.CreateInstance<SmtpEmailTransport>(sp);
         });
         services.AddSingleton<INotificationRecipients, EmailSettingsNotificationRecipients>();
+        // ADR-033: acceso de alumnos (Features:StudentPortalEnabled, apagado por omisión).
+        services.Configure<Features.FeatureSettings>(configuration.GetSection(Features.FeatureSettings.SectionName));
+        services.AddSingleton<IStudentPortalSettings, Features.FeatureStudentPortalSettings>();
         services.AddScoped<IRefreshTokenStore, MongoRefreshTokenStore>();
         services.AddScoped<IEnrollmentNumberGenerator, EnrollmentNumberGenerator>();
         services.AddScoped<IMatriculaGenerator, MatriculaGenerator>();

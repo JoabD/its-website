@@ -7,7 +7,8 @@ import { catchError, switchMap, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { AnnouncementListItemDto } from '../../../api/schema';
 import { AuthStore } from '../../../core/auth/auth.store';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
@@ -19,7 +20,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
  */
 @Component({
   selector: 'shk-announcements',
-  imports: [CardComponent, ButtonComponent, ReactiveFormsModule, DatePipe],
+  imports: [ButtonComponent, PaginatorComponent, ReactiveFormsModule, DatePipe],
   templateUrl: './announcements.component.html',
   styleUrl: './announcements.component.css',
 })
@@ -47,6 +48,9 @@ export class AnnouncementsComponent {
     ),
     { initialValue: [] as AnnouncementListItemDto[] },
   );
+
+  /** ADR-034: 10 por página. */
+  protected readonly pager = createPager(() => this.announcements(), () => null);
 
   protected submit(): void {
     if (this.form.invalid) return;

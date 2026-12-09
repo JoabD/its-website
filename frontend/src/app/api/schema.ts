@@ -187,7 +187,13 @@ export interface ApproveApplicationResponseDto {
   userId: string;
   enrollmentNumber: number;
   matricula: string;
-  temporaryPassword: string;
+  /** ADR-033: null mientras el acceso de alumnos esté apagado (no se generan credenciales). */
+  temporaryPassword: string | null;
+}
+
+/** GET /auth/features (anónimo, ADR-033). */
+export interface FeaturesDto {
+  studentPortalEnabled: boolean;
 }
 
 /** Configuración → Documentos de inscripción (catálogo editable del checklist). */
@@ -323,7 +329,8 @@ export interface CreateStudentResponseDto {
   userId: string;
   enrollmentNumber: number;
   matricula: string;
-  temporaryPassword: string;
+  /** ADR-033: null mientras el acceso de alumnos esté apagado. */
+  temporaryPassword: string | null;
 }
 
 /** Alumnos → "Agregar alumno" → importar Excel. */
@@ -537,6 +544,8 @@ export interface GradeMatrixRowDto {
   cells: GradeMatrixCellDto[];
   average: number | null;
   gradedCount: number;
+  /** ADR-028: boleta congelada de este término, si existe ("Descargar boleta" baja la oficial; si no, la provisional). */
+  reportCardId?: string | null;
 }
 
 export interface GradeMatrixResponseDto {
@@ -544,7 +553,8 @@ export interface GradeMatrixResponseDto {
   periodName: string;
   modality: ModalityDto;
   plan: StudyPlanDto;
-  regionId: string;
+  /** ADR-027: null en Virtual = todas las regiones virtuales (la pantalla no pide región). */
+  regionId: string | null;
   regionName: string;
   term: number;
   termLabel: string;
@@ -563,7 +573,8 @@ export interface GradeMatrixEntryDto {
 
 export interface SaveGradeMatrixRequestDto {
   modality: ModalityDto;
-  regionId: string;
+  /** ADR-027: null en Virtual = todas las regiones virtuales (la pantalla no pide región). */
+  regionId: string | null;
   term: number;
   /** ADR-026: el plan es filtro propio; si se omite, el backend asume Cuatrimestral. */
   plan: StudyPlanDto;
@@ -798,4 +809,6 @@ export interface VerifyDocumentResponseDto {
   isValid: boolean;
   revision: number | null;
   note: string | null;
+  /** ADR-030: matrícula del alumno (lo que se muestra en lugar del código/folio). */
+  matricula?: string | null;
 }

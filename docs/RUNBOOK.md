@@ -126,6 +126,12 @@ el último paso, en vez de SMTP, guarda cada correo en la colección `devMailbox
   `appsettings.Development.json`, o la variable de entorno `EmailSettings__DeliveryMode=Smtp`. Ojo: al
   arrancar se enviarán también los mensajes que sigan `Pending` en `outboxMessages`.
 
+## Acceso de alumnos (ADR-033)
+
+Controlado por **`Features:StudentPortalEnabled`** (por omisión `false`). Apagado: al aprobar una solicitud, dar de alta o importar alumnos no se genera ni envía contraseña; los alumnos no pueden iniciar sesión ("El acceso de alumnos no está habilitado por ahora."), no se renueva su sesión, no se les restablece la contraseña y el panel oculta Mis materias / Mi Kardex / Mi información. Sus datos no se tocan.
+
+**Para volver a habilitarlo:** pon `Features__StudentPortalEnabled=true` en las variables de entorno del host (o `"Features": { "StudentPortalEnabled": true }` en `appsettings.Development.json` en local) y reinicia la API. Los alumnos dados de alta mientras estuvo apagado no conocen su contraseña: hay que restablecérsela (Usuarios → Restablecer contraseña o `POST /users/{id}/reset-password`) para que reciban el correo con una temporal.
+
 ## Rotar secretos
 
 | Secreto | Dónde vive | Cómo rotarlo |

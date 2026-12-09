@@ -15,12 +15,20 @@ namespace Shekinah.Application.Academics.Grading;
 /// Virtual y Presencial; los diplomados quedan fuera de alcance.
 /// <see cref="StudentsInOtherPlan"/> es solo un aviso: cuántos alumnos de la misma modalidad,
 /// región y término están en el OTRO plan (para que el usuario cambie el filtro si los busca).
+/// ADR-027: en Virtual la región es opcional — sin región, el grupo son TODOS los alumnos virtuales
+/// del plan y término (la pantalla ya no pide "Región Virtual"). Presencial sigue exigiéndola donde
+/// el caso de uso la pide (<c>requireRegion</c>).
 /// </summary>
 public sealed record GradeGroup(
     Modality Modality, StudyPlan Plan, int Term, Region? Region, AcademicPeriod Period,
     IReadOnlyList<Subject> Subjects, IReadOnlyList<User> Students, int StudentsInOtherPlan)
 {
     public string TermLabel => AcademicLabels.Term(Plan, Term);
+
+    /// <summary>Id de la región filtrada, o vacío si el grupo abarca todas las regiones de la modalidad.</summary>
+    public string RegionKey => Region?.Id ?? string.Empty;
+
+    public string RegionLabel => Region?.Name ?? (Modality == Modality.Online ? "Virtual" : "Todas las regiones");
 }
 
 public sealed class GradeGroupResolver(
@@ -45,7 +53,7 @@ public sealed class GradeGroupResolver(
             return Result.Failure<GradeGroup>(Error.Validation("Grades.InvalidTerm", "El cuatrimestre/semestre debe estar entre 1 y 6."));
         }
 
-        if (requireRegion && string.IsNullOrWhiteSpace(regionId))
+        if (requireRegion && modality == Modality.Onsite && string.IsNullOrWhiteSpace(regionId))
         {
             return Result.Failure<GradeGroup>(Error.Validation("Grades.RegionRequired", "Selecciona una región."));
         }

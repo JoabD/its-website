@@ -1,8 +1,11 @@
+using System.Globalization;
 using FluentValidation;
 using Shekinah.Application.Abstractions;
 using Shekinah.Application.Academics;
+using Shekinah.Application.Academics.Grading;
 using Shekinah.Application.Kardex;
 using Shekinah.Domain.Academics;
+using Shekinah.Domain.Academics.Policies;
 using Shekinah.Domain.Academics.ReportCards;
 using Shekinah.Domain.Common;
 using Shekinah.Domain.Identity;
@@ -90,40 +93,193 @@ public sealed class GetReportCardPdfQueryHandler(
     }
 }
 
-/// <summary>Boletas masivas (ADR-021, ADR-026): un PDF con una boleta por página para modalidad + plan +
-/// cuatrimestre/semestre (+ región opcional).</summary>
-[RequireRole(UserRole.Administrator)]
-public sealed record GetBulkReportCardsPdfQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<DocumentFile>;
-
-public sealed class GetBulkReportCardsPdfQueryValidator : AbstractValidator<GetBulkReportCardsPdfQuery>
+/// <summary>
+/// Boleta de un término que todavía no se congela (ADR-029): con las calificaciones vigentes del
+/// alumno (el mismo <see cref="GradeBook"/> que la matriz). Solo procede si TODAS las materias del
+/// término tienen calificación; en ese caso se emite como documento oficial, con folio y QR
+/// registrados como <see cref="IssuedDocument"/> (igual que Kardex y constancia). NO crea
+/// <see cref="TermReportCard"/>: congelar sigue ocurriendo solo al Promover.
+/// </summary>
+internal static class CurrentTermReportCards
 {
-    public GetBulkReportCardsPdfQueryValidator()
+    public sealed record Snapshot(User Student, IReadOnlyList<AcademicPdfLine> Lines, IReadOnlyList<string> MissingSubjects)
+    {
+        public bool IsComplete => MissingSubjects.Count == 0 && Lines.Count > 0;
+
+        public string MissingMessage => MissingSubjects.Count == 0
+            ? "El término no tiene materias registradas."
+            : $"{(MissingSubjects.Count == 1 ? "Falta 1 calificación" : $"Faltan {MissingSubjects.Count} calificaciones")}: {string.Join(", ", MissingSubjects)}.";
+    }
+
+    public static async Task<IReadOnlyList<Snapshot>> BuildAsync(GradeGroup group, ICourseOfferingRepository offerings, CancellationToken ct)
+    {
+        var book = await GradeBook.LoadAsync(group, offerings, new OfferingWorkset(offerings), ct);
+        return group.Students.Select(student =>
+        {
+            var lines = new List<AcademicPdfLine>();
+            var missing = new List<string>();
+            foreach (var subject in group.Subjects)
+            {
+                var enrollment = book.Find(student.Id, subject.Id)?.Enrollment;
+                if (enrollment?.Grade is { } grade)
+                {
+                    lines.Add(new AcademicPdfLine(subject.Name, grade.Value, enrollment.NotPresented));
+                }
+                else
+                {
+                    missing.Add(subject.Name);
+                }
+            }
+
+            return new Snapshot(student, lines, missing);
+        }).ToList();
+    }
+
+    /// <summary>Registra el folio (verificable en /verificar) y devuelve el modelo del PDF.</summary>
+    public static async Task<ReportCardPdfModel> IssueAsync(
+        Snapshot snapshot, GradeGroup group, IIssuedDocumentRepository issued, ICurrentUser currentUser, IClock clock, CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        var folio = DocumentFolio.New(DocumentType.ReportCard, now);
+        var average = GradeAveragePolicy.Average(snapshot.Lines.Select(l => l.Grade).ToList()) ?? 0m;
+        var student = snapshot.Student;
+        await issued.AddAsync(new IssuedDocument(
+            EntityId.NewId(), folio, DocumentType.ReportCard, student.Id, student.Profile.FullName.FullName,
+            $"{group.TermLabel} — {group.Period.Name}", now, currentUser.UserId ?? "system"), ct);
+        return new ReportCardPdfModel(folio, 1, null, AcademicPdfModels.Student(student), group.TermLabel, group.Period.Name, snapshot.Lines, average, now);
+    }
+}
+
+/// <summary>
+/// Calificaciones → «Descargar boleta» de un alumno (ADR-029): si el término ya está congelado, la
+/// boleta congelada tal cual; si no, procede solo cuando el alumno tiene TODAS las calificaciones del
+/// término (409 <c>ReportCard.Incomplete</c> con las materias que faltan) y se emite con folio + QR.
+/// </summary>
+[RequireRole(UserRole.Administrator)]
+public sealed record IssueStudentTermReportCardCommand(string StudentId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : ICommand<DocumentFile>;
+
+public sealed class IssueStudentTermReportCardCommandHandler(
+    IUserRepository users, ITermReportCardRepository reportCards, IIssuedDocumentRepository issued, GradeGroupResolver resolver,
+    ICourseOfferingRepository offerings, IRegionScopeResolver regionScope, ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock)
+    : ICommandHandler<IssueStudentTermReportCardCommand, DocumentFile>
+{
+    public async Task<Result<DocumentFile>> HandleAsync(IssueStudentTermReportCardCommand command, CancellationToken ct)
+    {
+        var access = await StudentAccess.ResolveAsync(command.StudentId, users, regionScope, currentUser, ct);
+        if (access.IsFailure)
+        {
+            return Result.Failure<DocumentFile>(access.Error);
+        }
+
+        var student = access.Value;
+        var frozen = (await reportCards.GetByStudentAsync(student.Id, ct))
+            .Where(c => c.Term == command.Term && c.Student.Plan == command.Plan)
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .FirstOrDefault();
+        if (frozen is not null)
+        {
+            var official = pdf.GenerateReportCard(AcademicPdfModels.ReportCard(frozen, clock.UtcNow));
+            return Result.Success(new DocumentFile($"Boleta-{frozen.Student.EnrollmentNumber}-T{frozen.Term}.pdf", "application/pdf", official));
+        }
+
+        if (student.Region is null || student.Modality is not { } modality)
+        {
+            return Result.Failure<DocumentFile>(Error.Conflict("ReportCard.StudentWithoutRegion", "El alumno no tiene región o modalidad asignada."));
+        }
+
+        var group = await resolver.ResolveAsync(modality, student.Region.Id, command.Plan, command.Term, requireRegion: false, ct);
+        if (group.IsFailure)
+        {
+            return Result.Failure<DocumentFile>(group.Error);
+        }
+
+        var member = group.Value.Students.FirstOrDefault(s => s.Id == student.Id);
+        if (member is null)
+        {
+            return Result.Failure<DocumentFile>(Error.Conflict(
+                "ReportCard.NotInTerm",
+                $"{student.Profile.FullName.FullName} no cursa el {AcademicLabels.Term(command.Plan, command.Term).ToLowerInvariant()} del plan {AcademicLabels.PlanName(command.Plan)} y ese término no tiene boleta congelada."));
+        }
+
+        var single = group.Value with { Students = [member] };
+        var snapshot = (await CurrentTermReportCards.BuildAsync(single, offerings, ct)).Single();
+        if (!snapshot.IsComplete)
+        {
+            return Result.Failure<DocumentFile>(Error.Conflict("ReportCard.Incomplete", $"Todavía no se puede emitir la boleta. {snapshot.MissingMessage}"));
+        }
+
+        var model = await CurrentTermReportCards.IssueAsync(snapshot, single, issued, currentUser, clock, ct);
+        var bytes = pdf.GenerateReportCard(model);
+        return Result.Success(new DocumentFile($"Boleta-{student.EnrollmentNumber.Value}-T{command.Term}.pdf", "application/pdf", bytes));
+    }
+}
+
+/// <summary>Boletas masivas (ADR-021, ADR-026, ADR-029): un PDF con una boleta por página para
+/// modalidad + plan + cuatrimestre/semestre (+ región opcional). Incluye las boletas congeladas del
+/// término y, de los alumnos que lo cursan hoy, solo los que ya tienen TODAS sus calificaciones (se
+/// emiten con folio + QR). Los incompletos se omiten (la pantalla avisa quiénes); si no queda
+/// ninguna, 409 <c>ReportCard.NoneComplete</c> en lugar de un PDF vacío.</summary>
+[RequireRole(UserRole.Administrator)]
+public sealed record IssueBulkReportCardsCommand(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : ICommand<DocumentFile>;
+
+public sealed class IssueBulkReportCardsCommandValidator : AbstractValidator<IssueBulkReportCardsCommand>
+{
+    public IssueBulkReportCardsCommandValidator()
     {
         RuleFor(x => x.Term).InclusiveBetween(1, 6);
         RuleFor(x => x.Modality).Must(m => m is Modality.Online or Modality.Onsite).WithMessage("Solo Virtual o Presencial.");
     }
 }
 
-public sealed class GetBulkReportCardsPdfQueryHandler(ITermReportCardRepository reportCards, IAcademicDocumentPdfGenerator pdf, IClock clock)
-    : IQueryHandler<GetBulkReportCardsPdfQuery, DocumentFile>
+public sealed class IssueBulkReportCardsCommandHandler(
+    ITermReportCardRepository reportCards, IIssuedDocumentRepository issued, GradeGroupResolver resolver, ICourseOfferingRepository offerings,
+    ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock)
+    : ICommandHandler<IssueBulkReportCardsCommand, DocumentFile>
 {
-    public async Task<Result<DocumentFile>> HandleAsync(GetBulkReportCardsPdfQuery query, CancellationToken ct)
+    public async Task<Result<DocumentFile>> HandleAsync(IssueBulkReportCardsCommand command, CancellationToken ct)
     {
-        var cards = await reportCards.GetByTermAsync(query.Term, query.Modality, query.Plan, string.IsNullOrWhiteSpace(query.RegionId) ? null : query.RegionId, ct);
-        if (cards.Count == 0)
+        var regionId = string.IsNullOrWhiteSpace(command.RegionId) ? null : command.RegionId;
+        var cards = await reportCards.GetByTermAsync(command.Term, command.Modality, command.Plan, regionId, ct);
+        var models = cards
+            .Select(c => (Region: c.Student.RegionName ?? string.Empty, Name: c.Student.FullName, Model: AcademicPdfModels.ReportCard(c, clock.UtcNow)))
+            .ToList();
+
+        var frozenStudents = cards.Select(c => c.Student.StudentId).ToHashSet();
+        var group = await resolver.ResolveAsync(command.Modality, regionId, command.Plan, command.Term, requireRegion: false, ct);
+        var skipped = 0;
+        if (group.IsSuccess)
         {
-            return Result.Failure<DocumentFile>(Error.NotFound(
-                "ReportCard.NoneForGroup", "No hay boletas congeladas para ese cuatrimestre/semestre, plan, modalidad y región. Las boletas se generan al promover."));
+            var current = group.Value with { Students = group.Value.Students.Where(s => !frozenStudents.Contains(s.Id)).ToList() };
+            foreach (var snapshot in await CurrentTermReportCards.BuildAsync(current, offerings, ct))
+            {
+                if (!snapshot.IsComplete)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                var model = await CurrentTermReportCards.IssueAsync(snapshot, current, issued, currentUser, clock, ct);
+                models.Add((snapshot.Student.Region?.Name ?? string.Empty, snapshot.Student.Profile.FullName.FullName, model));
+            }
         }
 
-        var models = cards
-            .OrderBy(c => c.Student.RegionName, StringComparer.CurrentCulture)
-            .ThenBy(c => c.Student.FullName, StringComparer.CurrentCulture)
-            .Select(c => AcademicPdfModels.ReportCard(c, clock.UtcNow))
+        if (models.Count == 0)
+        {
+            return Result.Failure<DocumentFile>(Error.Conflict(
+                "ReportCard.NoneComplete",
+                skipped > 0
+                    ? $"Ningún alumno del grupo tiene todas sus calificaciones del {AcademicLabels.Term(command.Plan, command.Term).ToLowerInvariant()} ({skipped} con calificaciones pendientes)."
+                    : "No hay alumnos ni boletas para ese cuatrimestre/semestre, plan, modalidad y región."));
+        }
+
+        var ordered = models
+            .OrderBy(m => m.Region, StringComparer.CurrentCulture)
+            .ThenBy(m => m.Name, StringComparer.CurrentCulture)
+            .Select(m => m.Model)
             .ToList();
-        var bytes = pdf.GenerateReportCards(models);
-        var unit = query.Plan == StudyPlan.Semester ? "Semestre" : "Cuatrimestre";
-        return Result.Success(new DocumentFile($"Boletas-{unit}{query.Term}-{AcademicLabels.ModalityName(query.Modality)}.pdf", "application/pdf", bytes));
+        var bytes = pdf.GenerateReportCards(ordered);
+        var unit = command.Plan == StudyPlan.Semester ? "Semestre" : "Cuatrimestre";
+        return Result.Success(new DocumentFile($"Boletas-{unit}{command.Term}-{AcademicLabels.ModalityName(command.Modality)}.pdf", "application/pdf", bytes));
     }
 }
 
@@ -291,8 +447,14 @@ public sealed class CorrectReportCardGradeCommandHandler(
     }
 }
 
+/// <remarks>
+/// ADR-030: los documentos ya no imprimen el folio; el código solo viaja dentro del QR. `Folio` se
+/// conserva en el contrato (es la llave de la verificación), pero la página pública muestra la
+/// matrícula del alumno, no el código.
+/// </remarks>
 public sealed record VerifyDocumentResponse(
-    string Folio, string DocumentType, string StudentName, string Description, DateTime IssuedAtUtc, bool IsValid, int? Revision, string? Note);
+    string Folio, string DocumentType, string StudentName, string Description, DateTime IssuedAtUtc, bool IsValid, int? Revision, string? Note,
+    string? Matricula = null);
 
 /// <summary>
 /// Verificación pública por folio (ADR-023): lo que abre el QR de la boleta, el Kardex o la
@@ -301,7 +463,7 @@ public sealed record VerifyDocumentResponse(
 [AllowAnonymousUseCase]
 public sealed record VerifyDocumentQuery(string Folio) : IQuery<VerifyDocumentResponse>;
 
-public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportCards, IIssuedDocumentRepository issued)
+public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportCards, IIssuedDocumentRepository issued, IUserRepository users)
     : IQueryHandler<VerifyDocumentQuery, VerifyDocumentResponse>
 {
     public async Task<Result<VerifyDocumentResponse>> HandleAsync(VerifyDocumentQuery query, CancellationToken ct)
@@ -309,7 +471,7 @@ public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportC
         var folio = (query.Folio ?? string.Empty).Trim().ToUpperInvariant();
         if (folio.Length is < 6 or > 40)
         {
-            return Result.Failure<VerifyDocumentResponse>(Error.NotFound("Document.NotFound", "No existe ningún documento con ese folio."));
+            return Result.Failure<VerifyDocumentResponse>(Error.NotFound("Document.NotFound", "No existe ningún documento con ese código de verificación."));
         }
 
         var card = await reportCards.GetByFolioAsync(folio, ct);
@@ -329,16 +491,24 @@ public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportC
             var note = notes.Count == 0 ? null : string.Join(" ", notes);
             return Result.Success(new VerifyDocumentResponse(
                 card.Folio, "Boleta de calificaciones", card.Student.FullName,
-                $"{AcademicLabels.Term(card.Student.Plan, card.Term)} — {card.PeriodName}", card.CreatedAtUtc, true, card.Revision, note));
+                $"{AcademicLabels.Term(card.Student.Plan, card.Term)} — {card.PeriodName}", card.CreatedAtUtc, true, card.Revision, note,
+                card.Student.Matricula ?? card.Student.EnrollmentNumber.ToString(CultureInfo.InvariantCulture)));
         }
 
         var document = await issued.GetByFolioAsync(folio, ct);
         if (document is null)
         {
-            return Result.Failure<VerifyDocumentResponse>(Error.NotFound("Document.NotFound", "No existe ningún documento con ese folio."));
+            return Result.Failure<VerifyDocumentResponse>(Error.NotFound("Document.NotFound", "No existe ningún documento con ese código de verificación."));
         }
 
-        var type = document.Type == DocumentType.Kardex ? "Kardex oficial" : "Constancia de estudios";
-        return Result.Success(new VerifyDocumentResponse(document.Folio, type, document.StudentName, document.Description, document.IssuedAtUtc, true, null, null));
+        var type = document.Type switch
+        {
+            DocumentType.Kardex => "Kardex oficial",
+            DocumentType.ReportCard => "Boleta de calificaciones",
+            _ => "Constancia de estudios",
+        };
+        var student = await users.GetByIdAsync(document.StudentId, ct);
+        var matricula = student?.Matricula ?? student?.EnrollmentNumber.Value.ToString(CultureInfo.InvariantCulture);
+        return Result.Success(new VerifyDocumentResponse(document.Folio, type, document.StudentName, document.Description, document.IssuedAtUtc, true, null, null, matricula));
     }
 }

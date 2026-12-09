@@ -14,7 +14,7 @@ public sealed record GradeTemplateResponse(string FileName, string ContentBase64
 /// grupo, para que al importar se rechace una plantilla de otro grupo.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record GetGradeTemplateQuery(Modality Modality, string RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeTemplateResponse>;
+public sealed record GetGradeTemplateQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeTemplateResponse>;
 
 public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, IGradeWorkbook workbook)
     : IQueryHandler<GetGradeTemplateQuery, GradeTemplateResponse>
@@ -35,7 +35,7 @@ public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, IC
 
         var book = await GradeBook.LoadAsync(group, offerings, new OfferingWorkset(offerings), ct);
         var model = new GradeTemplateModel(
-            group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.Region!.Id, group.Region.Name, group.Term, group.TermLabel,
+            group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.RegionKey, group.RegionLabel, group.Term, group.TermLabel,
             group.Subjects.Select(s => new GradeTemplateSubject(s.Id, s.Name)).ToList(),
             group.Students.Select(s => new GradeTemplateStudent(
                 StudentKey(s.Matricula, s.EnrollmentNumber.Value), s.Profile.FullName.FullName,
@@ -43,7 +43,8 @@ public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, IC
 
         var bytes = workbook.BuildTemplate(model);
         var unit = group.Plan == StudyPlan.Semester ? "Semestre" : "Cuatrimestre";
-        var regionSlug = string.IsNullOrWhiteSpace(group.Region.Abbreviation) ? "Region" : group.Region.Abbreviation;
+        var regionSlug = group.Region is null ? AcademicLabels.ModalityName(group.Modality)
+            : string.IsNullOrWhiteSpace(group.Region.Abbreviation) ? "Region" : group.Region.Abbreviation;
         return Result.Success(new GradeTemplateResponse($"Calificaciones_{unit}{group.Term}_{regionSlug}.xlsx", Convert.ToBase64String(bytes)));
     }
 
@@ -72,7 +73,7 @@ public sealed record GradeImportPreviewResponse(
 /// <see cref="SaveGradeMatrixCommand"/>, que vuelve a validar todo en el servidor.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record PreviewGradeImportQuery(Modality Modality, string RegionId, int Term, string FileName, Stream Content, StudyPlan Plan = StudyPlan.Quarterly)
+public sealed record PreviewGradeImportQuery(Modality Modality, string? RegionId, int Term, string FileName, Stream Content, StudyPlan Plan = StudyPlan.Quarterly)
     : IQuery<GradeImportPreviewResponse>;
 
 public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, IGradeWorkbook workbook)
@@ -95,7 +96,7 @@ public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, 
 
         var content = read.Value;
         var context = content.Context;
-        if (context.Modality != group.Modality || context.Plan != group.Plan || context.RegionId != group.Region!.Id || context.Term != group.Term)
+        if (context.Modality != group.Modality || context.Plan != group.Plan || context.RegionId != group.RegionKey || context.Term != group.Term)
         {
             return Result.Failure<GradeImportPreviewResponse>(Error.Validation(
                 "GradeImport.WrongGroup",

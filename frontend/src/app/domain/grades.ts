@@ -70,3 +70,26 @@ export function downloadBase64(contentBase64: string, fileName: string, contentT
   const bytes = Uint8Array.from(atob(contentBase64), (c) => c.charCodeAt(0));
   downloadBlob(new Blob([bytes], { type: contentType }), fileName);
 }
+
+/** Lo mínimo de la matriz que necesita la regla de la boleta (evita depender de los DTO aquí). */
+export interface ReportCardRowLike {
+  readonly reportCardId?: string | null;
+  readonly cells: readonly { readonly subjectId: string; readonly grade: number | null }[];
+}
+
+export type ReportCardStatus = { readonly ready: true } | { readonly ready: false; readonly missing: readonly string[]; readonly message: string };
+
+/**
+ * ADR-029: la boleta de un alumno se puede descargar si el término ya está congelado o si TODAS las
+ * materias del término tienen calificación (el backend aplica la misma regla).
+ */
+export function reportCardStatus(row: ReportCardRowLike, subjects: readonly { readonly id: string; readonly name: string }[]): ReportCardStatus {
+  if (row.reportCardId) return { ready: true };
+  const missing = subjects.filter((s) => (row.cells.find((c) => c.subjectId === s.id)?.grade ?? null) === null).map((s) => s.name);
+  if (subjects.length > 0 && missing.length === 0) return { ready: true };
+  const message =
+    missing.length === 0
+      ? 'Este término no tiene materias registradas.'
+      : `${missing.length === 1 ? 'Falta 1 calificación' : `Faltan ${missing.length} calificaciones`}: ${missing.join(', ')}`;
+  return { ready: false, missing, message };
+}

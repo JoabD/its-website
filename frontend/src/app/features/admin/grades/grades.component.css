@@ -36,35 +36,3 @@
   font-size: 0.875rem;
   color: rgb(146 64 14);
 }
-
-/* Barra fija inferior con el contador de cambios: siempre a la vista mientras se captura. */
-.save-bar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 20;
-  margin-top: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-radius: 0.875rem;
-  background: var(--shk-color-primary);
-  color: white;
-  padding: 0.65rem 0.9rem 0.65rem 1.1rem;
-  box-shadow: 0 10px 30px rgb(15 23 42 / 0.25);
-  border-top: 2px solid #c8a250;
-  font-size: 0.9rem;
-}
-
-.save-bar .ghost {
-  border-radius: 0.6rem;
-  padding: 0.4rem 0.8rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: rgb(226 232 240);
-}
-
-.save-bar .ghost:hover {
-  background: rgb(255 255 255 / 0.1);
-}

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+import { studentPortalGuard } from './core/guards/student-portal.guard';
 import { mustChangePasswordGuard } from './core/guards/must-change-password.guard';
 
 /**
@@ -104,14 +105,14 @@ export const ADMIN_ROUTES: Routes = [
           {
             path: 'mis-materias',
             title: 'Mis Materias | Panel ITS',
-            canActivate: [roleGuard(['Student'])],
+            canActivate: [studentPortalGuard, roleGuard(['Student'])],
             loadComponent: () =>
               import('./features/admin/my-courses/my-courses.component').then((m) => m.MyCoursesComponent),
           },
           {
             path: 'mi-perfil',
             title: 'Mi Perfil | Panel ITS',
-            canActivate: [roleGuard(['Student'])],
+            canActivate: [studentPortalGuard, roleGuard(['Student'])],
             loadComponent: () =>
               import('./features/admin/my-profile/my-profile.component').then((m) => m.MyProfileComponent),
           },
@@ -136,7 +137,7 @@ export const ADMIN_ROUTES: Routes = [
           {
             path: 'mi-kardex',
             title: 'Mi Kardex | Panel ITS',
-            canActivate: [roleGuard(['Student'])],
+            canActivate: [studentPortalGuard, roleGuard(['Student'])],
             loadComponent: () => import('./features/admin/kardex/my-kardex.component').then((m) => m.MyKardexComponent),
           },
         ],

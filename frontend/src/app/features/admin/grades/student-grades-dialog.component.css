@@ -1,0 +1,139 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 1rem;
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.25);
+  border-top: 3px solid #c8a250;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid rgb(241 245 249);
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.field label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.subject {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: rgb(30 41 59);
+}
+
+.code {
+  font-size: 0.7rem;
+  color: rgb(148 163 184);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.value input {
+  width: 4.5rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgb(203 213 225);
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: rgb(30 41 59);
+  outline: none;
+}
+
+.value input::placeholder {
+  font-weight: 500;
+  font-style: italic;
+  color: rgb(148 163 184);
+}
+
+.value input:focus {
+  border-color: var(--shk-color-primary);
+  box-shadow: 0 0 0 3px rgb(26 39 68 / 0.12);
+}
+
+.field.changed .value input {
+  background: rgb(254 249 195);
+  border-color: rgb(234 179 8 / 0.6);
+}
+
+.field.invalid .value input {
+  background: rgb(254 226 226);
+  border-color: rgb(239 68 68);
+  color: rgb(185 28 28);
+}
+
+.note {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  color: rgb(146 104 20);
+}
+
+.note.error {
+  color: rgb(185 28 28);
+}
+
+.marker {
+  display: inline-block;
+  min-width: 1.6rem;
+  border-radius: 0.3rem;
+  padding: 0 0.25rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.marker.adj {
+  background: rgb(200 162 80 / 0.18);
+  color: rgb(146 104 20);
+}
+
+.marker.np {
+  background: rgb(226 232 240);
+  color: rgb(71 85 105);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}

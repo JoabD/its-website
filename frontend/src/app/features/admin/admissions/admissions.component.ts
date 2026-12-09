@@ -5,8 +5,11 @@ import { combineLatest, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { ApplicationListItemDto, PagedResultDto } from '../../../api/schema';
-import { CardComponent } from '../../../shared/ui/card/card.component';
-import { BadgeComponent, BadgeTone } from '../../../shared/ui/badge/badge.component';
+import { FormsModule } from '@angular/forms';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { PAGE_SIZE } from '../../../shared/ui/paginator/pager';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ApplicationReviewDrawerComponent } from './review-drawer.component';
 import { APPLICATION_STATUS_LABELS, ApplicationStatus, MODALITY_LABELS, Modality } from '../../../domain/models';
@@ -32,7 +35,7 @@ const STATUS_TABS: { value: StatusTab; label: string }[] = [
  */
 @Component({
   selector: 'shk-admissions',
-  imports: [CardComponent, BadgeComponent, ApplicationReviewDrawerComponent, DatePipe],
+  imports: [FormsModule, IconComponent, TooltipDirective, PaginatorComponent, ApplicationReviewDrawerComponent, DatePipe],
   templateUrl: './admissions.component.html',
   styleUrl: './admissions.component.css',
 })
@@ -49,7 +52,8 @@ export class AdmissionsComponent {
   protected readonly busyId = signal<string | null>(null);
   protected readonly reviewingId = signal<string | null>(null);
 
-  private readonly pageSize = 20;
+  /** ADR-034: 10 por página (paginación en el servidor). */
+  private readonly pageSize = PAGE_SIZE;
 
   private readonly search$ = toObservable(this.searchText).pipe(debounceTime(350), distinctUntilChanged());
 
@@ -91,8 +95,8 @@ export class AdmissionsComponent {
     return APPLICATION_STATUS_LABELS[status];
   }
 
-  protected statusTone(status: ApplicationStatus): BadgeTone {
-    return status === 'Approved' ? 'success' : status === 'Rejected' ? 'danger' : 'warning';
+  protected statusTone(status: ApplicationStatus): string {
+    return status === 'Approved' ? 'is-success' : status === 'Rejected' ? 'is-danger' : 'is-warning';
   }
 
   /** Purga automática a 30 días de decidida (spec confirmada, sin excepción manual) — solo

@@ -35,7 +35,9 @@
           Solo {{ filteredRegionName() }}
         </button>
       }
-      <button type="button" class="scope" [class.active]="scopeRegionId() === null" (click)="setScope(null)">Todas las regiones</button>
+      <button type="button" class="scope" [class.active]="scopeRegionId() === null" (click)="setScope(null)">
+        {{ modality() === 'Online' ? 'Todos los alumnos virtuales' : 'Todas las regiones' }}
+      </button>
     </div>
 
     @if (previewError()) {

@@ -1,3 +1,4 @@
+using Shekinah.Domain.Common;
 using Shekinah.Domain.Billing;
 using Shekinah.Domain.SharedKernel;
 
@@ -78,6 +79,23 @@ public interface INotificationRecipients
 {
     /// <summary>Dirección que se copia (Cc) en correos administrativos como RN-04; puede ser null.</summary>
     string? AdministrativeCc { get; }
+}
+
+/// <summary>
+/// ADR-033: puerto hacia la bandera <c>Features:StudentPortalEnabled</c> (implementado en
+/// Infrastructure). Mientras esté apagada, los alumnos NO tienen acceso al sistema: al darlos de alta
+/// no se les genera ni envía contraseña, no pueden iniciar sesión ni renovar su sesión, y no se les
+/// puede restablecer la contraseña. Sus datos (matrícula, materias, calificaciones, pagos) no cambian.
+/// </summary>
+public interface IStudentPortalSettings
+{
+    bool StudentPortalEnabled { get; }
+}
+
+/// <summary>ADR-033: mensaje y código únicos para "el acceso de alumnos está apagado".</summary>
+public static class StudentPortal
+{
+    public static readonly Error Disabled = Error.Forbidden("Auth.StudentPortalDisabled", "El acceso de alumnos no está habilitado por ahora.");
 }
 
 public interface IEnrollmentNumberGenerator

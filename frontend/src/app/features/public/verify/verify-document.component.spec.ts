@@ -39,6 +39,7 @@ describe('VerifyDocumentComponent', () => {
       isValid: true,
       revision: 1,
       note: null,
+      matricula: 'ITS/VI/00005',
     });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -46,6 +47,10 @@ describe('VerifyDocumentComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Documento auténtico');
     expect(text).toContain('Ana Pérez');
+    // ADR-030: se muestra la matrícula, no el código del documento (que no se rotula como «Folio»).
+    expect(text).toContain('ITS/VI/00005');
+    expect(text).not.toContain('Folio');
+    expect(text).not.toContain('BOL-2026-ABC123');
     http.verify();
   });
 
@@ -57,7 +62,7 @@ describe('VerifyDocumentComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Folio no encontrado');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Documento no encontrado');
     http.verify();
   });
 });

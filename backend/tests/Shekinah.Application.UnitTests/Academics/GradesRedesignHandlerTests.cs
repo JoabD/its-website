@@ -65,7 +65,7 @@ public class GradesRedesignHandlerTests
         await save.HandleAsync(new SaveGradeMatrixCommand(Modality.Online, "r1", 1,
             [new GradeMatrixEntry(ana.Id, s1.Id, 8.5m), new GradeMatrixEntry(ana.Id, s2.Id, 6m)]), Ct);
 
-        var matrix = await new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings)
+        var matrix = await new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings, fx.ReportCards)
             .HandleAsync(new GetGradeMatrixQuery(Modality.Online, "r1", 1), Ct);
 
         matrix.IsSuccess.ShouldBeTrue();
@@ -87,7 +87,7 @@ public class GradesRedesignHandlerTests
         fx.AddStudent("nuevo", 1001, "Nuevo Ingreso Presencial", 1, StudyPlan.Quarterly, Modality.Onsite);
         fx.AddStudent("semestral", 1002, "Alta Manual Semestral", 1, StudyPlan.Semester, Modality.Onsite);
         fx.AddStudent("virtual", 1003, "Alumno Virtual", 1, StudyPlan.Quarterly, Modality.Online);
-        var handler = new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings);
+        var handler = new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings, fx.ReportCards);
 
         // Sin plan explícito = Cuatrimestral: el Presencial de nuevo ingreso SÍ aparece (antes se excluía).
         var quarterly = (await handler.HandleAsync(new GetGradeMatrixQuery(Modality.Onsite, "r1", 1), Ct)).Value;
@@ -110,13 +110,191 @@ public class GradesRedesignHandlerTests
         preview.StudentsInOtherPlan.ShouldBe(1);
     }
 
+    [Fact(DisplayName = "ADR_027_Virtual_sin_region_lista_todos_los_virtuales_y_Presencial_sigue_exigiendo_region")]
+    public async Task Virtual_sin_region()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("q1", "Pentateuco", 1, 1);
+        fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        fx.AddStudent("v2", 1002, "Beto Virtual", 1);
+        fx.AddStudent("p1", 1003, "Carla Presencial", 1, StudyPlan.Quarterly, Modality.Onsite);
+        var handler = new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings, fx.ReportCards);
+
+        var virtualGroup = (await handler.HandleAsync(new GetGradeMatrixQuery(Modality.Online, null, 1), Ct)).Value;
+        virtualGroup.RegionId.ShouldBeNull();
+        virtualGroup.RegionName.ShouldBe("Virtual");
+        virtualGroup.Rows.Select(r => r.StudentId).ShouldBe(["v1", "v2"]);
+
+        (await handler.HandleAsync(new GetGradeMatrixQuery(Modality.Onsite, null, 1), Ct)).Error.Code.ShouldBe("Grades.RegionRequired");
+
+        // Guardar (modal por alumno / importación) también funciona sin región en Virtual.
+        var save = await new SaveGradeMatrixCommandHandler(fx.Resolver, fx.Offerings, fx.Curriculum, fx.CurrentUser, fx.Clock)
+            .HandleAsync(new SaveGradeMatrixCommand(Modality.Online, null, 1, [new GradeMatrixEntry("v2", s1.Id, 8.4m)]), Ct);
+        save.Value.Saved.ShouldBe(1);
+        save.Value.Errors.ShouldBeEmpty();
+
+        var validator = new SaveGradeMatrixCommandValidator();
+        validator.Validate(new SaveGradeMatrixCommand(Modality.Online, null, 1, [])).IsValid.ShouldBeTrue();
+        validator.Validate(new SaveGradeMatrixCommand(Modality.Onsite, null, 1, [])).IsValid.ShouldBeFalse();
+    }
+
+    [Fact(DisplayName = "ADR_029_Boleta_sin_congelar_con_todas_las_calificaciones_se_emite_con_folio_verificable")]
+    public async Task Boleta_completa_se_emite()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("q1", "Pentateuco", 1, 1);
+        var s2 = fx.AddSubject("q2", "Hermenéutica", 1, 2);
+        var ana = fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        await SaveGradesAsync(fx, new GradeMatrixEntry(ana.Id, s1.Id, 8.4m), new GradeMatrixEntry(ana.Id, s2.Id, 9.1m));
+        var issued = Substitute.For<IIssuedDocumentRepository>();
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+        pdf.GenerateReportCard(Arg.Any<ReportCardPdfModel>()).Returns([1, 2, 3]);
+
+        var result = await StudentReportCardHandler(fx, issued, pdf).HandleAsync(new IssueStudentTermReportCardCommand(ana.Id, 1), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        pdf.Received(1).GenerateReportCard(Arg.Is<ReportCardPdfModel>(m =>
+            m.Folio.StartsWith("ITS-B-") && m.Lines.Count == 2 && m.Average == 8.7m && m.TermLabel == "Primer cuatrimestre"));
+        await issued.Received(1).AddAsync(Arg.Is<IssuedDocument>(d => d.Type == DocumentType.ReportCard && d.StudentId == ana.Id), Arg.Any<CancellationToken>());
+        fx.ReportCards.Items.ShouldBeEmpty(); // no se congela: eso sigue siendo solo al Promover
+    }
+
+    [Fact(DisplayName = "ADR_030_Verificacion_de_boleta_emitida_muestra_la_matricula_del_alumno")]
+    public async Task Verificacion_muestra_matricula()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("q1", "Pentateuco", 1, 1);
+        var ana = fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        await SaveGradesAsync(fx, new GradeMatrixEntry(ana.Id, s1.Id, 9m));
+        var issued = Substitute.For<IIssuedDocumentRepository>();
+        IssuedDocument? saved = null;
+        await issued.AddAsync(Arg.Do<IssuedDocument>(d => saved = d), Arg.Any<CancellationToken>());
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+        pdf.GenerateReportCard(Arg.Any<ReportCardPdfModel>()).Returns([1]);
+        (await StudentReportCardHandler(fx, issued, pdf).HandleAsync(new IssueStudentTermReportCardCommand(ana.Id, 1), Ct)).IsSuccess.ShouldBeTrue();
+        issued.GetByFolioAsync(saved!.Folio, Arg.Any<CancellationToken>()).Returns(saved);
+
+        var verified = await new VerifyDocumentQueryHandler(fx.ReportCards, issued, fx.Users).HandleAsync(new VerifyDocumentQuery(saved.Folio), Ct);
+
+        verified.IsSuccess.ShouldBeTrue();
+        verified.Value.DocumentType.ShouldBe("Boleta de calificaciones");
+        verified.Value.Matricula.ShouldBe(ana.Matricula ?? ana.EnrollmentNumber.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact(DisplayName = "ADR_029_Boleta_con_calificaciones_pendientes_no_se_emite_y_dice_cuales_faltan")]
+    public async Task Boleta_incompleta_falla()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("q1", "Pentateuco", 1, 1);
+        fx.AddSubject("q2", "Hermenéutica", 1, 2);
+        fx.AddSubject("q3", "Homilética", 1, 3);
+        var ana = fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        await SaveGradesAsync(fx, new GradeMatrixEntry(ana.Id, s1.Id, 8.4m));
+        var issued = Substitute.For<IIssuedDocumentRepository>();
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+
+        var result = await StudentReportCardHandler(fx, issued, pdf).HandleAsync(new IssueStudentTermReportCardCommand(ana.Id, 1), Ct);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("ReportCard.Incomplete");
+        result.Error.Message.ShouldContain("Faltan 2 calificaciones: Hermenéutica, Homilética");
+        pdf.DidNotReceive().GenerateReportCard(Arg.Any<ReportCardPdfModel>());
+        await issued.DidNotReceive().AddAsync(Arg.Any<IssuedDocument>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "ADR_029_Boleta_con_termino_congelado_es_la_congelada_y_la_matriz_la_senala")]
+    public async Task Boleta_congelada()
+    {
+        var fx = new AcademicTestFixture();
+        fx.AddSubject("q1", "Pentateuco", 1, 1);
+        var ana = fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        var card = fx.AddFrozenCard(ana, 1, 9m);
+        var issued = Substitute.For<IIssuedDocumentRepository>();
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+        pdf.GenerateReportCard(Arg.Any<ReportCardPdfModel>()).Returns([1]);
+
+        var result = await StudentReportCardHandler(fx, issued, pdf).HandleAsync(new IssueStudentTermReportCardCommand(ana.Id, 1), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        pdf.Received(1).GenerateReportCard(Arg.Is<ReportCardPdfModel>(m => m.Folio == card.Folio));
+        await issued.DidNotReceive().AddAsync(Arg.Any<IssuedDocument>(), Arg.Any<CancellationToken>()); // reusa el folio congelado
+
+        var matrix = await new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings, fx.ReportCards)
+            .HandleAsync(new GetGradeMatrixQuery(Modality.Online, null, 1), Ct);
+        matrix.Value.Rows.Single().ReportCardId.ShouldBe(card.Id);
+    }
+
+    [Fact(DisplayName = "ADR_029_Boleta_de_un_termino_que_el_alumno_no_cursa_ni_tiene_congelado_falla")]
+    public async Task Boleta_de_termino_ajeno()
+    {
+        var fx = new AcademicTestFixture();
+        fx.AddSubject("q1", "Pentateuco", 1, 1);
+        var ana = fx.AddStudent("v1", 1001, "Ana Virtual", 2);
+
+        var result = await StudentReportCardHandler(fx, Substitute.For<IIssuedDocumentRepository>(), Substitute.For<IAcademicDocumentPdfGenerator>())
+            .HandleAsync(new IssueStudentTermReportCardCommand(ana.Id, 1), Ct);
+
+        result.Error.Code.ShouldBe("ReportCard.NotInTerm");
+    }
+
+    [Fact(DisplayName = "ADR_029_Boletas_masivas_incluyen_congeladas_y_completas_y_omiten_incompletas")]
+    public async Task Boletas_masivas()
+    {
+        var fx = new AcademicTestFixture();
+        var s1 = fx.AddSubject("q1", "Pentateuco", 1, 1);
+        var promoted = fx.AddStudent("v1", 1001, "Ana Virtual", 2);
+        fx.AddFrozenCard(promoted, 1, 9m);
+        var complete = fx.AddStudent("v2", 1002, "Beto Virtual", 1);
+        fx.AddStudent("v3", 1003, "Carla Virtual", 1); // sin calificaciones: se omite
+        await SaveGradesAsync(fx, new GradeMatrixEntry(complete.Id, s1.Id, 9.5m));
+        var issued = Substitute.For<IIssuedDocumentRepository>();
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+        pdf.GenerateReportCards(Arg.Any<IReadOnlyList<ReportCardPdfModel>>()).Returns([1]);
+
+        var result = await BulkHandler(fx, issued, pdf).HandleAsync(new IssueBulkReportCardsCommand(Modality.Online, null, 1), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        pdf.Received(1).GenerateReportCards(Arg.Is<IReadOnlyList<ReportCardPdfModel>>(models =>
+            models.Count == 2 && models[0].Student.FullName == "Ana Virtual" && models[1].Student.FullName == "Beto Virtual" && models[1].Average == 9.5m));
+        await issued.Received(1).AddAsync(Arg.Is<IssuedDocument>(d => d.StudentId == complete.Id), Arg.Any<CancellationToken>());
+    }
+
+    [Fact(DisplayName = "ADR_029_Boletas_masivas_sin_ningun_alumno_completo_dan_error_claro_y_no_un_PDF_vacio")]
+    public async Task Boletas_masivas_sin_completos()
+    {
+        var fx = new AcademicTestFixture();
+        fx.AddSubject("q1", "Pentateuco", 1, 1);
+        fx.AddStudent("v1", 1001, "Ana Virtual", 1);
+        var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
+
+        var result = await BulkHandler(fx, Substitute.For<IIssuedDocumentRepository>(), pdf).HandleAsync(new IssueBulkReportCardsCommand(Modality.Online, null, 1), Ct);
+
+        result.Error.Code.ShouldBe("ReportCard.NoneComplete");
+        result.Error.Message.ShouldContain("1 con calificaciones pendientes");
+        pdf.DidNotReceive().GenerateReportCards(Arg.Any<IReadOnlyList<ReportCardPdfModel>>());
+    }
+
+    private static IssueStudentTermReportCardCommandHandler StudentReportCardHandler(
+        AcademicTestFixture fx, IIssuedDocumentRepository issued, IAcademicDocumentPdfGenerator pdf) =>
+        new(fx.Users, fx.ReportCards, issued, fx.Resolver, fx.Offerings, fx.RegionScope, fx.CurrentUser, pdf, fx.Clock);
+
+    private static IssueBulkReportCardsCommandHandler BulkHandler(AcademicTestFixture fx, IIssuedDocumentRepository issued, IAcademicDocumentPdfGenerator pdf) =>
+        new(fx.ReportCards, issued, fx.Resolver, fx.Offerings, fx.CurrentUser, pdf, fx.Clock);
+
+    private static async Task SaveGradesAsync(AcademicTestFixture fx, params GradeMatrixEntry[] entries)
+    {
+        var saved = await new SaveGradeMatrixCommandHandler(fx.Resolver, fx.Offerings, fx.Curriculum, fx.CurrentUser, fx.Clock)
+            .HandleAsync(new SaveGradeMatrixCommand(Modality.Online, null, 1, entries), Ct);
+        saved.Value.Errors.ShouldBeEmpty();
+    }
+
     [Fact(DisplayName = "Matriz_sin_periodo_activo_falla_con_error_de_negocio")]
     public async Task Matriz_sin_periodo()
     {
         var fx = new AcademicTestFixture();
         fx.Periods.GetActiveAsync(Arg.Any<CancellationToken>()).Returns((Domain.Academics.AcademicPeriod?)null);
 
-        var result = await new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings)
+        var result = await new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings, fx.ReportCards)
             .HandleAsync(new GetGradeMatrixQuery(Modality.Online, "r1", 1), Ct);
 
         result.Error.Code.ShouldBe("Grades.NoActivePeriod");

@@ -12,7 +12,8 @@ export interface GradeFilters {
 }
 
 /**
- * Filtros de Calificaciones en cascada: Modalidad → Región → Plan (Cuatrimestral/Semestral) →
+ * Filtros de Calificaciones en cascada: Modalidad → Región (solo Presencial; en Virtual se listan
+ * todos los alumnos virtuales, ADR-027) → Plan (Cuatrimestral/Semestral) →
  * Cuatrimestre/Semestre (la etiqueta sigue al plan, no a la modalidad — ADR-026) + búsqueda. Componente de presentación: recibe el valor y emite el siguiente.
  */
 @Component({

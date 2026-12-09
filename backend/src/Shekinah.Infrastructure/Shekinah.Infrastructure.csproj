@@ -43,7 +43,7 @@
        depender del working directory del proceso ni de que exista wwwroot en el servidor. -->
   <ItemGroup>
     <EmbeddedResource Include="Documents\Assets\shekina-logo.png" />
-    <!-- ADR-023: tipografía EB Garamond (SIL OFL 1.1, licencia en Documents/Fonts/OFL.txt) para
+    <!-- ADR-030: tipografía Lato (SIL OFL 1.1, licencia en Documents/Fonts/OFL-Lato.txt; reemplaza a EB Garamond de ADR-023) para
          boletas, Kardex y constancias; se registra en QuestPDF con FontManager. -->
     <EmbeddedResource Include="Documents\Fonts\*.ttf" />
   </ItemGroup>

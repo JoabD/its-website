@@ -2,8 +2,8 @@
   <div>
     <h1 class="text-2xl font-bold text-slate-900">Calificaciones</h1>
     <p class="mt-1 max-w-2xl text-sm text-slate-500">
-      Elige el grupo y captura como en una hoja de cálculo: de 0.0 a 10.0 con un decimal. Menos de 7 se registra como 7.
-      Celda vacía = sin cambio.
+      Elige el grupo para ver sus calificaciones. Pasa el mouse sobre un alumno para capturar sus calificaciones, descargar su boleta, editarlo o eliminarlo;
+      para capturar todo el grupo a la vez usa la plantilla de Excel.
     </p>
   </div>
 </div>
@@ -41,13 +41,19 @@
           <shk-button variant="secondary" [loading]="downloading() === 'template'" (click)="downloadTemplate()">
             <i class="bi bi-file-earmark-arrow-down"></i> Plantilla
           </shk-button>
-          <shk-button variant="secondary" [disabled]="dirtyCount() > 0" (click)="importOpen.set(true)">
+          <shk-button variant="secondary" (click)="importOpen.set(true)">
             <i class="bi bi-file-earmark-arrow-up"></i> Importar
           </shk-button>
-          <shk-button variant="secondary" [loading]="downloading() === 'bulk'" (click)="downloadBulkReportCards()">
+          <shk-button
+            variant="secondary"
+            [loading]="downloading() === 'bulk'"
+            shkTooltip="Todas las boletas del grupo en un PDF; solo de los alumnos con todas sus calificaciones (o con el término ya congelado)"
+            tooltipPlacement="bottom"
+            (click)="downloadBulkReportCards()"
+          >
             <i class="bi bi-printer"></i> Boletas
           </shk-button>
-          <shk-button variant="primary" [disabled]="dirtyCount() > 0 || data.rows.length === 0" (click)="promoteOpen.set(true)">
+          <shk-button variant="primary" [disabled]="data.rows.length === 0" (click)="promoteOpen.set(true)">
             <i class="bi bi-arrow-up-circle"></i> Promover
           </shk-button>
         </div>
@@ -57,29 +63,21 @@
         <div class="notice mt-3">
           <i class="bi bi-info-circle"></i>
           {{ data.studentsInOtherPlan }}
-          {{ data.studentsInOtherPlan === 1 ? 'alumno de esta región y término está' : 'alumnos de esta región y término están' }}
+          {{ data.studentsInOtherPlan === 1 ? 'alumno de este grupo y término está' : 'alumnos de este grupo y término están' }}
           en plan {{ data.plan === 'Quarterly' ? 'Semestral' : 'Cuatrimestral' }}: cambia el filtro «Plan» para verlos.
         </div>
       }
 
-      <shk-grade-matrix class="mt-3 block" [matrix]="data" [drafts]="drafts()" [search]="filters().search" (cellChange)="onCellChange($event)" />
-
-      @if (dirtyCount() > 0 || invalidCount() > 0) {
-        <div class="save-bar">
-          <span>
-            @if (dirtyCount() > 0) {
-              <strong>{{ dirtyCount() }}</strong> {{ dirtyCount() === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}
-            }
-            @if (invalidCount() > 0) {
-              <span class="text-red-200"> · {{ invalidCount() }} con error</span>
-            }
-          </span>
-          <div class="flex gap-2">
-            <button type="button" class="ghost" (click)="discard()">Descartar</button>
-            <shk-button variant="primary" [loading]="saving()" [disabled]="dirtyCount() === 0" (click)="save()">Guardar cambios</shk-button>
-          </div>
-        </div>
-      }
+      <shk-grade-matrix
+        class="mt-3 block"
+        [matrix]="data"
+        [search]="filters().search"
+        (captureGrades)="capturingStudent.set($event)"
+        (editStudent)="editStudent($event)"
+        (downloadReportCard)="downloadStudentReportCard($event)"
+        [downloadingStudentId]="downloadingStudentId()"
+        (deleteStudent)="deletingStudent.set($event)"
+      />
 
       @if (importOpen()) {
         <shk-grade-import-dialog
@@ -92,6 +90,14 @@
           (confirmed)="onImportConfirmed($event)"
         />
       }
+
+      @if (capturingStudent(); as student) {
+        <shk-student-grades-dialog [matrix]="data" [student]="student" (closed)="capturingStudent.set(null)" (saved)="onStudentGradesSaved($event)" />
+      }
+
+      @if (deletingStudent(); as student) {
+        <shk-delete-student-dialog [student]="student" (closed)="deletingStudent.set(null)" (done)="onStudentDeleted($event)" />
+      }
     }
   }
 }
@@ -99,7 +105,7 @@
 @if (promoteOpen()) {
   <shk-promote-dialog
     [modality]="modalityValue()"
-    [regionId]="filters().regionId"
+    [regionId]="filters().modality === 'Online' ? null : filters().regionId"
     [plan]="filters().plan"
     [term]="filters().term"
     [regions]="regions()"
@@ -107,3 +113,5 @@
     (promoted)="onPromoted()"
   />
 }
+
+<shk-edit-user-drawer [open]="editingUser() !== null" [user]="editingUser()" (close)="editingUser.set(null)" (updated)="reload()" />

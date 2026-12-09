@@ -4,7 +4,8 @@ import { of } from 'rxjs';
 import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { ModalityDto, RegionAdminListItemDto } from '../../../api/schema';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { MODALITY_LABELS } from '../../../domain/models';
@@ -27,7 +28,7 @@ const ALL_MODALITIES: ModalityDto[] = ['Onsite', 'Online', 'Diploma'];
  */
 @Component({
   selector: 'shk-regions-settings',
-  imports: [CardComponent, ButtonComponent],
+  imports: [ButtonComponent, PaginatorComponent],
   templateUrl: './regions-settings.component.html',
   styleUrl: './regions-settings.component.css',
 })
@@ -49,6 +50,9 @@ export class RegionsSettingsComponent {
   );
 
   protected readonly drafts = signal<RegionDraft[]>([]);
+
+  /** ADR-034: 10 por página. */
+  protected readonly pager = createPager(() => this.drafts(), () => null);
 
   constructor() {
     toObservable(this.regions).subscribe((regions) => {

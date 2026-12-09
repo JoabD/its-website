@@ -11,6 +11,10 @@
     "_DeliveryMode_comment": "ADR-025: MongoCapture = en local los correos NO se envían, se guardan en la colección devMailbox. Pon Smtp solo si de verdad quieres enviar desde tu máquina.",
     "DeliveryMode": "MongoCapture"
   },
+  "Features": {
+    "_StudentPortalEnabled_comment": "ADR-033: false = los alumnos no tienen acceso al sistema (no se generan/envían credenciales, no pueden iniciar sesión). Ponlo en true para volver a habilitarlo.",
+    "StudentPortalEnabled": false
+  },
   "Seed": {
     "AdminPassword": "CAMBIA-ESTA-CONTRASENA-TEMPORAL-DEL-ADMIN-SEMILLA"
   }

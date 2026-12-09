@@ -66,3 +66,17 @@
 :host ::ng-deep .cal-month-view .cal-events-row {
   margin-top: 4px;
 }
+
+/* ADR-035: nombre del día completo en pantallas anchas, abreviado en celular. */
+.dia-corto { display: none; }
+@media (max-width: 639.98px) {
+  .dia-largo { display: none; }
+  .dia-corto { display: inline; }
+  :host ::ng-deep .cal-month-view .cal-header .cal-cell { font-size: 11px; letter-spacing: 0; }
+  .calendar-toolbar { padding: 12px; flex-wrap: wrap; }
+  .calendar-month-label { font-size: 15px; }
+}
+@media (max-width: 639.98px) {
+  /* La tarjeta pierde su margen interno: el calendario usa todo el ancho de la pantalla. */
+  .calendar-card ::ng-deep > div { padding: 0; overflow: hidden; }
+}

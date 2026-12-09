@@ -6,9 +6,9 @@ import { catchError, switchMap, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { CurriculumSyncResultDto, SubjectAdminItemDto, SubjectOrderItemDto } from '../../../api/schema';
 import { SubscriberComponent } from '../../../shared/base/subscriber.component';
-import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
-import { CardComponent } from '../../../shared/ui/card/card.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { termLabel } from '../../../domain/grades';
 import { SubjectFormDialogComponent, SubjectFormMode } from './subject-form-dialog.component';
@@ -31,7 +31,7 @@ interface TermGroup {
  */
 @Component({
   selector: 'shk-subjects',
-  imports: [CardComponent, BadgeComponent, ButtonComponent, FormsModule, SubjectFormDialogComponent],
+  imports: [ButtonComponent, FormsModule, IconComponent, TooltipDirective, SubjectFormDialogComponent],
   templateUrl: './subjects.component.html',
   styleUrl: './subjects.component.css',
 })

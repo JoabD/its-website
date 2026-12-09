@@ -13,8 +13,9 @@ nivel, no reemplaza esa fuente generada desde el código.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/auth/login` | `{ enrollmentNumber, password }` → `LoginResponseDto` (access + refresh token). RN-07. |
-| POST | `/auth/refresh` | Rota el refresh token. |
+| POST | `/auth/login` | `{ enrollmentNumber, password }` → `LoginResponseDto` (access + refresh token). RN-07. ADR-033: un alumno con el acceso apagado recibe 403 `Auth.StudentPortalDisabled` ("El acceso de alumnos no está habilitado por ahora."), solo después de validar la contraseña. Con el acceso apagado, cualquier token de alumno aún vigente también recibe 403 en el resto de los endpoints. |
+| POST | `/auth/refresh` | Rota el refresh token. ADR-033: con el acceso de alumnos apagado, el de un alumno se revoca y responde 401 `Auth.StudentPortalDisabled`. |
+| GET | `/auth/features` | Anónimo. ADR-033: `{ studentPortalEnabled }` (de `Features:StudentPortalEnabled`); el panel oculta menú/rutas del alumno si es false. |
 | POST 🔒 | `/auth/logout` | Invalida la sesión actual. |
 | POST 🔒 | `/auth/change-password` | `{ currentPassword, newPassword }`. RN-24: obligatorio si `mustChangePassword=true`. |
 | GET 🔒 | `/auth/me` | `CurrentUserDto` del usuario autenticado. |
@@ -26,7 +27,7 @@ nivel, no reemplaza esa fuente generada desde el código.
 | POST | `/admissions/applications` | Público. Envía una solicitud de un paso: `{ fullName, email, phone, modality, requestedRegionId, diplomaProgram?, churchName?, area?, community?, municipality?, state?, studyPurpose?, recaptchaToken }`. Nombre, correo, teléfono, modalidad y reCAPTCHA son obligatorios; `requestedRegionId` es obligatorio para modalidad presencial; `diplomaProgram` es obligatorio para modalidad `Diploma` y debe ser uno de `DiplomaPrograms.All` (hoy solo `"Consejería y Psicología Pastoral"`; si no, 400 `ModalityChoice.DiplomaProgramRequired`/`UnknownDiplomaProgram`), se ignora en otras modalidades (ADR-018). Devuelve `{ applicationId, folio }`. |
 | GET 🔒👑 Admin | `/admissions/applications?status&search&page&pageSize` | Bandeja paginada. |
 | GET 🔒👑 Admin | `/admissions/applications/{id}` | Detalle completo. Incluye `diplomaProgram` (null salvo modalidad Diplomado, ADR-018). |
-| POST 🔒👑 Admin | `/admissions/applications/{id}/approve` | RN-01: una solicitud decidida es inmutable. |
+| POST 🔒👑 Admin | `/admissions/applications/{id}/approve` | RN-01: una solicitud decidida es inmutable. ADR-033: con el acceso de alumnos apagado, `temporaryPassword` es null y no se envía "Tus credenciales de acceso". |
 | POST 🔒👑 Admin | `/admissions/applications/{id}/reject` | `{ reason }`. |
 
 ## Catálogo (`/catalog`)
@@ -64,13 +65,14 @@ nivel, no reemplaza esa fuente generada desde el código.
 | POST 🔒👑 Admin | `/academic/offerings` | Asigna profesor a una materia/región. Si ya existe una oferta pendiente para esa materia/región/periodo, la completa con el profesor en vez de rechazarla como duplicada (RN-22). Dispara RN-15 auto-inscripción. |
 | DELETE 🔒👑 Admin | `/academic/offerings/{id}` | |
 | POST 🔒👑 Admin | `/academic/offerings/auto-enroll` | Re-ejecuta la auto-inscripción manualmente. |
-| GET 🔒👑 Admin | `/academic/grades/matrix?modality&regionId&plan?&term` | ADR-021/ADR-026: matriz grupo × materias del periodo activo (`GradeMatrixResponseDto`): materias del plan+término en su orden, una fila por alumno activo **de ese plan** con celdas `{ grade, capturedValue, isAdjusted, notPresented }` y promedio truncado (RN-28). `plan` = `Quarterly` (por defecto) o `Semester`; `studentsInOtherPlan` avisa cuántos alumnos de la misma modalidad/región/término están en el otro plan. |
-| PUT 🔒👑 Admin | `/academic/grades/matrix` | `{ modality, regionId, plan?, term, entries: [{ studentId, subjectId, grade }] }`. Guardado en lote; solo se envían celdas cambiadas. RN-25: decimal 0.0–10.0 con un decimal; < 7 se guarda como 7 y el valor original queda en `capturedValue` (auditoría, nunca se imprime). Devuelve `{ saved, adjusted, errors[] }`; los errores son por celda, el resto se guarda. |
-| GET 🔒👑 Admin | `/academic/grades/template?modality&regionId&plan?&term` | Plantilla Excel del grupo (base64 + nombre de archivo). Incluye una hoja oculta `_contexto` (periodo, grupo, plan, materias) para validar la importación. |
-| POST 🔒👑 Admin | `/academic/grades/import/preview?modality&regionId&plan?&term` | `multipart/form-data` (`file`). Paso 1 de 2: NO guarda nada; devuelve por fila/celda el valor actual, el nuevo, si se ajustará a 7 y los avisos. Celda vacía = sin cambio. Rechaza archivos que no sean la plantilla del sistema o de otro grupo/plan/periodo (una plantilla anterior a ADR-026, sin plan, se toma como Presencial = Semestral / Virtual = Cuatrimestral). El paso 2 es el mismo `PUT /academic/grades/matrix` con las entradas confirmadas. |
+| GET 🔒👑 Admin | `/academic/grades/matrix?modality&regionId?&plan?&term` | ADR-021/ADR-026/ADR-027: matriz grupo × materias del periodo activo (`GradeMatrixResponseDto`): materias del plan+término en su orden, una fila por alumno activo **de ese plan** con celdas `{ grade, capturedValue, isAdjusted, notPresented }` y promedio truncado (RN-28). `plan` = `Quarterly` (por defecto) o `Semester`; `studentsInOtherPlan` avisa cuántos alumnos de la misma modalidad/región/término están en el otro plan. `regionId` es obligatorio en Presencial y opcional en Virtual: sin él, el grupo son todos los alumnos virtuales (`regionId: null`, `regionName: "Virtual"`). ADR-028: cada fila trae `reportCardId` (boleta congelada de ese término, o `null`); ADR-029: con él y las celdas la UI decide si la boleta ya se puede descargar. |
+| PUT 🔒👑 Admin | `/academic/grades/matrix` | `{ modality, regionId (null en Virtual), plan?, term, entries: [{ studentId, subjectId, grade }] }` — lo usan el modal «Capturar calificaciones» de cada alumno y la confirmación de la importación (la matriz es de solo lectura, ADR-027). Guardado en lote; solo se envían celdas cambiadas. RN-25: decimal 0.0–10.0 con un decimal; < 7 se guarda como 7 y el valor original queda en `capturedValue` (auditoría, nunca se imprime). Devuelve `{ saved, adjusted, errors[] }`; los errores son por celda, el resto se guarda. |
+| GET 🔒👑 Admin | `/academic/grades/template?modality&regionId?&plan?&term` | Plantilla Excel del grupo (base64 + nombre de archivo). Incluye una hoja oculta `_contexto` (periodo, grupo, plan, materias) para validar la importación. |
+| POST 🔒👑 Admin | `/academic/grades/import/preview?modality&regionId?&plan?&term` | `multipart/form-data` (`file`). Paso 1 de 2: NO guarda nada; devuelve por fila/celda el valor actual, el nuevo, si se ajustará a 7 y los avisos. Celda vacía = sin cambio. Rechaza archivos que no sean la plantilla del sistema o de otro grupo/plan/periodo (una plantilla anterior a ADR-026, sin plan, se toma como Presencial = Semestral / Virtual = Cuatrimestral). El paso 2 es el mismo `PUT /academic/grades/matrix` con las entradas confirmadas. |
 | GET 🔒👑 Admin | `/academic/promotion/preview?modality&regionId?&plan?&term` | Vista previa de "Promover" (`regionId` vacío = todas las regiones de la modalidad; solo alumnos del `plan` indicado, Cuatrimestral por defecto): alumnos, materias sin calificar que quedarán como "No presentó" (RN-27) y quién egresa. |
 | POST 🔒👑 Admin | `/academic/promotion` | `{ modality, regionId?, plan?, term }`. RN-27/RN-29/RN-32: por alumno, completa las materias sin calificación con 7.0 + `notPresented`, congela la `TermReportCard` (folio único), sube un término o marca egresado si era el último, e inscribe las materias del siguiente término. Reanudable: un alumno ya congelado en ese término se omite. |
-| GET 🔒👑 Admin | `/academic/report-cards/bulk/pdf?modality&regionId?&plan?&term` | Un solo PDF con las boletas congeladas del grupo/plan/término (una por página). |
+| GET 🔒👑 Admin | `/academic/report-cards/bulk/pdf?modality&regionId?&plan?&term` | ADR-029 — Un solo PDF con las boletas del grupo/plan/término (una por página): las congeladas del término + las **emitidas** (folio `ITS-B-…` + QR, registradas como `IssuedDocument`) de los alumnos con **todas** sus calificaciones. Los incompletos se omiten. 409 `ReportCard.NoneComplete` si no queda ninguna (el mensaje dice cuántos tienen pendientes). |
+| GET 🔒👑 Admin | `/academic/students/{studentId}/report-card/pdf?term&plan?` | ADR-029 — «Descargar boleta» de Calificaciones: la congelada si ese término ya se promovió; si no, se **emite** con folio + QR (`IssuedDocument`, verificable; no crea `TermReportCard`) solo si todas las materias tienen calificación. 409 `ReportCard.Incomplete` ("Faltan N calificaciones: …"), `ReportCard.NotInTerm` o `ReportCard.StudentWithoutRegion`. |
 | POST 🔒👑 Admin | `/academic/report-cards/{id}/corrections` | `{ subjectId, grade, reason }`. RN-29: única forma de cambiar una boleta congelada; registra la corrección (antes/después, motivo, usuario, fecha) y sube `revision`. |
 
 Eliminados en el rediseño (ADR-021/ADR-022): `GET /academic/offerings/{id}/enrollments`, `PUT /academic/offerings/{id}/enrollments/{studentId}/grade`, `PUT /academic/offerings/{id}/enrollments/grades`, `GET|POST /academic/grades/import[/template]` (formato anterior), `GET /academic/grading-roster`, `GET /academic/students/{studentId}/offerings`, `POST /academic/students/{studentId}/ensure-offerings`, `PUT /academic/offerings/students/{studentId}/grades`, `GET|POST /academic/students/{studentId}/grades/import[/template]`, `POST /academic/students/{studentId}/promote` y `POST /academic/students/promote`. `POST /academic/periods` ya no promueve (RN-32): solo abre el periodo y sincroniza inscripciones (RN-31).
@@ -92,7 +94,7 @@ Eliminados en el rediseño (ADR-021/ADR-022): `GET /academic/offerings/{id}/enro
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/public/documents/verify/{folio}` | Público (`.AllowAnonymous()`, ADR-020/ADR-023). Destino del QR (vía la página Angular `/verificar/{folio}`). Devuelve `{ folio, documentType, studentName, description, issuedAtUtc, isValid, revision, note }` — sin calificaciones ni datos de contacto; `note` avisa si la boleta es una captura histórica (RN-33) o fue corregida. 404 si el folio no existe. |
+| GET | `/public/documents/verify/{folio}` | Público (`.AllowAnonymous()`, ADR-020/ADR-023). Destino del QR (vía la página Angular `/verificar/{folio}`). Devuelve `{ folio, documentType, studentName, matricula, description, issuedAtUtc, isValid, revision, note }` — sin calificaciones ni datos de contacto; `note` avisa si la boleta es una captura histórica (RN-33) o fue corregida. ADR-030: `{folio}` es el código que solo viaja en el QR (ya no se imprime); la página muestra `matricula` y no rotula el código. 404 si el código no existe. |
 
 ## Alumno (`/students/me`) 🔒👑 Student
 
@@ -106,7 +108,7 @@ Eliminados en el rediseño (ADR-021/ADR-022): `GET /academic/offerings/{id}/enro
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/students` | Alta manual: `{ fullName, email, phone, birthDate, regionId, modality, plan, currentTerm }` ⇒ 201. |
+| POST | `/students` | Alta manual: `{ fullName, email, phone, birthDate, regionId, modality, plan, currentTerm }` ⇒ 201. ADR-033: `temporaryPassword` null y sin correo de credenciales mientras el acceso de alumnos esté apagado (igual en la importación por Excel). |
 | POST | `/students/import` | Alta masiva por Excel (multipart `file`). |
 | GET | `/students/import/template` | Plantilla Excel de alta masiva. |
 | GET | `/students/import/{batchId}` | Resultado de un lote de importación. |
@@ -121,7 +123,8 @@ Eliminados en el rediseño (ADR-021/ADR-022): `GET /academic/offerings/{id}/enro
 | GET | `/users?role&regionId&search&page&pageSize` | |
 | POST | `/users` | Alta (staff o alumno fuera del flujo de admisión). |
 | PUT | `/users/{id}` | Actualiza rol/alcance/estatus. |
-| POST | `/users/{id}/reset-password` | Genera contraseña temporal + `mustChangePassword=true`. |
+| PUT | `/users/{id}/profile` | 👑 Admin. `{ fullName, email, phone, newPassword? }`: datos personales y, para el personal, contraseña opcional + correo de aviso. ADR-032: también edita **alumnos** (desde Calificaciones), sin contraseña (400 `AdminUpdateUser.StudentPasswordNotAllowed`) y sin correo. 403 sobre uno mismo, 409 si el correo ya existe. |
+| POST | `/users/{id}/reset-password` | Genera contraseña temporal + `mustChangePassword=true`. ADR-033: 403 `Auth.StudentPortalDisabled` para alumnos mientras el acceso esté apagado. |
 
 ## Pagos (`/payments`) 🔒
 

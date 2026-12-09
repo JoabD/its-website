@@ -1,0 +1,84 @@
+<div class="dialog-backdrop" (click)="close()"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="student-grades-title" (keydown.escape)="close()">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h2 id="student-grades-title" class="text-lg font-semibold text-[var(--shk-color-primary)]">Capturar calificaciones</h2>
+      <p class="text-sm text-slate-600">
+        <strong>{{ student().fullName }}</strong>
+        <span class="text-slate-400"> · {{ student().matricula ?? student().enrollmentNumber }}</span>
+      </p>
+      <p class="text-xs text-slate-400">{{ matrix().termLabel }} · {{ matrix().regionName }} · {{ matrix().periodName }}</p>
+    </div>
+    <button type="button" class="text-slate-400 hover:text-slate-600" aria-label="Cerrar" (click)="close()">✕</button>
+  </div>
+
+  <p class="mt-3 text-xs text-slate-500">De 0.0 a 10.0 con un decimal. Menos de 7 se registra como 7.0. Vacío = sin cambio.</p>
+
+  <form class="mt-3" (submit)="$event.preventDefault(); save()">
+    <ul class="fields">
+      @for (field of fields(); track field.subjectId; let i = $index) {
+        <li class="field" [class.changed]="field.changed" [class.invalid]="field.error">
+          <label [for]="'grade-' + field.subjectId">
+            <span class="subject">{{ field.name }}</span>
+            <span class="code">{{ field.code }}</span>
+          </label>
+          <div class="value">
+            @if (i === 0) {
+              <input
+                #firstInput
+                [id]="'grade-' + field.subjectId"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="4"
+                placeholder="Pend."
+                [value]="field.text"
+                [attr.aria-invalid]="!!field.error"
+                (input)="onInput(field.subjectId, $event)"
+                (focus)="selectAll($event)"
+              />
+            } @else {
+              <input
+                [id]="'grade-' + field.subjectId"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                maxlength="4"
+                placeholder="Pend."
+                [value]="field.text"
+                [attr.aria-invalid]="!!field.error"
+                (input)="onInput(field.subjectId, $event)"
+                (focus)="selectAll($event)"
+              />
+            }
+            @if (field.notPresented) {
+              <span class="marker np">NP</span>
+            } @else if (field.adjusted && !field.error) {
+              <span class="marker adj">aj.</span>
+            }
+          </div>
+          @if (field.error || field.hint) {
+            <p class="note" [class.error]="field.error">{{ field.error ?? field.hint }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="footer mt-4">
+      <div class="text-sm text-slate-600">
+        Promedio <strong class="text-[var(--shk-color-primary)]">{{ format(average().value) }}</strong>
+        <span class="text-xs text-slate-400">({{ average().count }}/{{ fields().length }})</span>
+      </div>
+      <div class="flex gap-2">
+        <shk-button variant="secondary" type="button" (click)="close()">Cancelar</shk-button>
+        <shk-button variant="primary" type="submit" [loading]="saving()" [disabled]="entries().length === 0 || invalidCount() > 0">
+          Guardar{{ entries().length > 0 ? ' (' + entries().length + ')' : '' }}
+        </shk-button>
+      </div>
+    </div>
+
+    @if (error()) {
+      <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ error() }}</p>
+    }
+  </form>
+</div>

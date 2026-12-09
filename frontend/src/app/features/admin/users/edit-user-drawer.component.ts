@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
@@ -18,6 +18,9 @@ import { SwipeToCloseDirective } from '../../../shared/gestures/swipe-to-close.d
  *
  * Al guardar, el backend (AdminUpdateUserCommandHandler) siempre notifica por correo al usuario con
  * su información actualizada, incluyendo la contraseña en texto plano solo si de verdad se cambió.
+ *
+ * ADR-032: para ALUMNOS (se abre desde Calificaciones → «Editar alumno») no hay sección de
+ * contraseña ni correo de aviso — los alumnos no tienen acceso al sistema por ahora.
  */
 @Component({
   selector: 'shk-edit-user-drawer',
@@ -42,6 +45,8 @@ export class EditUserDrawerComponent {
   protected readonly email = signal('');
   protected readonly phone = signal('');
   protected readonly newPassword = signal('');
+  /** ADR-032: los alumnos no tienen usuario por ahora, así que no se les asigna contraseña. */
+  protected readonly isStudent = computed(() => this.user()?.role === 'Student');
 
   private lastFocusedElement: HTMLElement | null = null;
 
@@ -78,7 +83,7 @@ export class EditUserDrawerComponent {
       return;
     }
 
-    const password = this.newPassword().trim();
+    const password = this.isStudent() ? '' : this.newPassword().trim();
     if (password && password.length < 8) {
       this.error.set('La nueva contraseña debe tener al menos 8 caracteres.');
       return;
@@ -104,7 +109,7 @@ export class EditUserDrawerComponent {
           this.error.set(result.error?.error?.detail ?? 'No se pudo guardar el usuario.');
           return;
         }
-        this.toast.success('Usuario actualizado — se le notificó por correo.');
+        this.toast.success(this.isStudent() ? 'Alumno actualizado.' : 'Usuario actualizado — se le notificó por correo.');
         this.updated.emit();
         this.close.emit();
       });

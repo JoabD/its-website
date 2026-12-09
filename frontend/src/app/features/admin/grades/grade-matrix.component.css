@@ -42,8 +42,8 @@
 }
 
 .student-col {
-  min-width: 15rem;
-  padding: 0.45rem 0.75rem;
+  min-width: 17rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.75rem;
 }
 
 .student-name {
@@ -81,44 +81,173 @@
   border-bottom: 1px solid rgb(241 245 249);
 }
 
+.student-row:hover th,
+.student-row:hover td {
+  background: rgb(246 242 231);
+}
+
 .cell {
   position: relative;
-  padding: 0.2rem 0.3rem;
+  padding: 0.55rem 0.3rem;
   text-align: center;
 }
 
-.cell input {
-  width: 4.25rem;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 0.35rem 0.25rem;
-  text-align: center;
+.grade {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: rgb(30 41 59);
+}
+
+.cell.pending .grade,
+.grade-pending {
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: italic;
+  color: rgb(148 163 184);
+}
+
+/* Acciones por renglón estilo Gmail (ADR-027/ADR-028): una "píldora" flotante con sombra suave que
+   aparece con un fundido corto al pasar el mouse o con el foco del teclado; siempre visible en táctil. */
+.student-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+}
+
+.row-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.97);
+  border: 1px solid rgb(26 39 68 / 0.08);
+  box-shadow:
+    0 1px 2px rgb(26 39 68 / 0.06),
+    0 6px 16px -4px rgb(26 39 68 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.4rem, -50%);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.student-row:hover .row-actions,
+.student-row:focus-within .row-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none) {
+  .row-actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-actions {
+    transition: none;
+  }
+}
+
+.row-action {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  color: #1a2744;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.row-action svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row-action:hover {
+  background: rgb(200 162 80 / 0.16);
+  color: #8a6a24;
+}
+
+.row-action:focus-visible {
   outline: none;
+  background: rgb(200 162 80 / 0.16);
+  color: #8a6a24;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px #c8a250;
 }
 
-.cell input:hover {
-  border-color: rgb(203 213 225);
+.row-action.danger:hover,
+.row-action.danger:focus-visible {
+  background: rgb(176 58 46 / 0.09);
+  color: #a8443a;
 }
 
-.cell input:focus {
-  border-color: var(--shk-color-primary);
-  background: white;
-  box-shadow: 0 0 0 3px rgb(26 39 68 / 0.12);
+.row-action.danger:focus-visible {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px rgb(168 68 58 / 0.55);
 }
 
-.cell.dirty input {
-  background: rgb(254 249 195);
-  border-color: rgb(234 179 8 / 0.5);
+.row-action.busy {
+  cursor: progress;
 }
 
-.cell.invalid input {
-  background: rgb(254 226 226);
-  border-color: rgb(239 68 68);
-  color: rgb(185 28 28);
+.divider {
+  width: 1px;
+  height: 1.1rem;
+  margin: 0 0.15rem;
+  background: rgb(26 39 68 / 0.12);
+}
+
+/* «Descargar boleta» no disponible (faltan calificaciones): atenuado, sin acento al pasar el mouse;
+   se usa aria-disabled en lugar de disabled para que el tooltip siga explicando qué falta. */
+.row-action.unavailable {
+  color: rgb(26 39 68 / 0.3);
+  cursor: not-allowed;
+}
+
+.row-action.unavailable:hover {
+  background: rgb(26 39 68 / 0.05);
+  color: rgb(26 39 68 / 0.35);
+}
+
+.spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 2px solid rgb(200 162 80 / 0.3);
+  border-top-color: #c8a250;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .marker {
@@ -175,25 +304,59 @@
   color: rgb(100 116 139);
 }
 
+.legend-hint {
+  color: rgb(148 163 184);
+}
+
 .legend > span {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
 }
 
-.swatch {
-  display: inline-block;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 0.25rem;
-}
+/* ---------- Celular (ADR-035) ----------
+   La columna fija del alumno se angosta y sus acciones bajan debajo del nombre, para que se vean
+   al menos dos o tres materias a la vez; la matriz se desplaza de lado con la columna fija. */
+@media (max-width: 639.98px) {
+  .student-col {
+    min-width: 0;
+    width: 10.5rem;
+    max-width: 10.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+  }
 
-.swatch.dirty {
-  background: rgb(254 249 195);
-  border: 1px solid rgb(234 179 8 / 0.5);
-}
+  .student-cell {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
 
-.swatch.invalid {
-  background: rgb(254 226 226);
-  border: 1px solid rgb(239 68 68);
+  .student-name {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .row-actions {
+    position: static;
+    align-self: flex-start;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0.1rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .row-action {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .row-divider {
+    display: none;
+  }
 }
