@@ -1,9 +1,3 @@
-.shk-field {
-  border-radius: 0.5rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  width: 100%;
+.notice {
+  border-left: 3px solid var(--shk-color-accent);
 }
-.shk-field:focus { outline: none; border-color: var(--shk-color-accent); }

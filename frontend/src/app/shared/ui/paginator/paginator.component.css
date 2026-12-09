@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: rgb(100 116 139);
+}
+
+.pager-range,
+.pager-page {
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(226 232 240);
+  background: #fff;
+  padding: 0.3rem 0.9rem;
+  font-weight: 600;
+  color: rgb(51 65 85);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.pager-btn:hover:not(:disabled),
+.pager-btn:focus-visible {
+  outline: none;
+  border-color: var(--shk-color-accent);
+  color: var(--shk-color-primary);
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

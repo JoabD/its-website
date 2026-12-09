@@ -4,14 +4,13 @@ import { of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { AuthStore } from '../../../core/auth/auth.store';
-import { CardComponent } from '../../../shared/ui/card/card.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 
 /** RN-23: el alumno puede actualizar datos de contacto propios; matrícula/rol/estatus son de solo lectura aquí. */
 @Component({
   selector: 'shk-my-profile',
-  imports: [ReactiveFormsModule, CardComponent, ButtonComponent],
+  imports: [ReactiveFormsModule, ButtonComponent],
   templateUrl: './my-profile.component.html',
   styleUrl: './my-profile.component.css',
 })

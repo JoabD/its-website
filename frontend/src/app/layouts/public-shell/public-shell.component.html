@@ -29,8 +29,8 @@
 
     <div id="menu-acceder">
       @if (auth.isAuthenticated()) {
-        <a routerLink="/admin" id="btn-acceder" class="btn-acceder-panel">
-          <span class="avatar-mini">{{ initials() }}</span> Ir al panel
+        <a routerLink="/admin" id="btn-acceder" class="btn-acceder-panel" aria-label="Ir al panel">
+          <span class="avatar-mini">{{ initials() }}</span> <span class="btn-label">Ir al panel</span>
         </a>
       } @else {
         <a href="javascript:void(0)" id="btn-acceder" (click)="openLogin()">Acceder</a>

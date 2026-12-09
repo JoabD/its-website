@@ -90,6 +90,8 @@ export interface StudentCourseRow {
   readonly periodCode: string;
   /** null = sin calificar; NUNCA undefined ni 0 como "vacío" (spec técnico §6.2). */
   readonly grade: number | null;
+  /** RN-27: 7 automático por no presentar la materia. */
+  readonly notPresented: boolean;
 }
 
 export interface ApiError {

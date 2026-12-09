@@ -14,7 +14,10 @@
           <td class="py-2">{{ course.periodCode }}</td>
           <td class="py-2">
             @if (course.grade !== null) {
-              <shk-badge [tone]="course.grade >= 6 ? 'success' : 'danger'">{{ course.grade }}</shk-badge>
+              <span class="font-semibold text-slate-800">{{ grade(course.grade) }}</span>
+              @if (course.notPresented) {
+                <span class="ml-1 text-xs text-slate-400" title="El alumno no presentó esta materia.">No presentó</span>
+              }
             } @else {
               <shk-badge tone="neutral">Sin calificar</shk-badge>
             }

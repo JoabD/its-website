@@ -8,8 +8,8 @@ using Shekinah.Domain.SharedKernel;
 namespace Shekinah.Application.Kardex.SendKardexEmail;
 
 /// <summary>
-/// Plan de control escolar, fase 8: "Enviar por correo" del Kardex, con el PDF adjunto desde el
-/// arranque (confirmado por el usuario). El alumno solo puede enviarse el suyo a su propio correo
+/// Plan de control escolar, fase 8: "Enviar por correo" del Kardex, con el PDF adjunto. Desde ADR-021
+/// (RN-30) adjunta el Kardex oficial si ya procede, o la constancia de estudios si todavía no. El alumno solo puede enviarse el suyo a su propio correo
 /// (autoservicio, sin Cc — regla de correos personales); Administrator/RegionalCoordinator/
 /// RegionalSecretary pueden además indicar un correo distinto (p. ej. para reenviarlo a un tercero
 /// al consultar el de un alumno de su alcance).
@@ -29,13 +29,14 @@ public sealed class SendKardexEmailCommandValidator : AbstractValidator<SendKard
 
 public sealed class SendKardexEmailCommandHandler(
     Domain.Identity.IUserRepository users, Domain.Academics.ICourseOfferingRepository offerings,
-    IRegionScopeResolver regionScope, ICurrentUser currentUser, IKardexPdfGenerator pdfGenerator,
-    IEmailSender emailSender, IClock clock)
+    Domain.Academics.ReportCards.ITermReportCardRepository reportCards, Domain.Academics.ReportCards.IIssuedDocumentRepository issued,
+    Domain.Academics.IAcademicPeriodRepository periods, IRegionScopeResolver regionScope, ICurrentUser currentUser,
+    IAcademicDocumentPdfGenerator pdfGenerator, IEmailSender emailSender, IClock clock)
     : ICommandHandler<SendKardexEmailCommand, SendKardexEmailResponse>
 {
     public async Task<Result<SendKardexEmailResponse>> HandleAsync(SendKardexEmailCommand command, CancellationToken ct)
     {
-        var studentResult = await KardexAggregator.ResolveAuthorizedStudentAsync(command.StudentId, users, regionScope, currentUser, ct);
+        var studentResult = await StudentAccess.ResolveAsync(command.StudentId, users, regionScope, currentUser, ct);
         if (studentResult.IsFailure)
         {
             return Result.Failure<SendKardexEmailResponse>(studentResult.Error);
@@ -63,29 +64,38 @@ public sealed class SendKardexEmailCommandHandler(
             recipient = command.OverrideEmail.Trim();
         }
 
-        var (subjects, average) = await KardexAggregator.BuildSubjectsAsync(student, offerings, ct);
+        // RN-30 (ADR-021): si ya procede el Kardex oficial se envía ese; si no, la constancia de estudios.
+        var record = await AcademicRecordBuilder.BuildAsync(student, reportCards, offerings, ct);
+        var documentName = record.OfficialKardexAvailable ? "Kardex académico" : "constancia de estudios";
+        Result<DocumentFile> documentResult;
+        if (record.OfficialKardexAvailable)
+        {
+            documentResult = await Documents.AcademicDocumentIssuer.IssueKardexAsync(record, issued, pdfGenerator, currentUser, clock, ct);
+        }
+        else
+        {
+            var period = await periods.GetActiveAsync(ct);
+            documentResult = await Documents.AcademicDocumentIssuer.IssueCertificateAsync(record, period?.Name, issued, pdfGenerator, currentUser, clock, ct);
+        }
 
-        var pdfModel = new KardexPdfModel(
-            student.EnrollmentNumber.Value.ToString(), student.Profile.FullName.FullName, student.Profile.Email?.Value ?? "Sin correo registrado",
-            student.Region?.Name, student.Modality?.ToString(), student.Academic?.CurrentTerm.Value,
-            student.Academic?.EnrolledAtUtc ?? student.CreatedAtUtc, student.Academic?.IsGraduated ?? false,
-            average, subjects.Select(s => new KardexPdfSubjectRow(s.SubjectName, s.TermNumber, s.Grade, s.Status, s.PeriodCode)).ToList(),
-            clock.UtcNow);
+        if (documentResult.IsFailure)
+        {
+            return Result.Failure<SendKardexEmailResponse>(documentResult.Error);
+        }
 
-        var pdfBytes = pdfGenerator.Generate(pdfModel);
-        var fileName = $"Kardex-{student.EnrollmentNumber.Value}.pdf";
+        var document = documentResult.Value;
 
         var bodyHtml = $"""
             <p>Hola {WebUtility.HtmlEncode(student.Profile.FullName.FullName)},</p>
-            <p>Adjunto encontrarás tu Kardex académico generado el {clock.UtcNow:dd/MM/yyyy HH:mm}.</p>
+            <p>Adjunto encontrarás tu {documentName} (emisión: {clock.UtcNow:dd/MM/yyyy HH:mm} UTC).</p>
             <p style="color:#8994a8;font-size:12px;">Instituto Teológico Shekinah — panel de control escolar.</p>
             """;
 
         // Correo personal del alumno: sin Cc administrativo, igual que el resto de correos
         // individuales del sistema (credenciales, avisos de morosidad, ficha de inscripción).
         await emailSender.SendAsync(
-            recipient, "Tu Kardex académico — Instituto Teológico Shekinah", bodyHtml, ct,
-            attachments: [new EmailAttachment(fileName, "application/pdf", pdfBytes)]);
+            recipient, $"Tu {documentName} — Instituto Teológico Shekinah", bodyHtml, ct,
+            attachments: [new EmailAttachment(document.FileName, document.ContentType, document.Content)]);
 
         return Result.Success(new SendKardexEmailResponse(recipient));
     }

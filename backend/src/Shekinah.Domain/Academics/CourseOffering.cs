@@ -33,6 +33,10 @@ public sealed class Enrollment
 
     public string? GradedByUserId { get; private set; }
 
+    /// <summary>RN-27: true si al promover la materia no tenía calificación y se registró como 7
+    /// automáticamente. Los documentos muestran la nota marginal "El alumno no presentó esta materia."</summary>
+    public bool NotPresented { get; private set; }
+
     public DateTime EnrolledAtUtc { get; private set; }
 
     public EnrollmentStatus Status { get; private set; }
@@ -43,8 +47,9 @@ public sealed class Enrollment
     /// <summary>Reconstrucción desde Infrastructure (mapeo Mongo) o desde el migrador.</summary>
     public static Enrollment Rehydrate(
         string studentId, int enrollmentNumber, string studentName, TermNumber termAtEnrollment, Grade? grade,
-        DateTime? gradedAtUtc, string? gradedByUserId, DateTime enrolledAtUtc, EnrollmentStatus status) => new()
+        DateTime? gradedAtUtc, string? gradedByUserId, DateTime enrolledAtUtc, EnrollmentStatus status, bool notPresented = false) => new()
     {
+        NotPresented = notPresented,
         StudentId = studentId,
         EnrollmentNumber = enrollmentNumber,
         StudentName = studentName,
@@ -66,7 +71,23 @@ public sealed class Enrollment
         Grade = grade;
         GradedAtUtc = clock.UtcNow;
         GradedByUserId = gradedByUserId;
+        NotPresented = false;
         return Result.Success();
+    }
+
+    /// <summary>RN-27: solo aplica a una materia todavía sin calificación; si ya tiene, no hace nada.</summary>
+    internal bool MarkNotPresented(string gradedByUserId, IClock clock)
+    {
+        if (Status != EnrollmentStatus.Active || Grade is not null)
+        {
+            return false;
+        }
+
+        Grade = SharedKernel.Grade.NotPresentedDefault();
+        GradedAtUtc = clock.UtcNow;
+        GradedByUserId = gradedByUserId;
+        NotPresented = true;
+        return true;
     }
 }
 
@@ -168,7 +189,7 @@ public sealed class CourseOffering : AggregateRoot<string>
         return Result.Success();
     }
 
-    /// <summary>RN-16: solo el profesor dueño de la oferta o un administrador (verificado en Application).</summary>
+    /// <summary>RN-16: solo un Administrador califica (ADR-022; verificado en Application vía [RequireRole]).</summary>
     public Result RecordGrade(string studentId, Grade grade, string gradedByUserId, IClock clock)
     {
         var enrollment = _enrollments.FirstOrDefault(e => e.StudentId == studentId);
@@ -184,6 +205,48 @@ public sealed class CourseOffering : AggregateRoot<string>
         }
 
         return result;
+    }
+
+    /// <summary>RN-27: al promover, una materia sin calificación se registra como 7 + "no presentó".
+    /// Devuelve true si efectivamente se marcó (false si ya tenía calificación).</summary>
+    public Result<bool> MarkNotPresented(string studentId, string gradedByUserId, IClock clock)
+    {
+        var enrollment = _enrollments.FirstOrDefault(e => e.StudentId == studentId);
+        if (enrollment is null)
+        {
+            return Result.Failure<bool>(Error.NotFound("CourseOffering.EnrollmentNotFound", "El alumno no está inscrito en esta oferta."));
+        }
+
+        var marked = enrollment.MarkNotPresented(gradedByUserId, clock);
+        if (marked)
+        {
+            Raise(new GradeRecorded(Guid.NewGuid(), clock.UtcNow, Id, studentId, enrollment.Grade!.Value, gradedByUserId));
+        }
+
+        return Result.Success(marked);
+    }
+
+    /// <summary>
+    /// RN-34 (ADR-024): al cambiar el plan de un alumno se le retira de las materias del plan anterior
+    /// — solo si aún no tienen calificación (una inscripción calificada es historial y se conserva).
+    /// Devuelve true si se retiró, false si no estaba inscrito.
+    /// </summary>
+    public Result<bool> RemoveUngradedEnrollment(string studentId)
+    {
+        var enrollment = _enrollments.FirstOrDefault(e => e.StudentId == studentId);
+        if (enrollment is null)
+        {
+            return Result.Success(false);
+        }
+
+        if (enrollment.Grade is not null)
+        {
+            return Result.Failure<bool>(Error.Conflict(
+                "CourseOffering.EnrollmentGraded", "La inscripción ya tiene calificación; se conserva como historial."));
+        }
+
+        _enrollments.Remove(enrollment);
+        return Result.Success(true);
     }
 
     public bool ApproachingEmbeddedLimit => _enrollments.Count >= EmbeddedEnrollmentSoftLimit;

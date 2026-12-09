@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -6,7 +6,10 @@ import { catchError } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { PagedResultDto, UserListItemDto } from '../../../api/schema';
 import { AuthStore } from '../../../core/auth/auth.store';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { FormsModule } from '@angular/forms';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
+import { StudentRowView, toStudentRowView } from '../students/students-view';
 import { KardexViewComponent } from './kardex-view.component';
 
 /**
@@ -18,11 +21,12 @@ import { KardexViewComponent } from './kardex-view.component';
  * asignan/corrigen calificaciones por cuatrimestre/semestre que pidió el cliente — antes solo
  * tenía su propio buscador, sin relación con "Alumnos"; ahora también se puede llegar aquí
  * directamente desde el botón "Calificaciones" de cada fila en Alumnos (?studentId=...), y para
- * Administrator el Kardex se abre en modo editable (ver KardexViewComponent.canEdit).
+ * Administrator el Kardex se abre en modo editable (ADR-021: solo correcciones con motivo sobre
+ * boletas congeladas; la captura normal vive en Calificaciones).
  */
 @Component({
   selector: 'shk-kardex-admin',
-  imports: [CardComponent, KardexViewComponent],
+  imports: [FormsModule, PaginatorComponent, KardexViewComponent],
   templateUrl: './kardex-admin.component.html',
   styleUrl: './kardex-admin.component.css',
 })
@@ -57,9 +61,26 @@ export class KardexAdminComponent {
     this.searchText.set(value);
   }
 
-  protected students(): UserListItemDto[] {
+  /** ADR-034: lista completa (10 por página) filtrada por nombre, matrícula o correo. */
+  protected readonly students = computed<StudentRowView[]>(() => {
     const text = this.searchText().trim().toLowerCase();
-    const items = this.allStudents().items;
-    return text.length > 1 ? items.filter((s) => s.fullName.toLowerCase().includes(text)) : [];
-  }
+    return this.allStudents()
+      .items.filter(
+        (s) =>
+          !text ||
+          s.fullName.toLowerCase().includes(text) ||
+          (s.matricula ?? '').toLowerCase().includes(text) ||
+          String(s.enrollmentNumber).includes(text) ||
+          (s.email ?? '').toLowerCase().includes(text),
+      )
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'))
+      .map(toStudentRowView);
+  });
+
+  protected readonly pager = createPager(() => this.students(), () => this.searchText());
+
+  protected readonly selectedStudent = computed(() => {
+    const id = this.selectedStudentId();
+    return id ? (this.allStudents().items.find((s) => s.id === id) ?? null) : null;
+  });
 }

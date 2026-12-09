@@ -11,9 +11,13 @@ import {
   RegionListItemDto,
   StudentPaymentRowDto,
 } from '../../../api/schema';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { FormsModule } from '@angular/forms';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { TooltipDirective } from '../../../shared/ui/tooltip/tooltip.directive';
+import { FilterToggleComponent } from '../../../shared/ui/filter-toggle/filter-toggle.component';
+import { PaginatorComponent } from '../../../shared/ui/paginator/paginator.component';
+import { createPager } from '../../../shared/ui/paginator/pager';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
-import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { PaymentDetailDrawerComponent } from './payment-detail-drawer.component';
 
@@ -48,7 +52,7 @@ function formatMonthCode(monthCode: string): string {
  */
 @Component({
   selector: 'shk-payments',
-  imports: [CardComponent, ButtonComponent, BadgeComponent, DecimalPipe, PaymentDetailDrawerComponent],
+  imports: [ButtonComponent, FormsModule, IconComponent, TooltipDirective, PaginatorComponent, FilterToggleComponent, DecimalPipe, PaymentDetailDrawerComponent],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.css',
 })
@@ -61,6 +65,8 @@ export class PaymentsComponent {
 
   protected readonly searchText = signal('');
   protected readonly regionFilter = signal<string | null>(null);
+  protected readonly filtersOpen = signal(false);
+  protected readonly balanceFilter = signal<'paid' | 'due' | null>(null);
   protected readonly selectedMonth = signal<string | null>(null);
 
   /** Alumno cuyo drawer de detalle está abierto (por id, no por referencia — así el drawer siempre
@@ -123,9 +129,17 @@ export class PaymentsComponent {
     return items.filter((row) => {
       const matchesSearch = !search || row.studentName.toLowerCase().includes(search) || String(row.enrollmentNumber).includes(search);
       const matchesRegion = !region || this.regions().find((r) => r.id === region)?.name === row.regionName;
-      return matchesSearch && matchesRegion;
-    });
+      const balance = this.balanceFilter();
+      const matchesBalance = !balance || (balance === 'paid' ? row.monthsDue.length === 0 : row.monthsDue.length > 0);
+      return matchesSearch && matchesRegion && matchesBalance;
+    }).sort((a, b) => a.studentName.localeCompare(b.studentName, 'es'));
   });
+
+  /** ADR-034: 10 por página; vuelve a la 1 al cambiar búsqueda o filtros. */
+  protected readonly pager = createPager(
+    () => this.filteredRows(),
+    () => [this.searchText(), this.regionFilter(), this.balanceFilter()],
+  );
 
   /** Fila fresca (de `matrix()`, no una copia) del alumno seleccionado — null si no hay ninguno abierto. */
   protected readonly selectedStudent = computed<StudentPaymentRowDto | null>(() => {

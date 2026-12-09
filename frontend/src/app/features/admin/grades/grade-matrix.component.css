@@ -1,0 +1,362 @@
+.matrix-wrap {
+  overflow: auto;
+  max-height: 70vh;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(226 232 240);
+  background: white;
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--shk-color-primary);
+  color: white;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 2px solid #c8a250;
+  vertical-align: bottom;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: white;
+  text-align: left;
+  box-shadow: 1px 0 0 rgb(226 232 240);
+}
+
+.matrix thead th.sticky-col {
+  z-index: 3;
+  background: var(--shk-color-primary);
+}
+
+.student-col {
+  min-width: 17rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.75rem;
+}
+
+.student-name {
+  font-weight: 600;
+  color: rgb(30 41 59);
+}
+
+.student-meta {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: rgb(148 163 184);
+}
+
+.subject-col {
+  min-width: 6.5rem;
+  max-width: 9rem;
+}
+
+.subject-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.matrix tbody tr:nth-child(even) td,
+.matrix tbody tr:nth-child(even) th {
+  background: rgb(251 248 241);
+}
+
+.matrix tbody td,
+.matrix tbody th {
+  border-bottom: 1px solid rgb(241 245 249);
+}
+
+.student-row:hover th,
+.student-row:hover td {
+  background: rgb(246 242 231);
+}
+
+.cell {
+  position: relative;
+  padding: 0.55rem 0.3rem;
+  text-align: center;
+}
+
+.grade {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: rgb(30 41 59);
+}
+
+.cell.pending .grade,
+.grade-pending {
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: italic;
+  color: rgb(148 163 184);
+}
+
+/* Acciones por renglón estilo Gmail (ADR-027/ADR-028): una "píldora" flotante con sombra suave que
+   aparece con un fundido corto al pasar el mouse o con el foco del teclado; siempre visible en táctil. */
+.student-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+}
+
+.row-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.97);
+  border: 1px solid rgb(26 39 68 / 0.08);
+  box-shadow:
+    0 1px 2px rgb(26 39 68 / 0.06),
+    0 6px 16px -4px rgb(26 39 68 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.4rem, -50%);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.student-row:hover .row-actions,
+.student-row:focus-within .row-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+@media (hover: none) {
+  .row-actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-actions {
+    transition: none;
+  }
+}
+
+.row-action {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  color: #1a2744;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.row-action svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row-action:hover {
+  background: rgb(200 162 80 / 0.16);
+  color: #8a6a24;
+}
+
+.row-action:focus-visible {
+  outline: none;
+  background: rgb(200 162 80 / 0.16);
+  color: #8a6a24;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px #c8a250;
+}
+
+.row-action.danger:hover,
+.row-action.danger:focus-visible {
+  background: rgb(176 58 46 / 0.09);
+  color: #a8443a;
+}
+
+.row-action.danger:focus-visible {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px rgb(168 68 58 / 0.55);
+}
+
+.row-action.busy {
+  cursor: progress;
+}
+
+.divider {
+  width: 1px;
+  height: 1.1rem;
+  margin: 0 0.15rem;
+  background: rgb(26 39 68 / 0.12);
+}
+
+/* «Descargar boleta» no disponible (faltan calificaciones): atenuado, sin acento al pasar el mouse;
+   se usa aria-disabled en lugar de disabled para que el tooltip siga explicando qué falta. */
+.row-action.unavailable {
+  color: rgb(26 39 68 / 0.3);
+  cursor: not-allowed;
+}
+
+.row-action.unavailable:hover {
+  background: rgb(26 39 68 / 0.05);
+  color: rgb(26 39 68 / 0.35);
+}
+
+.spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 2px solid rgb(200 162 80 / 0.3);
+  border-top-color: #c8a250;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.marker {
+  display: inline-block;
+  border-radius: 0.3rem;
+  padding: 0 0.25rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.cell .marker {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.15rem;
+  line-height: 1rem;
+}
+
+.marker.adj {
+  background: rgb(200 162 80 / 0.18);
+  color: rgb(146 104 20);
+}
+
+.marker.np {
+  background: rgb(226 232 240);
+  color: rgb(71 85 105);
+}
+
+.avg-col {
+  min-width: 5.5rem;
+  padding: 0.45rem 0.75rem;
+  text-align: center;
+}
+
+.avg {
+  display: block;
+  font-weight: 700;
+  color: var(--shk-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.avg-count {
+  font-size: 0.7rem;
+  color: rgb(148 163 184);
+}
+
+.legend {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: rgb(100 116 139);
+}
+
+.legend-hint {
+  color: rgb(148 163 184);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* ---------- Celular (ADR-035) ----------
+   La columna fija del alumno se angosta y sus acciones bajan debajo del nombre, para que se vean
+   al menos dos o tres materias a la vez; la matriz se desplaza de lado con la columna fija. */
+@media (max-width: 639.98px) {
+  .student-col {
+    min-width: 0;
+    width: 10.5rem;
+    max-width: 10.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+  }
+
+  .student-cell {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .student-name {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .row-actions {
+    position: static;
+    align-self: flex-start;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0.1rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .row-action {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .row-divider {
+    display: none;
+  }
+}

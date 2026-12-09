@@ -84,6 +84,12 @@ public sealed class SubjectRepository(MongoContext context) : ISubjectRepository
         return docs.Select(ToDomain).ToList();
     }
 
+    public async Task<IReadOnlyList<Subject>> GetAllAsync(CancellationToken ct)
+    {
+        var docs = await context.Subjects.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync(ct);
+        return docs.Select(ToDomain).ToList();
+    }
+
     public async Task<IReadOnlyList<Subject>> GetByTermAsync(TermNumber termNumber, CancellationToken ct)
     {
         var docs = await context.Subjects.Find(Builders<BsonDocument>.Filter.Eq("termNumber", termNumber.Value)).ToListAsync(ct);
@@ -170,6 +176,13 @@ public sealed class SubjectRepository(MongoContext context) : ISubjectRepository
         if (syllabusDoc.TryGetValue("pdfUrl", out var pdf) && !pdf.IsBsonNull)
         {
             subject.PublishSyllabus(pdf.AsString, new Time.SystemClock());
+        }
+
+        // Antes se ignoraba "isActive" al leer (toda materia volvía como activa); el módulo
+        // "Materias" (ADR-021) desactiva en vez de borrar, así que ahora sí se respeta.
+        if (doc.TryGetValue("isActive", out var active) && active.IsBoolean && !active.AsBoolean)
+        {
+            subject.Deactivate();
         }
 
         return subject;

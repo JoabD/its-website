@@ -30,6 +30,10 @@ public static class DependencyInjection
 
         services.AddScoped<IDispatcher, Dispatcher>();
 
+        // Servicios de aplicación compartidos por varios casos de uso del rediseño de calificaciones (ADR-021).
+        services.AddScoped<Academics.CurriculumEnrollmentService>();
+        services.AddScoped<Academics.Grading.GradeGroupResolver>();
+
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

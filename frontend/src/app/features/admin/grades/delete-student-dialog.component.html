@@ -1,0 +1,48 @@
+<div class="dialog-backdrop" (click)="close()"></div>
+<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-student-title" aria-describedby="delete-student-desc" (keydown.escape)="close()">
+  <div class="flex items-start gap-3">
+    <span class="icon" aria-hidden="true"><i class="bi bi-person-x"></i></span>
+    <div class="min-w-0">
+      <h2 id="delete-student-title" class="text-lg font-semibold text-slate-900">Eliminar alumno</h2>
+      <p class="mt-0.5 text-sm text-slate-700">
+        <strong>{{ student().fullName }}</strong>
+        <span class="text-slate-400"> · {{ student().matricula ?? student().enrollmentNumber }}</span>
+      </p>
+    </div>
+  </div>
+
+  @if (student().alreadyInactive) {
+  <p id="delete-student-desc" class="mt-4 text-sm text-slate-600">
+    El alumno ya está dado de baja. Eliminarlo borra su cuenta de forma definitiva.
+  </p>
+  } @else {
+  <p id="delete-student-desc" class="mt-4 text-sm text-slate-600">
+    Para eliminar a un alumno primero se le da de baja. Al darlo de baja sale de Calificaciones y ya no puede iniciar sesión;
+    se puede reactivar desde <strong>Alumnos</strong>.
+  </p>
+  }
+
+  <label class="permanent mt-4">
+    <input type="checkbox" [checked]="deletePermanently()" (change)="deletePermanently.set($any($event.target).checked)" />
+    <span>
+      <strong>Eliminarlo definitivamente.</strong>
+      Se borra su cuenta; esta acción no se puede deshacer.
+    </span>
+  </label>
+
+  @if (error()) {
+    <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ error() }}</p>
+  }
+
+  <div class="mt-5 flex justify-end gap-2">
+    <shk-button variant="secondary" (click)="close()">Cancelar</shk-button>
+    <shk-button
+      [variant]="deletePermanently() ? 'danger' : 'primary'"
+      [disabled]="student().alreadyInactive === true && !deletePermanently()"
+      [loading]="working()"
+      (click)="confirm()"
+    >
+      {{ student().alreadyInactive ? 'Eliminar definitivamente' : deletePermanently() ? 'Dar de baja y eliminar' : 'Dar de baja' }}
+    </shk-button>
+  </div>
+</div>

@@ -1,3 +1,4 @@
+using Shekinah.Domain.Common;
 using Shekinah.Domain.Billing;
 using Shekinah.Domain.SharedKernel;
 
@@ -80,6 +81,23 @@ public interface INotificationRecipients
     string? AdministrativeCc { get; }
 }
 
+/// <summary>
+/// ADR-033: puerto hacia la bandera <c>Features:StudentPortalEnabled</c> (implementado en
+/// Infrastructure). Mientras esté apagada, los alumnos NO tienen acceso al sistema: al darlos de alta
+/// no se les genera ni envía contraseña, no pueden iniciar sesión ni renovar su sesión, y no se les
+/// puede restablecer la contraseña. Sus datos (matrícula, materias, calificaciones, pagos) no cambian.
+/// </summary>
+public interface IStudentPortalSettings
+{
+    bool StudentPortalEnabled { get; }
+}
+
+/// <summary>ADR-033: mensaje y código únicos para "el acceso de alumnos está apagado".</summary>
+public static class StudentPortal
+{
+    public static readonly Error Disabled = Error.Forbidden("Auth.StudentPortalDisabled", "El acceso de alumnos no está habilitado por ahora.");
+}
+
 public interface IEnrollmentNumberGenerator
 {
     Task<EnrollmentNumber> NextAsync(CancellationToken ct);
@@ -130,22 +148,11 @@ public sealed record StudentImportTemplateRegion(string Name, string Abbreviatio
 /// descargarla). Recibe las regiones activas — con su <see cref="StudentImportTemplateRegion.ModalityScope"/>
 /// — para poder listarlas como referencia y armar los dropdowns de REGION/MODALIDAD en la plantilla
 /// (columna REGION solo acepta nombre o abreviatura de una región activa — ver ImportStudentsCommandHandler;
-/// MODALIDAD queda acotada a las modalidades que esa región realmente ofrece, RN-03).</summary>
-public sealed record GradeImportTemplateStudent(int EnrollmentNumber, string FullName);
-
-/// <summary>Plantilla de importación de calificaciones: cubre TODAS las materias de un
-/// cuatrimestre/semestre puntual, para un plan y una región (ver Kardex/ImportGrades). Cada
-/// materia es una columna; <see cref="Students"/> ya viene prellenado con los alumnos realmente
-/// inscritos en ese grupo (RN: una plantilla vieja no sirve para otro grupo — Kardex fase 2).</summary>
-public sealed record GradeImportTemplateSubject(string SubjectName);
-
+/// MODALIDAD queda acotada a las modalidades que esa región realmente ofrece, RN-03). La plantilla de
+/// calificaciones vive aparte, en <see cref="IGradeWorkbook"/> (ADR-021).</summary>
 public interface ISpreadsheetWriter
 {
     byte[] BuildStudentImportTemplate(IReadOnlyList<StudentImportTemplateRegion> regions);
-
-    byte[] BuildGradeImportTemplate(
-        string periodLabel, string planLabel, int termNumber, string regionName,
-        IReadOnlyList<GradeImportTemplateSubject> subjects, IReadOnlyList<GradeImportTemplateStudent> students);
 }
 
 public interface IPaymentMatrixReader
@@ -157,30 +164,14 @@ public sealed record PaymentMatrixFilter(string PeriodId, string? RegionId, int 
 
 public sealed record StudentPaymentRow(string StudentId, int EnrollmentNumber, string StudentName, string RegionName, string Email, string Phone, IReadOnlyDictionary<string, bool> PaidByMonth, IReadOnlyList<string> MonthsDue);
 
-/// <summary>Fase 8 (Kardex): fila de materia dentro del documento PDF institucional.</summary>
-public sealed record KardexPdfSubjectRow(string SubjectName, int? TermNumber, int? Grade, string Status, string PeriodCode);
-
-/// <summary>Modelo plano que alimenta al generador de PDF (puerto en Application, implementado con
-/// QuestPDF en Infrastructure — el dominio/aplicación no conoce la librería de PDF concreta).</summary>
-public sealed record KardexPdfModel(
-    string FolioOrEnrollment, string StudentFullName, string Email, string? RegionName, string? Modality,
-    int? CurrentTerm, DateTime EnrolledAtUtc, bool IsGraduated, double? AverageGrade,
-    IReadOnlyList<KardexPdfSubjectRow> Subjects, DateTime GeneratedAtUtc);
-
-/// <summary>Puerto hacia el generador de PDF institucional (DIP): Application pide "un PDF de este
-/// Kardex" sin saber si por debajo hay QuestPDF, wkhtmltopdf o cualquier otra librería.</summary>
-public interface IKardexPdfGenerator
-{
-    byte[] Generate(KardexPdfModel model);
-}
-
-/// <summary>Fase 7 (Admisiones): una fila etiqueta/valor de la ficha de inscripción en PDF —
-/// mismo criterio que <see cref="KardexPdfSubjectRow"/>, para no acoplar Application a la forma en
-/// que el dominio de Admisiones modela sus value objects.</summary>
+/// <summary>Fase 7 (Admisiones): una fila etiqueta/valor de la ficha de inscripción en PDF, para no
+/// acoplar Application a la forma en que el dominio de Admisiones modela sus value objects. Los
+/// documentos académicos (boleta, Kardex, constancia) tienen su propio puerto:
+/// <see cref="IAcademicDocumentPdfGenerator"/> (ADR-021/ADR-023).</summary>
 public sealed record AdmissionFichaPdfRow(string Label, string Value);
 
-/// <summary>Modelo plano que alimenta al generador de PDF de la ficha de inscripción (DIP, mismo
-/// patrón que <see cref="KardexPdfModel"/>/<see cref="IKardexPdfGenerator"/>).</summary>
+/// <summary>Modelo plano que alimenta al generador de PDF de la ficha de inscripción (DIP: Application
+/// no conoce la librería de PDF concreta).</summary>
 public sealed record AdmissionFichaPdfModel(
     string Folio, string FullName, string Email, DateTime GeneratedAtUtc, IReadOnlyList<AdmissionFichaPdfRow> Rows);
 

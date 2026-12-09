@@ -26,7 +26,8 @@ public class LoginCommandHandlerTests
             Substitute.For<Abstractions.IPasswordHasher>(),
             Substitute.For<Abstractions.ITokenService>(),
             Substitute.For<IRefreshTokenStore>(),
-            new FixedClock());
+            new FixedClock(),
+            Substitute.For<Abstractions.IStudentPortalSettings>());
 
         var result = await handler.HandleAsync(new LoginCommand("inexistente@example.com", "cualquiera"), CancellationToken.None);
 

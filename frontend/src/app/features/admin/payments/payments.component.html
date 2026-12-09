@@ -1,125 +1,162 @@
-<div class="flex items-center justify-between">
-  <h1 class="text-2xl font-bold text-slate-900">Pagos</h1>
-  <div class="flex gap-2">
-    <shk-button variant="secondary" [loading]="issuing()" (click)="issueNotices()">Emitir avisos</shk-button>
+<header class="shk-page-header">
+  <div>
+    <h1>Pagos</h1>
+    <p>Cobranza del periodo. Haz clic en un alumno (o pasa el mouse y usa «Ver pagos») para verificar sus pagos mes por mes.</p>
   </div>
-</div>
+  <div class="shk-page-actions">
+    <shk-button variant="secondary" [loading]="issuing()" (click)="issueNotices()"><i class="bi bi-envelope-paper"></i> Emitir avisos</shk-button>
+  </div>
+</header>
 
-<p class="mt-2 text-sm text-slate-500">
-  Haz clic en el nombre de un alumno para abrir su detalle y verificar sus pagos mes por mes.
-</p>
-
-<!-- Resumen financiero del mes seleccionado -->
 @if (summary(); as s) {
-  <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-    <shk-card>
-      <p class="text-xs text-slate-500">Cobrado — {{ formatMonth(selectedMonth() ?? '') }}</p>
-      <p class="mt-1 text-xl font-bold text-slate-900">${{ s.collectedTotal | number: '1.0-0' }}</p>
-    </shk-card>
-    <shk-card>
-      <p class="text-xs text-slate-500">Esperado (cuota fija $500)</p>
-      <p class="mt-1 text-xl font-bold text-slate-900">${{ s.expectedTotal | number: '1.0-0' }}</p>
-    </shk-card>
-    <shk-card>
-      <p class="text-xs text-slate-500">% de cobranza</p>
-      <p class="mt-1 text-xl font-bold" [class.text-emerald-600]="s.collectionRatePercent >= 80" [class.text-amber-600]="s.collectionRatePercent < 80">
+  <div class="shk-stats mt-4">
+    <div class="shk-stat">
+      <div class="shk-stat-label">Cobrado</div>
+      <div class="shk-stat-value">${{ s.collectedTotal | number: '1.0-0' }}</div>
+      <div class="shk-stat-hint">{{ formatMonth(selectedMonth() ?? '') }}</div>
+    </div>
+    <div class="shk-stat">
+      <div class="shk-stat-label">Esperado</div>
+      <div class="shk-stat-value">${{ s.expectedTotal | number: '1.0-0' }}</div>
+      <div class="shk-stat-hint">Cuota fija de $500</div>
+    </div>
+    <div class="shk-stat">
+      <div class="shk-stat-label">Cobranza</div>
+      <div class="shk-stat-value" [class.text-emerald-600]="s.collectionRatePercent >= 80" [class.text-amber-600]="s.collectionRatePercent < 80">
         {{ s.collectionRatePercent }}%
-      </p>
-    </shk-card>
-    <shk-card>
-      <p class="text-xs text-slate-500">Alumnos al corriente / total</p>
-      <p class="mt-1 text-xl font-bold text-slate-900">{{ s.paidCount }} / {{ s.activeStudents }}</p>
-    </shk-card>
+      </div>
+      <div class="shk-stat-hint">del monto esperado</div>
+    </div>
+    <div class="shk-stat">
+      <div class="shk-stat-label">Al corriente</div>
+      <div class="shk-stat-value">{{ s.paidCount }} / {{ s.activeStudents }}</div>
+      <div class="shk-stat-hint">alumnos activos</div>
+    </div>
   </div>
 
   @if (s.byRegion.length > 1) {
-    <shk-card class="mt-3 overflow-x-auto">
-      <table class="w-full text-left text-sm">
-        <thead class="text-slate-500">
-          <tr><th class="py-1">Región</th><th class="py-1">Alumnos</th><th class="py-1">Pagados</th><th class="py-1">Esperado</th><th class="py-1">Cobrado</th></tr>
+    <div class="shk-table-wrap scroll-hint mt-3">
+      <table class="shk-table compact">
+        <thead>
+          <tr>
+            <th scope="col">Región</th>
+            <th scope="col" class="num">Alumnos</th>
+            <th scope="col" class="num">Pagados</th>
+            <th scope="col" class="num">Esperado</th>
+            <th scope="col" class="num">Cobrado</th>
+          </tr>
         </thead>
         <tbody>
           @for (row of s.byRegion; track row.regionId) {
-            <tr class="border-t border-slate-100">
-              <td class="py-1">{{ row.regionName }}</td>
-              <td class="py-1">{{ row.activeStudents }}</td>
-              <td class="py-1">{{ row.paidCount }}</td>
-              <td class="py-1">${{ row.expectedTotal | number: '1.0-0' }}</td>
-              <td class="py-1">${{ row.collectedTotal | number: '1.0-0' }}</td>
+            <tr>
+              <td>{{ row.regionName }}</td>
+              <td class="num">{{ row.activeStudents }}</td>
+              <td class="num">{{ row.paidCount }}</td>
+              <td class="num">${{ row.expectedTotal | number: '1.0-0' }}</td>
+              <td class="num">${{ row.collectedTotal | number: '1.0-0' }}</td>
             </tr>
           }
         </tbody>
       </table>
-    </shk-card>
+    </div>
   }
 }
 
-<!-- Filtros -->
-<div class="mt-6 flex flex-wrap gap-3">
-  <input
-    type="search"
-    placeholder="Buscar por nombre o matrícula…"
-    class="shk-field w-64"
-    (input)="searchText.set($any($event.target).value)"
-  />
-  <select class="shk-field" (change)="regionFilter.set($any($event.target).value || null)">
-    <option value="">Todas las regiones</option>
-    @for (region of regions(); track region.id) {
-      <option [value]="region.id">{{ region.name }}</option>
-    }
-  </select>
-  <select class="shk-field" [value]="selectedMonth() ?? ''" (change)="selectedMonth.set($any($event.target).value || null)">
-    @for (month of period()?.allMonthCodes ?? []; track month) {
-      <option [value]="month">{{ formatMonth(month) }}</option>
-    }
-  </select>
+<div class="shk-filterbar collapsible mt-4" role="search" [class.is-open]="filtersOpen()">
+  <shk-filter-toggle [(open)]="filtersOpen" [active]="(regionFilter() ? 1 : 0) + (balanceFilter() ? 1 : 0)" />
+  <label class="keep">
+    <span>Mes</span>
+    <select class="shk-field" aria-label="Mes" [ngModel]="selectedMonth() ?? ''" (ngModelChange)="selectedMonth.set($event || null)">
+      @for (month of period()?.allMonthCodes ?? []; track month) {
+        <option [value]="month">{{ formatMonth(month) }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span>Región</span>
+    <select class="shk-field" aria-label="Región" [ngModel]="regionFilter() ?? ''" (ngModelChange)="regionFilter.set($event || null)">
+      <option value="">Todas las regiones</option>
+      @for (region of regions(); track region.id) {
+        <option [value]="region.id">{{ region.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    <span>Estado</span>
+    <div class="shk-segmented" role="radiogroup" aria-label="Estado de pagos">
+      <button type="button" role="radio" [attr.aria-checked]="balanceFilter() === null" [class.active]="balanceFilter() === null" (click)="balanceFilter.set(null)">Todos</button>
+      <button type="button" role="radio" [attr.aria-checked]="balanceFilter() === 'paid'" [class.active]="balanceFilter() === 'paid'" (click)="balanceFilter.set('paid')">Al corriente</button>
+      <button type="button" role="radio" [attr.aria-checked]="balanceFilter() === 'due'" [class.active]="balanceFilter() === 'due'" (click)="balanceFilter.set('due')">Con adeudo</button>
+    </div>
+  </label>
+  <label class="grow">
+    <span>Buscar alumno</span>
+    <input type="search" class="shk-field" placeholder="Nombre o matrícula…" [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" />
+  </label>
 </div>
 
-<shk-card class="mt-4 overflow-x-auto">
-  <table class="w-full text-left text-sm">
-    <thead class="text-slate-500">
+<div class="shk-action-bar mt-4">
+  <span><strong class="text-slate-800">{{ pager.total() }}</strong> {{ pager.total() === 1 ? 'alumno' : 'alumnos' }}</span>
+</div>
+
+<div class="shk-table-wrap mt-3">
+  <table class="shk-table stack">
+    <thead>
       <tr>
-        <th class="py-2">Matrícula</th>
-        <th class="py-2">Alumno</th>
-        <th class="py-2">Región</th>
-        <th class="py-2">Meses pagados</th>
-        <th class="py-2"></th>
+        <th scope="col" class="shk-col-main">Alumno</th>
+        <th scope="col">Región</th>
+        <th scope="col">Pagos</th>
       </tr>
     </thead>
     <tbody>
-      @for (row of filteredRows(); track row.studentId) {
+      @for (row of pager.rows(); track row.studentId) {
         <tr
-          class="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50"
+          class="shk-row clickable"
           tabindex="0"
           [attr.aria-label]="'Ver detalle de pagos de ' + row.studentName"
           (click)="selectedStudentId.set(row.studentId)"
           (keydown.enter)="selectedStudentId.set(row.studentId)"
         >
-          <td class="py-2 font-medium">{{ row.enrollmentNumber }}</td>
-          <td class="py-2 font-medium text-[var(--shk-color-primary)] underline decoration-dotted underline-offset-2">{{ row.studentName }}</td>
-          <td class="py-2">{{ row.regionName }}</td>
-          <td class="py-2">
+          <th scope="row" class="shk-col-main">
+            <div class="shk-row-host">
+              <div class="min-w-0">
+                <div class="shk-cell-title truncate">{{ row.studentName }}</div>
+                <div class="shk-cell-sub">No. {{ row.enrollmentNumber }}</div>
+              </div>
+              <div class="shk-row-actions" role="group" [attr.aria-label]="'Acciones para ' + row.studentName">
+                <button
+                  type="button"
+                  class="shk-row-action"
+                  shkTooltip="Ver pagos"
+                  [attr.aria-label]="'Ver los pagos de ' + row.studentName"
+                  (click)="$event.stopPropagation(); selectedStudentId.set(row.studentId)"
+                >
+                  <shk-icon name="cash" />
+                </button>
+              </div>
+            </div>
+          </th>
+          <td data-label="Región" class="text-slate-600">{{ row.regionName }}</td>
+          <td data-label="Pagos">
             @if (monthsDueCount(row) === 0) {
-              <shk-badge tone="success">Al corriente</shk-badge>
+              <span class="shk-chip is-success">Al corriente</span>
             } @else {
-              <shk-badge tone="danger">{{ monthsDueCount(row) }} pendiente(s)</shk-badge>
+              <span class="shk-chip is-danger">{{ monthsDueCount(row) }} {{ monthsDueCount(row) === 1 ? 'mes pendiente' : 'meses pendientes' }}</span>
             }
-          </td>
-          <td class="py-2 text-right">
-            <span class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--shk-color-primary)]">
-              Ver detalle
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3.5 w-3.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-              </svg>
-            </span>
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="5" class="py-6 text-center text-slate-400">Sin registros que coincidan con el filtro.</td></tr>
+        <tr>
+          <td colspan="3">
+            <div class="shk-empty"><i class="bi bi-cash-coin"></i><p>Sin registros que coincidan con el filtro.</p></div>
+          </td>
+        </tr>
       }
     </tbody>
   </table>
-</shk-card>
+</div>
+
+<shk-paginator label="Paginación de pagos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />
 
 <shk-payment-detail-drawer
   [open]="selectedStudentId() !== null"

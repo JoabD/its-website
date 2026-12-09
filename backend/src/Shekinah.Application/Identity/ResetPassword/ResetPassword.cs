@@ -12,7 +12,9 @@ public sealed record ResetPasswordCommand(string UserId) : ICommand<ResetPasswor
 
 public sealed record ResetPasswordResponse(string TemporaryPassword);
 
-public sealed class ResetPasswordCommandHandler(IUserRepository users, IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock)
+public sealed class ResetPasswordCommandHandler(
+    IUserRepository users, IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
+    IStudentPortalSettings studentPortal)
     : ICommandHandler<ResetPasswordCommand, ResetPasswordResponse>
 {
     public async Task<Result<ResetPasswordResponse>> HandleAsync(ResetPasswordCommand command, CancellationToken ct)
@@ -32,6 +34,12 @@ public sealed class ResetPasswordCommandHandler(IUserRepository users, IPassword
         if (user is null)
         {
             return Result.Failure<ResetPasswordResponse>(Error.NotFound("User.NotFound", "Usuario no encontrado."));
+        }
+
+        // ADR-033: sin acceso de alumnos no se les genera (ni envía) contraseña.
+        if (user.Role == UserRole.Student && !studentPortal.StudentPortalEnabled)
+        {
+            return Result.Failure<ResetPasswordResponse>(StudentPortal.Disabled);
         }
 
         var temporaryPassword = TemporaryPasswordGenerator.Generate();

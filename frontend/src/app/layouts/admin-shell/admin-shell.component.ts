@@ -1,10 +1,11 @@
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { IonTabBar, IonTabButton } from '@ionic/angular';
 import { AuthStore } from '../../core/auth/auth.store';
+import { FeatureFlagsService } from '../../core/features/feature-flags.service';
 import { ROLE_LABELS } from '../../domain/models';
 
-interface NavItem {
+export interface NavItem {
   readonly label: string;
   readonly path: string;
   readonly icon: string;
@@ -17,7 +18,7 @@ interface NavItem {
   readonly mobileTab?: boolean;
 }
 
-interface NavGroup {
+export interface NavGroup {
   readonly label: string | null;
   readonly items: readonly NavItem[];
 }
@@ -33,7 +34,7 @@ interface NavGroup {
  * - Configuración: catálogos de bajo cambio que alimentan al resto del sistema (regiones, checklist
  *   de documentos de inscripción).
  */
-const NAV_GROUPS: readonly NavGroup[] = [
+export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: null,
     items: [{ label: 'Inicio', path: '/admin', icon: 'bi-house-door', mobileTab: true }],
@@ -43,13 +44,14 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Avisos', path: '/admin/avisos', icon: 'bi-megaphone' },
       { label: 'Inscripciones', path: '/admin/inscripciones', icon: 'bi-journal-check', roles: ['Administrator'] },
-      { label: 'Docentes', path: '/admin/docentes', icon: 'bi-person-workspace', roles: ['Administrator'] },
       { label: 'Usuarios', path: '/admin/usuarios', icon: 'bi-people', roles: ['Administrator'] },
       // Renombrado de "Académico" a "Materias" (2026-10, segundo rediseño: "esto es demasiado
       // confuso para un usuario") — el nombre de la pantalla ahora coincide con lo que hace: decidir
       // qué materia da cada profesor, nada de vocabulario de "periodos" u "ofertas" en el menú.
-      { label: 'Materias', path: '/admin/academico', icon: 'bi-diagram-3', roles: ['Administrator', 'Teacher'] },
-      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Teacher', 'Administrator'], mobileTab: true },
+      // ADR-021/022: "Materias" (catálogo, orden, temario) y "Calificaciones" (matriz) solo para
+      // Administrator; Docentes y la vista de profesor se ocultan temporalmente.
+      { label: 'Materias', path: '/admin/materias', icon: 'bi-journal-bookmark', roles: ['Administrator'] },
+      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Administrator'], mobileTab: true },
       { label: 'Pagos', path: '/admin/pagos', icon: 'bi-cash-coin', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
       { label: 'Calendario', path: '/admin/calendario', icon: 'bi-calendar-event', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
     ],
@@ -69,7 +71,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Regiones', path: '/admin/configuracion/regiones', icon: 'bi-geo-alt', roles: ['Administrator'] },
       { label: 'Documentos de inscripción', path: '/admin/configuracion/checklist', icon: 'bi-ui-checks', roles: ['Administrator'] },
-      { label: 'Catálogo de materias', path: '/admin/configuracion/materias', icon: 'bi-journal-bookmark', roles: ['Administrator'] },
     ],
   },
 ];
@@ -92,31 +93,47 @@ const NAV_GROUPS: readonly NavGroup[] = [
  * toque del pulgar, en vez de tener que abrir el menú hamburguesa para todo. "Más" reabre el mismo
  * sidebar de siempre (sidebarOpen) para el resto de las opciones — no se duplica lógica de menú.
  */
+/** Menú visible para un rol (+ roles extra). ADR-033: sin acceso de alumnos, las entradas solo-alumno desaparecen. */
+export function filterNavGroups(
+  groups: readonly NavGroup[], role: string | null, extraRoles: readonly string[], studentPortalEnabled: boolean,
+): readonly NavGroup[] {
+  return groups
+    .map((group) => ({
+      label: group.label,
+      items: group.items
+        .filter((item) => studentPortalEnabled || !item.roles || item.roles.some((r) => r !== 'Student'))
+        .filter(
+          (item) => !item.roles || (role !== null && item.roles.includes(role)) || extraRoles.some((extraRole) => item.roles!.includes(extraRole)),
+        ),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
 @Component({
   selector: 'shk-admin-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, IonTabBar, IonTabButton],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './admin-shell.component.html',
   styleUrl: './admin-shell.component.css',
 })
 export class AdminShellComponent {
   protected readonly auth = inject(AuthStore);
+  private readonly features = inject(FeatureFlagsService);
   private readonly userMenuEl = viewChild<ElementRef<HTMLElement>>('userMenuEl');
 
   protected readonly sidebarOpen = signal(false);
   protected readonly userMenuOpen = signal(false);
 
+  // ADR-033: carga (una vez) las banderas; el menú se recalcula solo cuando llega la respuesta.
+  private readonly featuresLoaded = toSignal(this.features.load());
+
   protected visibleGroups(): readonly NavGroup[] {
     const role = this.auth.role();
+    const studentPortal = this.features.studentPortalEnabled();
     // 2026-10 ("un usuario puede tener múltiples roles"): un Administrador (u otro rol principal)
     // que también da clases debe ver además las entradas de Teacher (p. ej. "Materias"), sin perder
     // las de su rol principal — ver AuthStore.extraRoles.
     const extraRoles = this.auth.extraRoles();
-    return NAV_GROUPS.map((group) => ({
-      label: group.label,
-      items: group.items.filter(
-        (item) => !item.roles || (role !== null && item.roles.includes(role)) || extraRoles.some((extraRole) => item.roles!.includes(extraRole)),
-      ),
-    })).filter((group) => group.items.length > 0);
+    return filterNavGroups(NAV_GROUPS, role, extraRoles, studentPortal);
   }
 
   /** Accesos marcados `mobileTab: true` del rol actual (máx. 4, por espacio en la barra) — el resto

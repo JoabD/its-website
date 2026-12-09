@@ -1,8 +1,11 @@
-.shk-field {
-  border-radius: 0.5rem;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+@media (max-width: 639.98px) {
+  .save-cell {
+    flex: 1 1 100%;
+  }
+
+  .save-cell shk-button,
+  .save-cell ::ng-deep button {
+    width: 100%;
+    justify-content: center;
+  }
 }
-.shk-field:focus { outline: none; border-color: var(--shk-color-accent); }

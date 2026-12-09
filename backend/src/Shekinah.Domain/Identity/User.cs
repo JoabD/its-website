@@ -281,7 +281,8 @@ public sealed class User : AggregateRoot<string>
         }
     }
 
-    /// <summary>RN-14: promoción de cuatrimestre al cerrar un periodo (solo aplica a Student activos).</summary>
+    /// <summary>RN-32 (antes RN-14): promoción de cuatrimestre/semestre. Solo la dispara "Promover"
+    /// (PromoteGroupCommand, ADR-021) — abrir un periodo ya no promueve a nadie.</summary>
     public Result PromoteTerm(IClock clock)
     {
         if (Role != UserRole.Student || Academic is null)
@@ -289,7 +290,46 @@ public sealed class User : AggregateRoot<string>
             return Result.Failure(Error.Validation("User.NotAStudent", "Solo un alumno tiene cuatrimestre para promover."));
         }
 
+        if (Academic.IsGraduated)
+        {
+            return Result.Failure(Error.Conflict("User.AlreadyGraduated", "El alumno ya es egresado; no hay cuatrimestre/semestre siguiente."));
+        }
+
         Academic = Academic.Promote(clock);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// RN-34 (ADR-024): cambio de plan (Cuatrimestral ⇄ Semestral) de un alumno que se dio de alta
+    /// con el plan equivocado. Conserva su cuatrimestre/semestre en curso. No procede para un egresado
+    /// ni si el alumno ya tiene boletas congeladas (<paramref name="hasFrozenReportCards"/>): mezclaría
+    /// dos planes en su Kardex oficial — eso requiere una corrección manual fuera del sistema.
+    /// </summary>
+    public Result ChangeStudentPlan(StudyPlan plan, bool hasFrozenReportCards)
+    {
+        if (Role != UserRole.Student || Academic is null)
+        {
+            return Result.Failure(Error.Validation("User.NotAStudent", "Solo un alumno tiene plan de estudios."));
+        }
+
+        if (Academic.IsGraduated)
+        {
+            return Result.Failure(Error.Conflict("User.AlreadyGraduated", "El alumno ya es egresado; su plan no se puede cambiar."));
+        }
+
+        if (Academic.Plan == plan)
+        {
+            return Result.Failure(Error.Conflict("User.SamePlan", "El alumno ya tiene ese plan de estudios."));
+        }
+
+        if (hasFrozenReportCards)
+        {
+            return Result.Failure(Error.Conflict(
+                "User.PlanLockedByReportCards",
+                "El alumno ya tiene boletas congeladas con su plan actual; cambiar el plan mezclaría dos planes en su Kardex."));
+        }
+
+        Academic = Academic.ChangePlan(plan);
         return Result.Success();
     }
 

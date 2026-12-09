@@ -23,6 +23,24 @@ public static class CatalogEndpoints
         group.MapGet("/subjects", async (IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new GetCurriculumQuery(), ct)).ToApiResult()).RequireAuthorization();
 
+        // ADR-021: módulo "Materias" (Administrator) — todas las materias, incluidas las inactivas.
+        group.MapGet("/subjects/admin", async (IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new GetSubjectsAdminQuery(), ct)).ToApiResult()).RequireAuthorization();
+
+        group.MapPut("/subjects/order", async (ReorderSubjectsCommand command, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(command, ct)).ToApiResult()).RequireAuthorization();
+
+        // RN-31: inscribe a los alumnos actuales en las materias de su cuatrimestre/semestre que les falten.
+        group.MapPost("/subjects/sync-students", async (IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new SyncStudentSubjectsCommand(), ct)).ToApiResult()).RequireAuthorization();
+
+        group.MapPut("/subjects/{id}", async (string id, UpdateSubjectRequest request, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new UpdateSubjectCommand(id, request.Code, request.Name, request.TermNumber, request.DisplayOrder), ct)).ToApiResult())
+            .RequireAuthorization();
+
+        group.MapPut("/subjects/{id}/active", async (string id, SetSubjectActiveRequest request, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new SetSubjectActiveCommand(id, request.IsActive), ct)).ToApiResult()).RequireAuthorization();
+
         group.MapPost("/subjects", async (CreateSubjectCommand command, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(command, ct)).ToApiResult(StatusCodes.Status201Created)).RequireAuthorization();
 
@@ -42,6 +60,10 @@ public static class CatalogEndpoints
     }
 
     public sealed record PublishSyllabusRequest(string PdfUrl);
+
+    public sealed record UpdateSubjectRequest(string Code, string Name, int? TermNumber, int DisplayOrder);
+
+    public sealed record SetSubjectActiveRequest(bool IsActive);
 
     public sealed record UpdateRegionRequest(IReadOnlyList<Modality> ModalityScope, string Abbreviation);
 }

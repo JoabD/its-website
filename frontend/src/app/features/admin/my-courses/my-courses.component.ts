@@ -6,6 +6,7 @@ import { ApiClient } from '../../../core/http/api-client';
 import { StudentCourseRowDto } from '../../../api/schema';
 import { CardComponent } from '../../../shared/ui/card/card.component';
 import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { formatGrade } from '../../../domain/grades';
 
 /** Vista del alumno sobre sus materias del periodo activo; grade null se muestra como "Sin calificar" (nunca 0). */
 @Component({
@@ -21,4 +22,6 @@ export class MyCoursesComponent {
     this.api.get<StudentCourseRowDto[]>('/students/me/courses').pipe(catchError(() => of<StudentCourseRowDto[]>([]))),
     { initialValue: [] as StudentCourseRowDto[] },
   );
+
+  protected readonly grade = formatGrade;
 }

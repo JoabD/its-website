@@ -32,6 +32,12 @@ public static class ResultExtensions
         return ToProblem(result.Error);
     }
 
+    /// <summary>ADR-021: descarga de un documento generado (PDF/Excel) o ProblemDetails si falló.</summary>
+    public static IResult ToFileResult(this Result<Shekinah.Application.Abstractions.DocumentFile> result) =>
+        result.IsSuccess
+            ? Results.File(result.Value.Content, result.Value.ContentType, result.Value.FileName)
+            : ToProblem(result.Error);
+
     private static IResult ToProblem(Error error)
     {
         var status = error.Type switch

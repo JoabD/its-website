@@ -1,37 +1,71 @@
-<h1 class="text-2xl font-bold text-slate-900">Kardex</h1>
-<p class="mt-1 text-sm text-slate-500">
-  Busca un alumno para consultar, descargar o enviar su Kardex{{ isAdmin() ? ', o capturar/corregir sus calificaciones por cuatrimestre/semestre' : '' }}.
-</p>
-
-<shk-card class="mt-6">
-  <input
-    type="text"
-    class="shk-field w-full"
-    placeholder="Buscar alumno por nombre…"
-    [value]="searchText()"
-    (input)="onSearchInput($any($event.target).value)"
-  />
-
-  @if (searchText().length > 1) {
-    <div class="mt-3 divide-y divide-slate-100">
-      @for (student of students(); track student.id) {
-        <button
-          type="button"
-          class="flex w-full items-center justify-between py-2 text-left hover:bg-slate-50"
-          (click)="selectedStudentId.set(student.id)"
-        >
-          <span class="font-medium text-slate-700">{{ student.fullName }}</span>
-          <span class="text-xs text-slate-400">{{ student.email ?? 'Sin correo' }} · Mat. {{ student.enrollmentNumber }}</span>
-        </button>
-      } @empty {
-        <p class="py-4 text-center text-sm text-slate-400">Sin resultados.</p>
-      }
-    </div>
-  }
-</shk-card>
+<header class="shk-page-header">
+  <div>
+    <h1>Kardex</h1>
+    <p>Elige un alumno para consultar, descargar o enviar su Kardex{{ isAdmin() ? ', o corregir calificaciones de boletas ya congeladas (con motivo)' : '' }}.</p>
+  </div>
+</header>
 
 @if (selectedStudentId(); as studentId) {
-  <div class="mt-6">
+  <div class="shk-action-bar mt-4">
+    <span>
+      @if (selectedStudent(); as s) {
+        <strong class="text-slate-800">{{ s.fullName }}</strong>
+        <span class="text-slate-400"> · {{ s.matricula ?? 'No. ' + s.enrollmentNumber }}</span>
+      } @else {
+        <strong class="text-slate-800">Kardex del alumno</strong>
+      }
+    </span>
+    <button type="button" class="shk-link-btn" (click)="selectedStudentId.set(null)"><i class="bi bi-arrow-left"></i> Elegir otro alumno</button>
+  </div>
+  <div class="mt-4">
     <shk-kardex-view [studentId]="studentId" [editable]="isAdmin()" />
   </div>
+} @else {
+  <div class="shk-filterbar mt-4" role="search">
+    <label class="grow">
+      <span>Buscar alumno</span>
+      <input type="search" class="shk-field" placeholder="Nombre, matrícula o correo…" [ngModel]="searchText()" (ngModelChange)="onSearchInput($event)" />
+    </label>
+  </div>
+
+  <div class="shk-table-wrap mt-4">
+    <table class="shk-table stack">
+      <thead>
+        <tr>
+          <th scope="col" class="shk-col-main">Alumno</th>
+          <th scope="col">Modalidad · Región</th>
+          <th scope="col">Plan</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (view of pager.rows(); track view.student.id) {
+          <tr
+            class="shk-row clickable"
+            tabindex="0"
+            [attr.aria-label]="'Abrir el Kardex de ' + view.student.fullName"
+            (click)="selectedStudentId.set(view.student.id)"
+            (keydown.enter)="selectedStudentId.set(view.student.id)"
+          >
+            <th scope="row" class="shk-col-main">
+              <div class="shk-cell-title truncate">{{ view.student.fullName }}</div>
+              <div class="shk-cell-sub truncate">{{ view.code }} · {{ view.contact }}</div>
+            </th>
+            <td data-label="Modalidad · Región">
+              <div class="text-slate-700">{{ view.modalityLabel }}</div>
+              <div class="shk-cell-sub">{{ view.placeLabel }}</div>
+            </td>
+            <td data-label="Plan"><span class="shk-chip plain is-navy">{{ view.planLabel }}</span></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">
+              <div class="shk-empty"><i class="bi bi-search"></i><p>Sin alumnos que coincidan con la búsqueda.</p></div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <shk-paginator label="Paginación de alumnos" [page]="pager.page()" [total]="pager.total()" (pageChange)="pager.page.set($event)" />
 }

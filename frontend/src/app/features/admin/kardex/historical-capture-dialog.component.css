@@ -1,0 +1,125 @@
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(15 23 42 / 0.45);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 1rem;
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.25);
+  border-top: 3px solid #c8a250;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(100 116 139);
+}
+
+.shk-field {
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgb(30 41 59);
+}
+
+.shk-field:focus {
+  outline: none;
+  border-color: var(--shk-color-accent);
+}
+
+.grade {
+  width: 5.5rem;
+  text-align: center;
+}
+
+.grade.invalid {
+  border-color: #dc2626;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: rgb(100 116 139);
+}
+
+.bad {
+  color: #b91c1c;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  padding: 0.75rem;
+}
+
+.summary div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.summary span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(100 116 139);
+}
+
+.summary strong {
+  font-size: 1.1rem;
+  color: var(--shk-color-primary);
+}
+
+.ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: rgb(51 65 85);
+}
+
+.ack input {
+  margin-top: 0.2rem;
+}
+
+.notice {
+  border-radius: 0.5rem;
+  background: #fef3c7;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  color: #92400e;
+}
+
+.result {
+  display: flex;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  background: #f0fdf4;
+  padding: 1rem;
+}
+
+.result > i {
+  font-size: 1.5rem;
+  color: #16a34a;
+}

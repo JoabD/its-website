@@ -69,6 +69,12 @@ public sealed class MongoContext
     /// <see cref="PaymentImportBatches"/>, colección propia para no mezclar lotes.</summary>
     public IMongoCollection<BsonDocument> StudentImportBatches => Database.GetCollection<BsonDocument>("studentImportBatches");
 
+    /// <summary>RN-29 (ADR-021): boletas congeladas por alumno y cuatrimestre/semestre.</summary>
+    public IMongoCollection<BsonDocument> TermReportCards => Database.GetCollection<BsonDocument>("termReportCards");
+
+    /// <summary>ADR-023: Kardex oficiales y constancias emitidos (para verificar su QR por folio).</summary>
+    public IMongoCollection<BsonDocument> IssuedDocuments => Database.GetCollection<BsonDocument>("issuedDocuments");
+
     private static void RegisterConventions()
     {
         var pack = new ConventionPack
