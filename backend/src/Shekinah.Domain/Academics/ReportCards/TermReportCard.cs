@@ -9,8 +9,13 @@ public sealed record ReportCardStudentSnapshot(
     string StudentId, int EnrollmentNumber, string? Matricula, string FullName,
     Modality? Modality, string? RegionId, string? RegionName, StudyPlan Plan);
 
-/// <summary>Una materia de la boleta. <see cref="NotPresented"/> = RN-27 (se registró 7 automático).</summary>
-public sealed record ReportCardLine(string SubjectId, string SubjectName, int DisplayOrder, decimal Grade, bool NotPresented);
+/// <summary>Una materia de la boleta. <see cref="NotPresented"/> = RN-27 (se registró 7 automático).
+/// <see cref="CapturedValue"/> = lo que realmente se tecleó cuando fue menor a 7 (RN-25); null en
+/// boletas anteriores a ADR-024, que no lo guardaban.</summary>
+public sealed record ReportCardLine(string SubjectId, string SubjectName, int DisplayOrder, decimal Grade, bool NotPresented, decimal? CapturedValue = null)
+{
+    public bool IsAdjusted => CapturedValue is not null && CapturedValue < Grade;
+}
 
 /// <summary>Bitácora de una corrección posterior al congelamiento (RN-29).</summary>
 public sealed record ReportCardCorrection(
@@ -52,6 +57,15 @@ public sealed class TermReportCard : AggregateRoot<string>
 
     public IReadOnlyList<ReportCardCorrection> Corrections => _corrections.AsReadOnly();
 
+    /// <summary>
+    /// RN-33 (ADR-024): boleta de un término cursado ANTES de que existiera el sistema, capturada a
+    /// mano por un administrador ("Captura histórica"). No tiene periodo del sistema
+    /// (<see cref="PeriodId"/> vacío): <see cref="PeriodName"/> es la etiqueta libre que se tecleó
+    /// (p. ej. "Enero–Abril 2025"). Por lo demás es una boleta congelada normal: folio, QR,
+    /// correcciones (RN-29) y cuenta para el Kardex oficial (RN-30).
+    /// </summary>
+    public bool IsHistorical { get; private set; }
+
     /// <summary>1 = emisión original; cada corrección suma 1.</summary>
     public int Revision => _corrections.Count + 1;
 
@@ -60,6 +74,46 @@ public sealed class TermReportCard : AggregateRoot<string>
     public static Result<TermReportCard> Freeze(
         string id, string folio, ReportCardStudentSnapshot student, string periodId, string periodName, int term,
         IReadOnlyList<ReportCardLine> lines, string createdByUserId, IClock clock)
+    {
+        if (string.IsNullOrWhiteSpace(periodId))
+        {
+            return Result.Failure<TermReportCard>(Error.Validation("TermReportCard.Incomplete", "Folio y periodo son requeridos."));
+        }
+
+        return Create(id, folio, student, periodId, periodName, term, lines, createdByUserId, isHistorical: false, clock);
+    }
+
+    /// <summary>Longitud máxima de la etiqueta libre del periodo de una captura histórica.</summary>
+    public const int HistoricalPeriodLabelMaxLength = 80;
+
+    /// <summary>
+    /// RN-33: "Captura histórica" — congela la boleta de un término ya cursado fuera del sistema. Las
+    /// reglas de cuándo procede (término anterior al actual, sin boleta previa, materias del plan)
+    /// viven en <see cref="Policies.HistoricalCapturePolicy"/>; aquí solo se exige la etiqueta del periodo.
+    /// </summary>
+    public static Result<TermReportCard> CaptureHistorical(
+        string id, string folio, ReportCardStudentSnapshot student, string periodLabel, int term,
+        IReadOnlyList<ReportCardLine> lines, string createdByUserId, IClock clock)
+    {
+        var label = periodLabel?.Trim() ?? string.Empty;
+        if (label.Length == 0)
+        {
+            return Result.Failure<TermReportCard>(Error.Validation(
+                "TermReportCard.PeriodLabelRequired", "Indica el periodo en que se cursó (p. ej. \"Enero–Abril 2025\")."));
+        }
+
+        if (label.Length > HistoricalPeriodLabelMaxLength)
+        {
+            return Result.Failure<TermReportCard>(Error.Validation(
+                "TermReportCard.PeriodLabelTooLong", $"El periodo admite a lo más {HistoricalPeriodLabelMaxLength} caracteres."));
+        }
+
+        return Create(id, folio, student, string.Empty, label, term, lines, createdByUserId, isHistorical: true, clock);
+    }
+
+    private static Result<TermReportCard> Create(
+        string id, string folio, ReportCardStudentSnapshot student, string periodId, string periodName, int term,
+        IReadOnlyList<ReportCardLine> lines, string createdByUserId, bool isHistorical, IClock clock)
     {
         if (term is < 1 or > 6)
         {
@@ -81,7 +135,7 @@ public sealed class TermReportCard : AggregateRoot<string>
             return Result.Failure<TermReportCard>(Error.Validation("TermReportCard.InvalidGrade", "Toda materia de la boleta debe tener una calificación entre 7 y 10."));
         }
 
-        if (string.IsNullOrWhiteSpace(folio) || string.IsNullOrWhiteSpace(periodId))
+        if (string.IsNullOrWhiteSpace(folio))
         {
             return Result.Failure<TermReportCard>(Error.Validation("TermReportCard.Incomplete", "Folio y periodo son requeridos."));
         }
@@ -96,6 +150,7 @@ public sealed class TermReportCard : AggregateRoot<string>
             Term = term,
             CreatedAtUtc = clock.UtcNow,
             CreatedByUserId = createdByUserId,
+            IsHistorical = isHistorical,
         };
         card._lines.AddRange(lines.OrderBy(l => l.DisplayOrder).ThenBy(l => l.SubjectName, StringComparer.Ordinal));
         card.RecalculateAverage();
@@ -105,7 +160,7 @@ public sealed class TermReportCard : AggregateRoot<string>
     public static TermReportCard Rehydrate(
         string id, string folio, ReportCardStudentSnapshot student, string periodId, string periodName, int term,
         IEnumerable<ReportCardLine> lines, decimal average, DateTime createdAtUtc, string createdByUserId,
-        IEnumerable<ReportCardCorrection> corrections)
+        IEnumerable<ReportCardCorrection> corrections, bool isHistorical = false)
     {
         var card = new TermReportCard
         {
@@ -118,6 +173,7 @@ public sealed class TermReportCard : AggregateRoot<string>
             Average = average,
             CreatedAtUtc = createdAtUtc,
             CreatedByUserId = createdByUserId,
+            IsHistorical = isHistorical,
         };
         card._lines.AddRange(lines);
         card._corrections.AddRange(corrections);
@@ -150,7 +206,7 @@ public sealed class TermReportCard : AggregateRoot<string>
         _corrections.Add(new ReportCardCorrection(
             line.SubjectId, line.SubjectName, line.Grade, line.NotPresented, newGrade.Value, newGrade.CapturedValue,
             reason.Trim(), clock.UtcNow, correctedByUserId));
-        _lines[index] = line with { Grade = newGrade.Value, NotPresented = false };
+        _lines[index] = line with { Grade = newGrade.Value, NotPresented = false, CapturedValue = newGrade.CapturedValue };
         RecalculateAverage();
         return Result.Success();
     }

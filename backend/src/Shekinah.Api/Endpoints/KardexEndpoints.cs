@@ -37,6 +37,15 @@ public static class KardexEndpoints
         group.MapPost("/{studentId}/email", async (string studentId, SendKardexEmailRequest? request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new SendKardexEmailCommand(studentId, request?.Email), ct)).ToApiResult());
 
+        // RN-33 (ADR-024): "Captura histórica" (solo Administrator): términos ya cursados fuera del
+        // sistema que se pueden capturar, y la captura que congela su boleta marcada como histórica.
+        group.MapGet("/{studentId}/historical-capture", async (string studentId, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new GetHistoricalCaptureOptionsQuery(studentId), ct)).ToApiResult());
+
+        group.MapPost("/{studentId}/historical-capture", async (string studentId, CaptureHistoricalTermRequest request, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(
+                new CaptureHistoricalTermCommand(studentId, request.Term, request.PeriodLabel, request.Grades ?? []), ct)).ToApiResult(StatusCodes.Status201Created));
+
         // ADR-023: verificación pública del folio impreso en el QR. Anónima a propósito (ADR-020):
         // solo devuelve nombre, tipo, descripción y fecha — nunca calificaciones.
         app.MapGet("/api/v1/public/documents/verify/{folio}", async (string folio, IDispatcher dispatcher, CancellationToken ct) =>
@@ -46,4 +55,6 @@ public static class KardexEndpoints
     }
 
     public sealed record SendKardexEmailRequest(string? Email);
+
+    public sealed record CaptureHistoricalTermRequest(int Term, string PeriodLabel, IReadOnlyList<HistoricalGradeInput>? Grades);
 }

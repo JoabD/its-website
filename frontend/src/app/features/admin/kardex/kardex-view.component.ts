@@ -14,6 +14,7 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { MODALITY_LABELS, STUDY_PLAN_LABELS } from '../../../domain/models';
 import { formatGrade, parseGradeInput, termLabel } from '../../../domain/grades';
 import { AcademicDocumentsComponent } from './academic-documents.component';
+import { HistoricalCaptureDialogComponent } from './historical-capture-dialog.component';
 
 interface CorrectionDraft {
   readonly reportCardId: string;
@@ -32,7 +33,7 @@ interface CorrectionDraft {
  */
 @Component({
   selector: 'shk-kardex-view',
-  imports: [CardComponent, ButtonComponent, BadgeComponent, FormsModule, AcademicDocumentsComponent],
+  imports: [CardComponent, ButtonComponent, BadgeComponent, FormsModule, AcademicDocumentsComponent, HistoricalCaptureDialogComponent],
   templateUrl: './kardex-view.component.html',
   styleUrl: './kardex-view.component.css',
 })
@@ -51,6 +52,8 @@ export class KardexViewComponent extends SubscriberComponent {
   protected readonly overrideEmail = signal('');
   protected readonly correction = signal<CorrectionDraft | null>(null);
   protected readonly savingCorrection = signal(false);
+  /** RN-33 (ADR-024): diálogo de "Captura histórica" abierto. */
+  protected readonly capturingHistory = signal(false);
 
   protected readonly isStaff = computed(() => this.auth.role() !== 'Student');
   protected readonly canCorrect = computed(() => this.editable() && this.auth.role() === 'Administrator');
@@ -133,6 +136,11 @@ export class KardexViewComponent extends SubscriberComponent {
         catchError(() => of(null)),
       )
       .subscribe(() => this.savingCorrection.set(false));
+  }
+
+  protected onHistoricalCaptured(): void {
+    this.capturingHistory.set(false);
+    this.refreshTick.update((n) => n + 1);
   }
 
   protected sendEmail(): void {

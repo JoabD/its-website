@@ -23,6 +23,13 @@
 
     <h3 class="mt-6 text-sm font-semibold uppercase tracking-wide text-slate-500">Documentos</h3>
     <shk-academic-documents class="mt-2 block" [kardex]="data" [studentId]="studentId()" />
+    @if (canCorrect()) {
+      <p class="mt-2 text-xs text-slate-500">
+        ¿Cursó términos antes del sistema?
+        <button type="button" class="link" (click)="capturingHistory.set(true)">Captura histórica</button>
+        — congela la boleta de un término anterior al actual.
+      </p>
+    }
 
     <div class="mt-4 flex flex-wrap items-center gap-2">
       @if (isStaff()) {
@@ -47,7 +54,7 @@
           <h3 class="font-semibold text-slate-800">{{ term.termLabel }}</h3>
           <p class="text-xs text-slate-400">
             @if (term.isFrozen) {
-              Boleta {{ term.folio }} · {{ term.periodName }}{{ term.revision > 1 ? ' · revisión ' + term.revision : '' }}
+              Boleta {{ term.folio }} · {{ term.periodName }}{{ term.isHistorical ? ' · captura histórica' : '' }}{{ term.revision > 1 ? ' · revisión ' + term.revision : '' }}
             } @else {
               En curso — calificaciones provisionales hasta promover
             }
@@ -130,4 +137,8 @@
   }
 } @else {
   <p class="py-6 text-center text-slate-400">No se pudo cargar el Kardex.</p>
+}
+
+@if (capturingHistory()) {
+  <shk-historical-capture-dialog [studentId]="studentId()" (closed)="capturingHistory.set(false)" (captured)="onHistoricalCaptured()" />
 }

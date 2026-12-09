@@ -16,7 +16,7 @@ import { SubscriberComponent } from '../../../shared/base/subscriber.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { CardComponent } from '../../../shared/ui/card/card.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
-import { downloadBase64, downloadBlob, parseGradeInput, planForModality, termLabel } from '../../../domain/grades';
+import { downloadBase64, downloadBlob, parseGradeInput, termLabel } from '../../../domain/grades';
 import { GradeFilters, GradeFiltersComponent } from './grade-filters.component';
 import { GradeMatrixComponent, cellKey } from './grade-matrix.component';
 import { GradeImportDialogComponent } from './grade-import-dialog.component';
@@ -25,7 +25,7 @@ import { PromoteDialogComponent } from './promote-dialog.component';
 type MatrixState = { readonly status: 'idle' } | { readonly status: 'loading' } | { readonly status: 'error'; readonly message: string } | { readonly status: 'ready'; readonly data: GradeMatrixResponseDto };
 
 /**
- * Calificaciones (ADR-021): un grupo = modalidad (⇒ plan) + región + cuatrimestre/semestre del
+ * Calificaciones (ADR-021, ADR-026): un grupo = modalidad + región + plan + cuatrimestre/semestre del
  * periodo activo, capturado en una matriz alumnos × materias tipo hoja de cálculo. Sustituye a
  * "Calificar por alumno"/grading-roster. Solo Administrador (ADR-022: los docentes quedan fuera de
  * este flujo de forma temporal). Barra de acciones: plantilla, importar (vista previa + confirmar),
@@ -45,7 +45,7 @@ export class GradesComponent extends SubscriberComponent {
   private readonly toast = inject(ToastService);
   private readonly reloadTick = signal(0);
 
-  protected readonly filters = signal<GradeFilters>({ modality: 'Online', regionId: null, term: 1, search: '' });
+  protected readonly filters = signal<GradeFilters>({ modality: 'Online', regionId: null, plan: 'Quarterly', term: 1, search: '' });
 
   /** Borradores por celda ("studentId|subjectId" → texto tecleado). Solo los distintos al valor guardado. */
   protected readonly drafts = signal<Record<string, string>>({});
@@ -64,15 +64,15 @@ export class GradesComponent extends SubscriberComponent {
   );
 
   private readonly groupKey = computed(() => {
-    const { modality, regionId, term } = this.filters();
-    return { modality, regionId, term };
+    const { modality, regionId, plan, term } = this.filters();
+    return { modality, regionId, plan, term };
   });
 
   protected readonly matrixState = toSignal(
     combineLatest([toObservable(this.groupKey), toObservable(this.reloadTick)]).pipe(
-      switchMap(([{ modality, regionId, term }]) => {
+      switchMap(([{ modality, regionId, plan, term }]) => {
         if (!regionId) return of<MatrixState>({ status: 'idle' });
-        return this.api.get<GradeMatrixResponseDto>('/academic/grades/matrix', { modality, regionId, term }).pipe(
+        return this.api.get<GradeMatrixResponseDto>('/academic/grades/matrix', { modality, regionId, plan, term }).pipe(
           tap(() => this.drafts.set({})),
           map((data): MatrixState => ({ status: 'ready', data })),
           catchError((error) => of<MatrixState>({ status: 'error', message: error?.error?.detail ?? 'No se pudo cargar el grupo.' })),
@@ -93,7 +93,7 @@ export class GradesComponent extends SubscriberComponent {
     return state.status === 'error' ? state.message : '';
   });
 
-  protected readonly termUnitLabel = computed(() => termLabel(planForModality(this.filters().modality), this.filters().term));
+  protected readonly termUnitLabel = computed(() => termLabel(this.filters().plan, this.filters().term));
 
   /** Celdas con un valor válido y distinto del guardado — lo que "Guardar" mandaría. */
   protected readonly pendingEntries = computed<GradeMatrixEntryDto[]>(() => {
@@ -115,7 +115,7 @@ export class GradesComponent extends SubscriberComponent {
 
   protected onFiltersChange(next: GradeFilters): void {
     const current = this.filters();
-    const groupChanges = next.modality !== current.modality || next.regionId !== current.regionId || next.term !== current.term;
+    const groupChanges = next.modality !== current.modality || next.regionId !== current.regionId || next.plan !== current.plan || next.term !== current.term;
     if (groupChanges && this.dirtyCount() > 0 && !confirm(`Tienes ${this.dirtyCount()} calificaciones sin guardar. ¿Descartarlas?`)) {
       this.filters.set({ ...current }); // fuerza a los filtros a volver a mostrar el grupo actual
       return;
@@ -166,11 +166,11 @@ export class GradesComponent extends SubscriberComponent {
   }
 
   protected downloadTemplate(): void {
-    const { modality, regionId, term } = this.filters();
+    const { modality, regionId, plan, term } = this.filters();
     if (!regionId) return;
     this.downloading.set('template');
     this.subs.sink = this.api
-      .get<GradeTemplateResponseDto>('/academic/grades/template', { modality, regionId, term })
+      .get<GradeTemplateResponseDto>('/academic/grades/template', { modality, regionId, plan, term })
       .pipe(
         tap({
           next: (file) => downloadBase64(file.contentBase64, file.fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
@@ -182,10 +182,10 @@ export class GradesComponent extends SubscriberComponent {
   }
 
   protected downloadBulkReportCards(): void {
-    const { modality, regionId, term } = this.filters();
+    const { modality, regionId, plan, term } = this.filters();
     this.downloading.set('bulk');
     this.subs.sink = this.api
-      .getBlob('/academic/report-cards/bulk/pdf', { modality, regionId, term })
+      .getBlob('/academic/report-cards/bulk/pdf', { modality, regionId, plan, term })
       .pipe(
         tap({
           next: (blob) => downloadBlob(blob, `Boletas-${this.termUnitLabel().replace(/\s+/g, '-')}.pdf`),
@@ -202,7 +202,7 @@ export class GradesComponent extends SubscriberComponent {
   }
 
   private saveEntries(entries: GradeMatrixEntryDto[], data: GradeMatrixResponseDto): void {
-    const body: SaveGradeMatrixRequestDto = { modality: data.modality, regionId: data.regionId, term: data.term, entries };
+    const body: SaveGradeMatrixRequestDto = { modality: data.modality, regionId: data.regionId, term: data.term, plan: data.plan, entries };
     this.saving.set(true);
     this.subs.sink = this.api
       .put<SaveGradeMatrixResponseDto>('/academic/grades/matrix', body)

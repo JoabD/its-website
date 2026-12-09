@@ -108,6 +108,24 @@ volumen de este instituto. Si el volumen crece, migrar a un proveedor transaccio
 Resend, Amazon SES) es un cambio aislado a `OutboxProcessor`/`EmailSettings`, sin tocar el resto
 del sistema (el puerto `IEmailSender` no cambia).
 
+### Correo en desarrollo local: captura en `devMailbox` (ADR-025)
+
+En local los correos **no se envían**: el outbox funciona igual (los mensajes pasan a `Processed`), pero
+el último paso, en vez de SMTP, guarda cada correo en la colección `devMailbox` de la misma base:
+`to`, `cc`, `bcc`, `from`, `subject`, `htmlBody`, `attachments` (solo `fileName`, `contentType` y
+`sizeBytes`, **nunca** el contenido), `source`, `outboxMessageId`, `queuedAt` y `createdAt`.
+
+- Se controla con `EmailSettings:DeliveryMode`: `MongoCapture` o `Smtp`. Si no se configura, en el
+  entorno `Development` se captura y en cualquier otro se envía por SMTP (producción no cambia).
+- Al arrancar, la API escribe una línea `Correo: modo MongoCapture …` o `Correo: modo Smtp …`.
+- Ver los correos capturados: en **MongoDB Compass**, base `shekinah` → colección `devMailbox`, filtro
+  `{}` y orden `{ createdAt: -1 }`; para ver uno como página, copia su `htmlBody` a un archivo `.html`.
+  Con mongosh: `db.devMailbox.find({}, { to: 1, cc: 1, subject: 1, createdAt: 1 }).sort({ createdAt: -1 }).limit(20)`.
+- Vaciar el buzón de pruebas: `db.devMailbox.deleteMany({})` (solo afecta a esta colección).
+- Enviar de verdad desde local (rara vez necesario): `EmailSettings:DeliveryMode = "Smtp"` en tu
+  `appsettings.Development.json`, o la variable de entorno `EmailSettings__DeliveryMode=Smtp`. Ojo: al
+  arrancar se enviarán también los mensajes que sigan `Pending` en `outboxMessages`.
+
 ## Rotar secretos
 
 | Secreto | Dónde vive | Cómo rotarlo |

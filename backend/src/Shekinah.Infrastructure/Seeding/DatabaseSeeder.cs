@@ -63,7 +63,10 @@ public sealed class DatabaseSeeder(
     private async Task SeedSubjectsAsync(CancellationToken ct)
     {
         var existing = await subjects.GetCurriculumAsync(ct);
-        if (existing.Count > 0) return;
+        // Solo se omite si ya hay plan Cuatrimestral: en una base vacía M006 (que corre antes del
+        // seeder) ya dejó las materias Semestrales, y antes eso hacía que no se sembrara nada más.
+        if (existing.Any(s => s.Plan == StudyPlan.Quarterly)) return;
+        var existingCodes = existing.Select(s => s.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Plan de estudios exacto (PROMPT-MAESTRO.md §5.9 / spec técnico §5.9).
         var quarterly = new (int Term, string[] Names)[]
@@ -117,6 +120,12 @@ public sealed class DatabaseSeeder(
             foreach (var name in names)
             {
                 var code = $"S{term}-{semesterOrder:D2}";
+                if (existingCodes.Contains(code))
+                {
+                    semesterOrder++;
+                    continue;
+                }
+
                 var subject = Subject.CreateQuarterly(EntityId.NewId(), code, name, TermNumber.Create(term).Value, semesterOrder, plan: StudyPlan.Semester).Value;
                 await subjects.AddAsync(subject, ct);
                 semesterOrder++;

@@ -47,6 +47,11 @@ public sealed record AcademicState
     public static AcademicState Rehydrate(StudyPlan plan, TermNumber currentTerm, DateTime enrolledAtUtc, DateTime? graduatedAtUtc) =>
         new(plan, currentTerm, enrolledAtUtc, graduatedAtUtc);
 
+    /// <summary>RN-34 (ADR-024): corrección administrativa del plan (Cuatrimestral ⇄ Semestral). Conserva
+    /// el cuatrimestre/semestre en curso y la fecha de ingreso; solo cambia qué currículo le corresponde.
+    /// Las reglas de cuándo procede viven en <see cref="User.ChangeStudentPlan"/>.</summary>
+    public AcademicState ChangePlan(StudyPlan plan) => new(plan, CurrentTerm, EnrolledAtUtc, GraduatedAtUtc);
+
     /// <summary>RN-14: promoción de cuatrimestre al cerrar un periodo. El plan nunca cambia por esto.</summary>
     public AcademicState Promote(IClock clock)
     {

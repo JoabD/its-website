@@ -550,8 +550,9 @@ export interface GradeMatrixResponseDto {
   termLabel: string;
   subjects: GradeMatrixSubjectDto[];
   rows: GradeMatrixRowDto[];
-  /** Alumnos de la modalidad cuyo plan no corresponde (p. ej. Presencial con plan Cuatrimestral). */
-  excludedStudentsWithOtherPlan: number;
+  /** Aviso (ADR-026): alumnos de la misma modalidad, región y término que están en el OTRO plan
+   * — no se mezclan; aparecen al cambiar el filtro Plan. */
+  studentsInOtherPlan: number;
 }
 
 export interface GradeMatrixEntryDto {
@@ -564,6 +565,8 @@ export interface SaveGradeMatrixRequestDto {
   modality: ModalityDto;
   regionId: string;
   term: number;
+  /** ADR-026: el plan es filtro propio; si se omite, el backend asume Cuatrimestral. */
+  plan: StudyPlanDto;
   entries: GradeMatrixEntryDto[];
 }
 
@@ -639,13 +642,14 @@ export interface PromotionPreviewResponseDto {
   subjectsCount: number;
   students: PromotionPreviewStudentDto[];
   totalNotPresented: number;
-  excludedStudentsWithOtherPlan: number;
+  studentsInOtherPlan: number;
 }
 
 export interface PromoteGroupRequestDto {
   modality: ModalityDto;
   regionId: string | null;
   term: number;
+  plan: StudyPlanDto;
 }
 
 export interface PromoteGroupResponseDto {
@@ -667,6 +671,8 @@ export interface StudentReportCardItemDto {
   revision: number;
   hasNotPresentedSubjects: boolean;
   createdAtUtc: string;
+  /** RN-33 (ADR-024): boleta capturada a mano para un término cursado antes del sistema. */
+  isHistorical: boolean;
 }
 
 export interface ReportCardCorrectionRequestDto {
@@ -697,6 +703,69 @@ export interface KardexTermGroupDto {
   revision: number;
   averageGrade: number | null;
   subjects: KardexSubjectRowDto[];
+  /** RN-33 (ADR-024): la boleta de este término es una captura histórica (periodName = etiqueta libre). */
+  isHistorical: boolean;
+}
+
+/** Captura histórica (RN-33, ADR-024) — solo Administrator. */
+export interface HistoricalCaptureSubjectDto {
+  id: string;
+  name: string;
+  displayOrder: number;
+}
+
+export interface HistoricalCaptureTermDto {
+  term: number;
+  termLabel: string;
+  subjects: HistoricalCaptureSubjectDto[];
+}
+
+export interface HistoricalCaptureOptionsDto {
+  studentId: string;
+  fullName: string;
+  plan: StudyPlanDto;
+  currentTermLabel: string;
+  /** Términos anteriores al actual (o 1..6 si es egresado) que aún no tienen boleta. */
+  terms: HistoricalCaptureTermDto[];
+}
+
+export interface HistoricalGradeInputDto {
+  subjectId: string;
+  /** null = vacía ⇒ 7.0 + "no presentó". */
+  grade: number | null;
+}
+
+export interface CaptureHistoricalTermRequestDto {
+  term: number;
+  periodLabel: string;
+  grades: HistoricalGradeInputDto[];
+}
+
+export interface CaptureHistoricalTermResponseDto {
+  reportCardId: string;
+  folio: string;
+  term: number;
+  termLabel: string;
+  periodName: string;
+  average: number;
+  notPresentedCount: number;
+  adjustedCount: number;
+}
+
+/** RN-34 (ADR-024): PUT /students/{id}/plan. */
+export interface ChangeStudentPlanRequestDto {
+  plan: StudyPlanDto;
+}
+
+export interface ChangeStudentPlanResponseDto {
+  studentId: string;
+  previousPlan: StudyPlanDto;
+  newPlan: StudyPlanDto;
+  currentTerm: number;
+  enrollmentsRemoved: number;
+  gradedEnrollmentsKept: number;
+  emptyOfferingsDeleted: number;
+  enrollmentsCreated: number;
 }
 
 export interface KardexResponseDto {

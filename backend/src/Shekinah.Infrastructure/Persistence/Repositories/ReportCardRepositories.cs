@@ -37,10 +37,10 @@ public sealed class TermReportCardRepository(MongoContext context) : ITermReport
         return docs.Select(ToDomain).ToList();
     }
 
-    public async Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, string? regionId, CancellationToken ct)
+    public async Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, StudyPlan plan, string? regionId, CancellationToken ct)
     {
         var builder = Builders<BsonDocument>.Filter;
-        var filter = builder.Eq("term", term) & builder.Eq("student.modality", modality.ToString());
+        var filter = builder.Eq("term", term) & builder.Eq("student.modality", modality.ToString()) & builder.Eq("student.plan", plan.ToString());
         if (!string.IsNullOrWhiteSpace(regionId) && ObjectId.TryParse(regionId, out var regionOid))
         {
             filter &= builder.Eq("student.regionId", regionOid);
@@ -71,7 +71,14 @@ public sealed class TermReportCardRepository(MongoContext context) : ITermReport
             ["regionName"] = card.Student.RegionName is null ? BsonNull.Value : card.Student.RegionName,
             ["plan"] = card.Student.Plan.ToString(),
         },
-        ["period"] = new BsonDocument { ["id"] = ObjectId.Parse(card.PeriodId), ["name"] = card.PeriodName },
+        // RN-33 (ADR-024): una captura histórica no tiene periodo del sistema — period.id = null y
+        // period.name es la etiqueta libre que tecleó el administrador.
+        ["period"] = new BsonDocument
+        {
+            ["id"] = string.IsNullOrEmpty(card.PeriodId) ? BsonNull.Value : ObjectId.Parse(card.PeriodId),
+            ["name"] = card.PeriodName,
+        },
+        ["historical"] = card.IsHistorical,
         ["term"] = card.Term,
         ["lines"] = new BsonArray(card.Lines.Select(l => new BsonDocument
         {
@@ -80,6 +87,7 @@ public sealed class TermReportCardRepository(MongoContext context) : ITermReport
             ["displayOrder"] = l.DisplayOrder,
             ["grade"] = new BsonDecimal128(l.Grade),
             ["notPresented"] = l.NotPresented,
+            ["capturedValue"] = l.CapturedValue is null ? BsonNull.Value : new BsonDecimal128(l.CapturedValue.Value),
         })),
         ["average"] = new BsonDecimal128(card.Average),
         ["revision"] = card.Revision,
@@ -120,7 +128,8 @@ public sealed class TermReportCardRepository(MongoContext context) : ITermReport
             var l = v.AsBsonDocument;
             return new ReportCardLine(
                 l["subjectId"].AsObjectId.ToString(), l["subjectName"].AsString, l.GetValue("displayOrder", 0).ToInt32(),
-                BsonMappingExtensions.ReadDecimal(l["grade"]), l.GetValue("notPresented", false).AsBoolean);
+                BsonMappingExtensions.ReadDecimal(l["grade"]), l.GetValue("notPresented", false).AsBoolean,
+                l.TryGetValue("capturedValue", out var cv) && !cv.IsBsonNull ? BsonMappingExtensions.ReadDecimal(cv) : null);
         });
         var corrections = doc.TryGetValue("corrections", out var cs) && cs.IsBsonArray
             ? cs.AsBsonArray.Select(v =>
@@ -135,9 +144,9 @@ public sealed class TermReportCardRepository(MongoContext context) : ITermReport
             : [];
 
         return TermReportCard.Rehydrate(
-            doc["_id"].AsObjectId.ToString(), doc["folio"].AsString, student, period["id"].AsObjectId.ToString(), period["name"].AsString,
+            doc["_id"].AsObjectId.ToString(), doc["folio"].AsString, student, period.TryGetValue("id", out var pid) && !pid.IsBsonNull ? pid.AsObjectId.ToString() : string.Empty, period["name"].AsString,
             doc["term"].AsInt32, lines, BsonMappingExtensions.ReadDecimal(doc["average"]), doc["createdAt"].ToUniversalTime(),
-            doc["createdBy"].AsString, corrections);
+            doc["createdBy"].AsString, corrections, doc.GetValue("historical", false).AsBoolean);
     }
 }
 

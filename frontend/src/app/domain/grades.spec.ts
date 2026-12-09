@@ -1,4 +1,4 @@
-import { formatGrade, parseGradeInput, planForModality, termLabel, truncatedAverage } from './grades';
+import { formatGrade, parseGradeInput, termLabel, termUnit, truncatedAverage } from './grades';
 
 describe('grades (ADR-021)', () => {
   it('RN-25: acepta un decimal con punto o coma y rechaza dos decimales', () => {
@@ -33,8 +33,8 @@ describe('grades (ADR-021)', () => {
     expect(formatGrade(null)).toBe('—');
     expect(termLabel('Quarterly', 1)).toBe('Primer cuatrimestre');
     expect(termLabel('Semester', 6)).toBe('Sexto semestre');
-    expect(planForModality('Onsite')).toBe('Semester');
-    expect(planForModality('Online')).toBe('Quarterly');
-    expect(planForModality('Diploma')).toBeNull();
+    // ADR-026: la etiqueta sigue al plan, no a la modalidad (un Presencial de nuevo ingreso es Cuatrimestral).
+    expect(termUnit('Quarterly')).toBe('Cuatrimestre');
+    expect(termUnit('Semester')).toBe('Semestre');
   });
 });

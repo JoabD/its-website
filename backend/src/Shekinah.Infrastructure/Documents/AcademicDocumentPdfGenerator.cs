@@ -275,6 +275,11 @@ public sealed class AcademicDocumentPdfGenerator : IAcademicDocumentPdfGenerator
                 notes.Add($"* {NotPresentedNote}");
             }
 
+            if (model.IsHistorical)
+            {
+                notes.Add("Captura histórica: periodo cursado antes de la operación de este sistema, registrado por Control Escolar a partir del expediente del alumno.");
+            }
+
             if (model.Revision > 1)
             {
                 var when = model.LastCorrectedAtUtc is { } at ? $" el {LongDate(at)}" : string.Empty;
@@ -300,7 +305,7 @@ public sealed class AcademicDocumentPdfGenerator : IAcademicDocumentPdfGenerator
                     t.Item().Row(r =>
                     {
                         r.RelativeItem().Text(term.TermLabel.ToUpperInvariant()).FontSize(10.5f).SemiBold().FontColor(Navy).LetterSpacing(0.1f);
-                        r.AutoItem().Text(term.PeriodName).FontSize(9.5f).Italic().FontColor(Muted);
+                        r.AutoItem().Text(term.IsHistorical ? $"{term.PeriodName} · captura histórica" : term.PeriodName).FontSize(9.5f).Italic().FontColor(Muted);
                     });
                     t.Item().PaddingTop(3).Element(c => GradesTable(c, term.Lines, term.Average, $"Promedio del {term.TermLabel.ToLowerInvariant()}"));
                 });

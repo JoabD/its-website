@@ -22,7 +22,7 @@ public sealed record KardexSubjectRow(
 
 public sealed record KardexTermGroup(
     int TermNumber, string TermLabel, bool IsFrozen, string? ReportCardId, string? Folio, string? PeriodName, int Revision,
-    decimal? AverageGrade, IReadOnlyList<KardexSubjectRow> Subjects);
+    decimal? AverageGrade, IReadOnlyList<KardexSubjectRow> Subjects, bool IsHistorical);
 
 public sealed record KardexResponse(
     string StudentId, int EnrollmentNumber, string? Matricula, string FullName, string? Email, string? RegionName,
@@ -47,7 +47,8 @@ public sealed class GetStudentKardexQueryHandler(
 
         var terms = record.Terms.Select(t => new KardexTermGroup(
             t.Term, t.TermLabel, t.IsFrozen, t.ReportCardId, t.Folio, t.PeriodName, t.Revision, t.Average,
-            t.Lines.Select(l => new KardexSubjectRow(l.SubjectId, l.SubjectName, l.Grade, l.IsAdjusted, l.NotPresented, l.Status, l.PeriodCode)).ToList()))
+            t.Lines.Select(l => new KardexSubjectRow(l.SubjectId, l.SubjectName, l.Grade, l.IsAdjusted, l.NotPresented, l.Status, l.PeriodCode)).ToList(),
+            t.IsHistorical))
             .ToList();
 
         return Result.Success(new KardexResponse(

@@ -6,7 +6,7 @@ namespace Shekinah.Application.Abstractions;
 // ---------------------------------------------------------------------------------------------
 // Plantilla Excel de calificaciones (ADR-021): una hoja visible con Matrícula, Nombre y una
 // columna por materia, más una hoja oculta con el contexto del grupo (periodo, modalidad, región,
-// término, ids de materias) para rechazar una plantilla de otro grupo al importar.
+// plan, término, ids de materias) para rechazar una plantilla de otro grupo al importar.
 // ---------------------------------------------------------------------------------------------
 
 public sealed record GradeTemplateSubject(string SubjectId, string Name);
@@ -15,11 +15,13 @@ public sealed record GradeTemplateSubject(string SubjectId, string Name);
 public sealed record GradeTemplateStudent(string Matricula, string FullName, IReadOnlyList<decimal?> Grades);
 
 public sealed record GradeTemplateModel(
-    string PeriodId, string PeriodName, Modality Modality, string RegionId, string RegionName, int Term, string TermLabel,
+    string PeriodId, string PeriodName, Modality Modality, StudyPlan Plan, string RegionId, string RegionName, int Term, string TermLabel,
     IReadOnlyList<GradeTemplateSubject> Subjects, IReadOnlyList<GradeTemplateStudent> Students);
 
-/// <summary>Contexto leído de la hoja oculta de una plantilla.</summary>
-public sealed record GradeWorkbookContext(string PeriodId, Modality Modality, string RegionId, int Term, IReadOnlyList<string> SubjectIds);
+/// <summary>Contexto leído de la hoja oculta de una plantilla. Las plantillas anteriores a ADR-026 no
+/// guardaban el plan: al leerlas se asume el que entonces se derivaba de la modalidad.</summary>
+public sealed record GradeWorkbookContext(
+    string PeriodId, Modality Modality, string RegionId, int Term, IReadOnlyList<string> SubjectIds, StudyPlan Plan = StudyPlan.Quarterly);
 
 /// <summary><see cref="RawValues"/> va alineado con <see cref="GradeWorkbookContext.SubjectIds"/>; null o vacío = celda vacía.</summary>
 public sealed record GradeWorkbookRow(int RowNumber, string Matricula, string FullName, IReadOnlyList<string?> RawValues);
@@ -48,9 +50,9 @@ public sealed record AcademicPdfStudent(
 
 public sealed record ReportCardPdfModel(
     string Folio, int Revision, DateTime? LastCorrectedAtUtc, AcademicPdfStudent Student, string TermLabel, string PeriodName,
-    IReadOnlyList<AcademicPdfLine> Lines, decimal Average, DateTime IssuedAtUtc);
+    IReadOnlyList<AcademicPdfLine> Lines, decimal Average, DateTime IssuedAtUtc, bool IsHistorical = false);
 
-public sealed record AcademicPdfTerm(string TermLabel, string PeriodName, IReadOnlyList<AcademicPdfLine> Lines, decimal? Average);
+public sealed record AcademicPdfTerm(string TermLabel, string PeriodName, IReadOnlyList<AcademicPdfLine> Lines, decimal? Average, bool IsHistorical = false);
 
 public sealed record KardexPdfModel(
     string Folio, AcademicPdfStudent Student, bool IsGraduated, IReadOnlyList<AcademicPdfTerm> Terms, decimal? GeneralAverage, DateTime IssuedAtUtc);

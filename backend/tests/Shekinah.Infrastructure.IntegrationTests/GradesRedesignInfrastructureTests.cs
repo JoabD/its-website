@@ -48,14 +48,15 @@ public class GradesRedesignInfrastructureTests
     {
         var workbook = new GradeWorkbook();
         var bytes = workbook.BuildTemplate(new GradeTemplateModel(
-            "p1", "Sep–Dic 2026", Modality.Online, "r1", "Cuautla", 1, "Primer cuatrimestre",
+            "p1", "Sep–Dic 2026", Modality.Onsite, StudyPlan.Quarterly, "r1", "Cuautla", 1, "Primer cuatrimestre",
             [new GradeTemplateSubject("s1", "Pentateuco"), new GradeTemplateSubject("s2", "Hermenéutica")],
             [new GradeTemplateStudent("ITS/V/01001", "Ana Pérez", [8.5m, null]), new GradeTemplateStudent("ITS/V/01002", "Beto Ruiz", [null, null])]));
 
         var read = workbook.Read(new MemoryStream(bytes), "plantilla.xlsx");
 
         read.IsSuccess.ShouldBeTrue();
-        read.Value.Context.ShouldBe(new GradeWorkbookContext("p1", Modality.Online, "r1", 1, read.Value.Context.SubjectIds));
+        // ADR-026: el plan viaja en la hoja oculta — Presencial + Cuatrimestral no se confunde con Semestral.
+        read.Value.Context.ShouldBe(new GradeWorkbookContext("p1", Modality.Onsite, "r1", 1, read.Value.Context.SubjectIds, StudyPlan.Quarterly));
         read.Value.Context.SubjectIds.ShouldBe(["s1", "s2"]);
         read.Value.Rows.Count.ShouldBe(2);
         read.Value.Rows[0].Matricula.ShouldBe("ITS/V/01001");
@@ -95,5 +96,25 @@ public class GradesRedesignInfrastructureTests
         }
 
         bulk.Length.ShouldBeGreaterThan(card.Length);
+    }
+
+    [Fact(DisplayName = "PDF_boleta_y_kardex_con_captura_historica_RN_33")]
+    public void Pdfs_captura_historica()
+    {
+        var pdf = new AcademicDocumentPdfGenerator("https://example.test/verificar");
+        var student = new AcademicPdfStudent("Ana Pérez", "ITS/P/01001", 1001, "Presencial", "Morelia", "Semestral");
+        var lines = new List<AcademicPdfLine> { new("Pentateuco", 9.2m, false), new("Hermenéutica", 7m, true) };
+        var issued = new DateTime(2026, 12, 15, 18, 0, 0, DateTimeKind.Utc);
+
+        var normal = pdf.GenerateReportCard(new ReportCardPdfModel("ITS-B-2612-ABC234", 1, null, student, "Primer semestre", "Enero–Junio 2025", lines, 8.1m, issued));
+        var historical = pdf.GenerateReportCard(new ReportCardPdfModel(
+            "ITS-B-2612-ABC234", 1, null, student, "Primer semestre", "Enero–Junio 2025", lines, 8.1m, issued, IsHistorical: true));
+        var kardex = pdf.GenerateKardex(new KardexPdfModel(
+            "ITS-K-2612-ABC236", student, false,
+            Enumerable.Range(1, 6).Select(t => new AcademicPdfTerm($"Semestre {t}", "Periodo", lines, 8.1m, IsHistorical: t <= 2)).ToList(), 8.1m, issued));
+
+        Encoding.ASCII.GetString(historical, 0, 5).ShouldBe("%PDF-");
+        Encoding.ASCII.GetString(kardex, 0, 5).ShouldBe("%PDF-");
+        historical.Length.ShouldBeGreaterThan(normal.Length); // lleva la nota de captura histórica
     }
 }

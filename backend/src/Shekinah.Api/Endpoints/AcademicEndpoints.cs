@@ -50,37 +50,37 @@ public static class AcademicEndpoints
         group.MapPost("/offerings/auto-enroll", async (AutoEnrollRequest request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new AutoEnrollCommand(request.PeriodId), ct)).ToApiResult());
 
-        // --- Calificaciones (ADR-021) -------------------------------------------------------------
+        // --- Calificaciones (ADR-021; plan como filtro propio, ADR-026: si se omite, Cuatrimestral) -------------------------------------------------------------
 
-        group.MapGet("/grades/matrix", async (Modality modality, string regionId, int term, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new GetGradeMatrixQuery(modality, regionId, term), ct)).ToApiResult());
+        group.MapGet("/grades/matrix", async (Modality modality, string regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new GetGradeMatrixQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToApiResult());
 
         group.MapPut("/grades/matrix", async (SaveGradeMatrixCommand command, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(command, ct)).ToApiResult());
 
-        group.MapGet("/grades/template", async (Modality modality, string regionId, int term, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new GetGradeTemplateQuery(modality, regionId, term), ct)).ToApiResult());
+        group.MapGet("/grades/template", async (Modality modality, string regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new GetGradeTemplateQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToApiResult());
 
         // Paso 1 de 2 de la importación: solo lee y valida, no guarda. El paso 2 (confirmar) reenvía
         // las "entries" de la vista previa a PUT /grades/matrix.
-        group.MapPost("/grades/import/preview", async (Modality modality, string regionId, int term, IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
+        group.MapPost("/grades/import/preview", async (Modality modality, string regionId, int term, StudyPlan? plan, IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
         {
             await using var stream = file.OpenReadStream();
-            return (await dispatcher.QueryAsync(new PreviewGradeImportQuery(modality, regionId, term, file.FileName, stream), ct)).ToApiResult();
+            return (await dispatcher.QueryAsync(new PreviewGradeImportQuery(modality, regionId, term, file.FileName, stream, plan ?? StudyPlan.Quarterly), ct)).ToApiResult();
         }).DisableAntiforgery();
 
         // --- Promoción (RN-27/RN-29/RN-32) --------------------------------------------------------
 
-        group.MapGet("/promotion/preview", async (Modality modality, string? regionId, int term, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new PreviewPromotionQuery(modality, regionId, term), ct)).ToApiResult());
+        group.MapGet("/promotion/preview", async (Modality modality, string? regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new PreviewPromotionQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToApiResult());
 
         group.MapPost("/promotion", async (PromoteGroupCommand command, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(command, ct)).ToApiResult());
 
         // --- Boletas congeladas -------------------------------------------------------------------
 
-        group.MapGet("/report-cards/bulk/pdf", async (Modality modality, string? regionId, int term, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new GetBulkReportCardsPdfQuery(modality, regionId, term), ct)).ToFileResult());
+        group.MapGet("/report-cards/bulk/pdf", async (Modality modality, string? regionId, int term, StudyPlan? plan, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.QueryAsync(new GetBulkReportCardsPdfQuery(modality, regionId, term, plan ?? StudyPlan.Quarterly), ct)).ToFileResult());
 
         group.MapPost("/report-cards/{id}/corrections", async (string id, ReportCardCorrectionRequest request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new CorrectReportCardGradeCommand(id, request.SubjectId, request.Grade, request.Reason), ct)).ToApiResult());

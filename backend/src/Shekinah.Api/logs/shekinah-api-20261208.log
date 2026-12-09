@@ -1,0 +1,443 @@
+2026-12-08 17:29:24.821 -06:00 [INF] Correo: modo "MongoCapture" — los correos NO se envían; se guardan en la colección devMailbox.
+2026-12-08 17:29:24.960 -06:00 [INF] User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-08 17:29:25.005 -06:00 [INF] Creating key {de4defad-cee6-423b-8b69-2a21d2952d54} with creation date 2026-12-08 23:29:25Z, activation date 2026-12-11 20:47:37Z, and expiration date 2027-03-08 23:29:24Z.
+2026-12-08 17:29:25.020 -06:00 [INF] Writing data to file 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys\key-de4defad-cee6-423b-8b69-2a21d2952d54.xml'.
+2026-12-08 17:29:25.478 -06:00 [INF] Now listening on: https://localhost:5081
+2026-12-08 17:29:25.481 -06:00 [INF] Now listening on: http://localhost:5080
+2026-12-08 17:29:25.483 -06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-08 17:29:25.485 -06:00 [INF] Hosting environment: Development
+2026-12-08 17:29:25.486 -06:00 [INF] Content root path: C:\NG\Angular\shekina-site\backend\src\Shekinah.Api
+2026-12-08 17:29:26.197 -06:00 [INF] Request starting HTTP/2 GET https://localhost:5081/scalar/v1 - null null
+2026-12-08 17:29:26.470 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-08 17:29:26.477 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-08 17:29:26.481 -06:00 [INF] Request finished HTTP/2 GET https://localhost:5081/scalar/v1 - 401 0 null 292.7897ms
+2026-12-08 17:29:47.834 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/login - application/json 77
+2026-12-08 17:29:47.843 -06:00 [INF] CORS policy execution successful.
+2026-12-08 17:29:47.850 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/login'
+2026-12-08 17:29:47.889 -06:00 [INF] Ejecutando LoginCommand
+2026-12-08 17:29:48.470 -06:00 [INF] LoginCommand completado
+2026-12-08 17:29:48.477 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:29:48.482 -06:00 [INF] Writing value of type 'LoginResponse' as Json.
+2026-12-08 17:29:48.496 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/login'
+2026-12-08 17:29:48.504 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/login - 200 null application/json; charset=utf-8 669.9438ms
+2026-12-08 17:29:48.519 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-08 17:29:48.583 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-08 17:29:48.588 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-08 17:29:48.596 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-08 17:29:48.598 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:29:48.602 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-08 17:29:48.612 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-08 17:29:48.615 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 95.9525ms
+2026-12-08 17:29:52.976 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Pending&page=1&pageSize=20 - null null
+2026-12-08 17:29:52.981 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-08 17:29:52.988 -06:00 [INF] Ejecutando GetApplicationsQuery
+2026-12-08 17:29:53.088 -06:00 [INF] GetApplicationsQuery completado
+2026-12-08 17:29:53.090 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:29:53.102 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-08 17:29:53.113 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/admissions/applications'
+2026-12-08 17:29:53.115 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/admissions/applications?status=Pending&page=1&pageSize=20 - 200 null application/json; charset=utf-8 138.7888ms
+2026-12-08 17:29:59.964 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/subjects/admin - null null
+2026-12-08 17:29:59.970 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/subjects/admin'
+2026-12-08 17:29:59.974 -06:00 [INF] Ejecutando GetSubjectsAdminQuery
+2026-12-08 17:29:59.987 -06:00 [INF] GetSubjectsAdminQuery completado
+2026-12-08 17:29:59.990 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:29:59.993 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:00.005 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/subjects/admin'
+2026-12-08 17:30:00.007 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/subjects/admin - 200 null application/json; charset=utf-8 43.2574ms
+2026-12-08 17:30:00.973 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:30:00.978 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:00.983 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:00.991 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:00.993 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:00.995 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:01.001 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:01.004 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 30.8549ms
+2026-12-08 17:30:04.952 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:30:04.956 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:04.958 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:04.961 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:04.963 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:04.965 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:04.967 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:04.969 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 17.2451ms
+2026-12-08 17:30:05.885 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:30:05.889 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:05.897 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:05.899 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:05.901 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:05.903 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:05.905 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:05.908 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 22.8018ms
+2026-12-08 17:30:11.126 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-08 17:30:11.133 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:11.135 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-08 17:30:11.137 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:11.142 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-08 17:30:11.143 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-08 17:30:11.144 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:11.148 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-08 17:30:11.149 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:11.151 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:11.154 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:11.156 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:11.158 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:11.161 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:11.162 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:11.164 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 499 null application/json; charset=utf-8 37.4331ms
+2026-12-08 17:30:11.166 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:11.167 -06:00 [INF] GetUsersQuery completado
+2026-12-08 17:30:11.174 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:11.176 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:11.178 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 35.4217ms
+2026-12-08 17:30:11.182 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-08 17:30:11.195 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-08 17:30:11.198 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 63.061ms
+2026-12-08 17:30:16.788 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:30:16.794 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:16.796 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:16.800 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:16.802 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:16.803 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:16.805 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:16.807 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 18.4658ms
+2026-12-08 17:30:22.219 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - null null
+2026-12-08 17:30:22.223 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:22.227 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:30:22.270 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:30:22.272 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:22.278 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:30:22.292 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:22.294 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 74.8599ms
+2026-12-08 17:30:29.564 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - null null
+2026-12-08 17:30:29.569 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:29.573 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:30:29.579 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:30:29.581 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:29.583 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:30:29.585 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:29.587 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 23.2584ms
+2026-12-08 17:30:30.400 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Semester&term=1 - null null
+2026-12-08 17:30:30.404 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:30.412 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:30:30.419 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:30:30.421 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:30.422 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:30:30.424 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:30.426 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Semester&term=1 - 200 null application/json; charset=utf-8 25.8693ms
+2026-12-08 17:30:33.150 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Semester&term=1 - null null
+2026-12-08 17:30:33.154 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:33.156 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:30:33.161 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:30:33.163 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:33.165 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:30:33.167 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:33.169 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Semester&term=1 - 200 null application/json; charset=utf-8 18.8881ms
+2026-12-08 17:30:33.683 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - null null
+2026-12-08 17:30:33.687 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:33.689 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:30:33.695 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:30:33.697 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:33.699 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:30:33.701 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:30:33.703 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 20.5012ms
+2026-12-08 17:30:35.625 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:30:35.630 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:35.631 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:35.634 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:35.635 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:35.637 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:35.639 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:35.642 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 16.2066ms
+2026-12-08 17:30:36.139 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:30:36.144 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:36.146 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:36.148 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:36.149 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:36.151 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:36.153 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:36.154 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 14.9481ms
+2026-12-08 17:30:36.997 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:30:37.001 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:37.003 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:37.005 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:37.007 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:37.009 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:37.011 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:37.013 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 15.3725ms
+2026-12-08 17:30:39.411 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-08 17:30:39.412 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - null null
+2026-12-08 17:30:39.415 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:39.420 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/users/'
+2026-12-08 17:30:39.421 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:39.424 -06:00 [INF] Ejecutando GetUsersQuery
+2026-12-08 17:30:39.425 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:39.427 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:39.429 -06:00 [INF] GetUsersQuery completado
+2026-12-08 17:30:39.429 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:39.431 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:39.433 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:39.435 -06:00 [INF] Writing value of type 'PagedResult`1' as Json.
+2026-12-08 17:30:39.437 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 25.8033ms
+2026-12-08 17:30:39.439 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/users/'
+2026-12-08 17:30:39.446 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/users?role=Student&pageSize=500 - 200 null application/json; charset=utf-8 34.7037ms
+2026-12-08 17:30:50.035 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:30:50.040 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:50.042 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:50.044 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:50.046 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:50.048 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:50.050 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:50.053 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 17.169ms
+2026-12-08 17:30:59.059 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:30:59.063 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:59.064 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:30:59.066 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:30:59.068 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:30:59.070 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:30:59.071 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:30:59.074 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 14.519ms
+2026-12-08 17:31:00.056 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:31:00.060 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:00.061 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:31:00.063 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:31:00.065 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:00.067 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:31:00.069 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:00.070 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 14.3371ms
+2026-12-08 17:31:03.121 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:31:03.124 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:03.126 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:31:03.128 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:31:03.130 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:03.132 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:31:03.134 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:03.136 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 15.4533ms
+2026-12-08 17:31:04.758 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - null null
+2026-12-08 17:31:04.761 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:04.763 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:04.780 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:04.782 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:04.784 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:04.786 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:04.788 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 30.5096ms
+2026-12-08 17:31:39.693 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 17:31:39.698 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:39.699 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:31:39.702 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:31:39.703 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:39.705 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:31:39.707 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:39.709 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 15.392ms
+2026-12-08 17:31:41.255 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 17:31:41.258 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:41.260 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 17:31:41.262 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 17:31:41.263 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:41.265 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 17:31:41.267 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 17:31:41.269 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 14.069ms
+2026-12-08 17:31:43.628 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6aac9a1985314cdf135f5276&plan=Quarterly&term=1 - null null
+2026-12-08 17:31:43.632 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:43.634 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:43.638 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:43.639 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:43.641 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:43.643 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:43.646 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6aac9a1985314cdf135f5276&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.2665ms
+2026-12-08 17:31:45.085 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=179b60936cb563620ce2859f&plan=Quarterly&term=1 - null null
+2026-12-08 17:31:45.089 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:45.091 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:45.095 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:45.096 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:45.098 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:45.100 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:45.103 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=179b60936cb563620ce2859f&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.7281ms
+2026-12-08 17:31:49.108 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - null null
+2026-12-08 17:31:49.112 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:49.114 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:49.119 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:49.120 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:49.122 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:49.124 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:49.126 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 17.4941ms
+2026-12-08 17:31:51.861 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=2 - null null
+2026-12-08 17:31:51.865 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:51.867 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:51.871 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:51.872 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:51.874 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:51.876 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:51.879 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=2 - 200 null application/json; charset=utf-8 17.6804ms
+2026-12-08 17:31:53.171 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=3 - null null
+2026-12-08 17:31:53.175 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:53.178 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:31:53.182 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:31:53.184 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:31:53.186 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:31:53.188 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:31:53.190 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=3 - 200 null application/json; charset=utf-8 18.7258ms
+2026-12-08 17:32:01.504 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=3 - null null
+2026-12-08 17:32:01.507 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:32:01.509 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:32:01.514 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:32:01.516 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:32:01.517 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:32:01.519 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:32:01.521 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Semester&term=3 - 200 null application/json; charset=utf-8 17.0723ms
+2026-12-08 17:32:03.821 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=3 - null null
+2026-12-08 17:32:03.824 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:32:03.826 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 17:32:03.829 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 17:32:03.831 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 17:32:03.832 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 17:32:03.834 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 17:32:03.836 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=3 - 200 null application/json; charset=utf-8 15.3611ms
+2026-12-08 19:27:18.897 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-08 19:27:19.404 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/8/2026 11:44:48 PM', Current time (UTC): '12/9/2026 1:27:19 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-08 19:27:19.637 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/8/2026 11:44:48 PM', Current time (UTC): '12/9/2026 1:27:19 AM'.
+2026-12-08 19:27:19.651 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-08 19:27:19.657 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-08 19:27:19.663 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 765.7128ms
+2026-12-08 19:27:21.506 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-08 19:27:21.525 -06:00 [INF] CORS policy execution successful.
+2026-12-08 19:27:21.527 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/8/2026 11:44:48 PM', Current time (UTC): '12/9/2026 1:27:21 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-08 19:27:21.542 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/8/2026 11:44:48 PM', Current time (UTC): '12/9/2026 1:27:21 AM'.
+2026-12-08 19:27:21.552 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-08 19:27:21.561 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-08 19:27:21.623 -06:00 [INF] RefreshTokenCommand completado
+2026-12-08 19:27:21.626 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:21.633 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-08 19:27:21.642 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-08 19:27:21.646 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 139.9517ms
+2026-12-08 19:27:21.663 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-08 19:27:21.670 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-08 19:27:21.674 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-08 19:27:21.677 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-08 19:27:21.680 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:21.683 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-08 19:27:21.687 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-08 19:27:21.689 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 26.6584ms
+2026-12-08 19:27:21.782 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:27:21.820 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:21.823 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:21.828 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:21.832 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:21.841 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:21.844 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:21.848 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 66.0737ms
+2026-12-08 19:27:29.164 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:27:29.168 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:29.170 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:29.172 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:29.173 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:29.175 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:29.177 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:29.179 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 14.3059ms
+2026-12-08 19:27:29.915 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:27:29.919 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:29.920 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:29.923 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:29.924 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:29.927 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:29.929 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:29.932 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 16.4294ms
+2026-12-08 19:27:30.961 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:27:30.964 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:30.966 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:30.967 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:30.969 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:30.971 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:30.972 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:30.974 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 13.6306ms
+2026-12-08 19:27:31.750 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:27:31.754 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:31.755 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:31.758 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:31.760 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:31.761 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:31.763 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:31.766 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 15.8373ms
+2026-12-08 19:27:32.674 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:27:32.678 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:32.679 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:32.681 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:32.683 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:32.685 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:32.687 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:32.689 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 15.3448ms
+2026-12-08 19:27:34.039 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:27:34.043 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:34.044 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:34.046 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:34.048 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:34.049 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:34.051 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:34.053 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 13.832ms
+2026-12-08 19:27:35.860 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - null null
+2026-12-08 19:27:35.863 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 19:27:35.865 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 19:27:35.869 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 19:27:35.871 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:35.873 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 19:27:35.874 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 19:27:35.876 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&regionId=41f51522c76f6d2a0bcf0086&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.7299ms
+2026-12-08 19:27:37.393 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:27:37.397 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:37.398 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:37.400 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:37.401 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:37.403 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:37.405 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:37.407 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 13.7716ms
+2026-12-08 19:27:40.589 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:27:40.593 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:40.594 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:27:40.596 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:27:40.598 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:27:40.600 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:27:40.602 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:27:40.603 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 14.1438ms
+2026-12-08 19:28:51.530 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:28:51.534 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:51.535 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:28:51.537 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:28:51.538 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:28:51.540 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:28:51.542 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:51.544 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 13.2045ms
+2026-12-08 19:28:52.439 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - null null
+2026-12-08 19:28:52.443 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:52.444 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:28:52.446 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:28:52.448 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:28:52.450 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:28:52.451 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:52.453 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Online - 200 null application/json; charset=utf-8 14.2192ms
+2026-12-08 19:28:53.810 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - null null
+2026-12-08 19:28:53.813 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:53.815 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-08 19:28:53.816 -06:00 [INF] GetRegionsQuery completado
+2026-12-08 19:28:53.818 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:28:53.819 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-08 19:28:53.821 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-08 19:28:53.823 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions?modality=Onsite - 200 null application/json; charset=utf-8 13.2996ms
+2026-12-08 19:28:54.737 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - null null
+2026-12-08 19:28:54.741 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 19:28:54.742 -06:00 [INF] Ejecutando GetGradeMatrixQuery
+2026-12-08 19:28:54.747 -06:00 [INF] GetGradeMatrixQuery completado
+2026-12-08 19:28:54.748 -06:00 [INF] Setting HTTP status code 200.
+2026-12-08 19:28:54.750 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
+2026-12-08 19:28:54.752 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
+2026-12-08 19:28:54.754 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Onsite&regionId=6bd3f3da81c9a175b5d9bdd6&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 16.6816ms

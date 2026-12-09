@@ -22,6 +22,18 @@
   </label>
 
   <label>
+    <span>Plan</span>
+    <div class="segmented" role="radiogroup" aria-label="Plan de estudios">
+      <button type="button" role="radio" [attr.aria-checked]="value().plan === 'Quarterly'" [class.active]="value().plan === 'Quarterly'" (click)="set('plan', 'Quarterly')">
+        Cuatrimestral
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="value().plan === 'Semester'" [class.active]="value().plan === 'Semester'" (click)="set('plan', 'Semester')">
+        Semestral
+      </button>
+    </div>
+  </label>
+
+  <label>
     <span>{{ unit() }}</span>
     <div class="segmented terms" role="radiogroup" [attr.aria-label]="unit()">
       @for (term of terms; track term) {

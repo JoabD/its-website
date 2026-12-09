@@ -5,6 +5,7 @@ import { catchError, map, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import {
   ModalityDto,
+  StudyPlanDto,
   PromoteGroupRequestDto,
   PromoteGroupResponseDto,
   PromotionPreviewResponseDto,
@@ -34,6 +35,7 @@ type PreviewState =
 export class PromoteDialogComponent extends SubscriberComponent implements OnInit {
   readonly modality = input.required<ModalityDto>();
   readonly regionId = input<string | null>(null);
+  readonly plan = input.required<StudyPlanDto>();
   readonly term = input.required<number>();
   readonly regions = input<RegionListItemDto[]>([]);
   readonly closed = output<void>();
@@ -61,7 +63,7 @@ export class PromoteDialogComponent extends SubscriberComponent implements OnIni
     toObservable(this.scopeRegionId).pipe(
       switchMap((regionId) =>
         this.api
-          .get<PromotionPreviewResponseDto>('/academic/promotion/preview', { modality: this.modality(), regionId, term: this.term() })
+          .get<PromotionPreviewResponseDto>('/academic/promotion/preview', { modality: this.modality(), regionId, plan: this.plan(), term: this.term() })
           .pipe(
             map((data): PreviewState => ({ status: 'ready', data })),
             catchError((error) => of<PreviewState>({ status: 'error', message: error?.error?.detail ?? 'No se pudo calcular la vista previa.' })),
@@ -95,7 +97,7 @@ export class PromoteDialogComponent extends SubscriberComponent implements OnIni
 
   protected promote(): void {
     if (!this.acknowledged() || !this.preview()) return;
-    const body: PromoteGroupRequestDto = { modality: this.modality(), regionId: this.scopeRegionId(), term: this.term() };
+    const body: PromoteGroupRequestDto = { modality: this.modality(), regionId: this.scopeRegionId(), term: this.term(), plan: this.plan() };
     this.error.set(null);
     this.promoting.set(true);
     this.subs.sink = this.api

@@ -14,14 +14,14 @@ public sealed record GradeTemplateResponse(string FileName, string ContentBase64
 /// grupo, para que al importar se rechace una plantilla de otro grupo.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record GetGradeTemplateQuery(Modality Modality, string RegionId, int Term) : IQuery<GradeTemplateResponse>;
+public sealed record GetGradeTemplateQuery(Modality Modality, string RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeTemplateResponse>;
 
 public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, IGradeWorkbook workbook)
     : IQueryHandler<GetGradeTemplateQuery, GradeTemplateResponse>
 {
     public async Task<Result<GradeTemplateResponse>> HandleAsync(GetGradeTemplateQuery query, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Term, requireRegion: true, ct);
+        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Plan, query.Term, requireRegion: true, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<GradeTemplateResponse>(groupResult.Error);
@@ -35,7 +35,7 @@ public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, IC
 
         var book = await GradeBook.LoadAsync(group, offerings, new OfferingWorkset(offerings), ct);
         var model = new GradeTemplateModel(
-            group.Period.Id, group.Period.Name, group.Modality, group.Region!.Id, group.Region.Name, group.Term, group.TermLabel,
+            group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.Region!.Id, group.Region.Name, group.Term, group.TermLabel,
             group.Subjects.Select(s => new GradeTemplateSubject(s.Id, s.Name)).ToList(),
             group.Students.Select(s => new GradeTemplateStudent(
                 StudentKey(s.Matricula, s.EnrollmentNumber.Value), s.Profile.FullName.FullName,
@@ -72,7 +72,7 @@ public sealed record GradeImportPreviewResponse(
 /// <see cref="SaveGradeMatrixCommand"/>, que vuelve a validar todo en el servidor.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record PreviewGradeImportQuery(Modality Modality, string RegionId, int Term, string FileName, Stream Content)
+public sealed record PreviewGradeImportQuery(Modality Modality, string RegionId, int Term, string FileName, Stream Content, StudyPlan Plan = StudyPlan.Quarterly)
     : IQuery<GradeImportPreviewResponse>;
 
 public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, IGradeWorkbook workbook)
@@ -80,7 +80,7 @@ public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, 
 {
     public async Task<Result<GradeImportPreviewResponse>> HandleAsync(PreviewGradeImportQuery query, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Term, requireRegion: true, ct);
+        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Plan, query.Term, requireRegion: true, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<GradeImportPreviewResponse>(groupResult.Error);
@@ -95,11 +95,11 @@ public sealed class PreviewGradeImportQueryHandler(GradeGroupResolver resolver, 
 
         var content = read.Value;
         var context = content.Context;
-        if (context.Modality != group.Modality || context.RegionId != group.Region!.Id || context.Term != group.Term)
+        if (context.Modality != group.Modality || context.Plan != group.Plan || context.RegionId != group.Region!.Id || context.Term != group.Term)
         {
             return Result.Failure<GradeImportPreviewResponse>(Error.Validation(
                 "GradeImport.WrongGroup",
-                "Esta plantilla es de otro grupo (modalidad, región o cuatrimestre/semestre distintos). Descarga la plantilla del grupo que tienes filtrado."));
+                "Esta plantilla es de otro grupo (modalidad, región, plan o cuatrimestre/semestre distintos). Descarga la plantilla del grupo que tienes filtrado."));
         }
 
         if (context.PeriodId != group.Period.Id)

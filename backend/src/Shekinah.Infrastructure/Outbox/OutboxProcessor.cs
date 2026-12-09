@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using MimeKit;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Polly;
@@ -13,9 +11,10 @@ namespace Shekinah.Infrastructure.Outbox;
 /// <summary>
 /// BackgroundService que drena outboxMessages con reintentos exponenciales (Polly, spec técnico §3.7).
 /// Los mensajes "Dead" tras agotar reintentos quedan para revisión manual (no se pierden ni bloquean el resto).
+/// La entrega final la hace <see cref="IEmailTransport"/> (ADR-025): SMTP real o captura en devMailbox.
 /// </summary>
 public sealed class OutboxProcessor(
-    MongoContext context, IOptions<EmailSettings> emailOptions, ILogger<OutboxProcessor> logger) : BackgroundService
+    MongoContext context, IEmailTransport transport, ILogger<OutboxProcessor> logger) : BackgroundService
 {
     private const int MaxAttempts = 5;
     private static readonly ResiliencePipeline RetryPipeline = new ResiliencePipelineBuilder()
@@ -50,7 +49,7 @@ public sealed class OutboxProcessor(
         {
             try
             {
-                await RetryPipeline.ExecuteAsync(async token => await SendEmailAsync(message, token), ct);
+                await RetryPipeline.ExecuteAsync(async token => await transport.DeliverAsync(message, token), ct);
 
                 var update = Builders<BsonDocument>.Update.Set("status", "Processed").Set("processedAt", DateTime.UtcNow);
                 await context.OutboxMessages.UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", message["_id"]), update, cancellationToken: ct);
@@ -68,49 +67,5 @@ public sealed class OutboxProcessor(
                 logger.LogWarning(ex, "Fallo enviando mensaje de outbox {MessageId}, intento {Attempts}", message["_id"], attempts);
             }
         }
-    }
-
-    private async Task SendEmailAsync(BsonDocument message, CancellationToken ct)
-    {
-        var payload = message["payload"].AsBsonDocument;
-        var opts = emailOptions.Value;
-
-        var mime = new MimeMessage();
-        mime.From.Add(new MailboxAddress(opts.SenderDisplayName, opts.SenderEmail));
-        mime.To.Add(MailboxAddress.Parse(payload["to"].AsString));
-        if (payload.TryGetValue("cc", out var ccValue) && !ccValue.IsBsonNull)
-        {
-            mime.Cc.Add(MailboxAddress.Parse(ccValue.AsString));
-        }
-
-        mime.Subject = payload["subject"].AsString;
-
-        // Fase 8 (Kardex): si el mensaje trae adjuntos (PDF), se arma como multipart con BodyBuilder;
-        // el resto de correos del sistema no trae "attachments" y sigue como texto plano HTML.
-        if (payload.TryGetValue("attachments", out var attachmentsValue) && !attachmentsValue.IsBsonNull && attachmentsValue.AsBsonArray.Count > 0)
-        {
-            var builder = new BodyBuilder { HtmlBody = payload["htmlBody"].AsString };
-            foreach (var attachmentValue in attachmentsValue.AsBsonArray)
-            {
-                var attachment = attachmentValue.AsBsonDocument;
-                builder.Attachments.Add(
-                    attachment["fileName"].AsString,
-                    attachment["content"].AsBsonBinaryData.Bytes,
-                    ContentType.Parse(attachment["contentType"].AsString));
-            }
-
-            mime.Body = builder.ToMessageBody();
-        }
-        else
-        {
-            mime.Body = new TextPart("html") { Text = payload["htmlBody"].AsString };
-        }
-
-        // Puerto 587 ⇒ STARTTLS (Gmail no acepta SSL implícito de 465 con contraseña de aplicación).
-        using var client = new MailKit.Net.Smtp.SmtpClient();
-        await client.ConnectAsync(opts.SmtpHost, opts.SmtpPort, MailKit.Security.SecureSocketOptions.StartTls, ct);
-        await client.AuthenticateAsync(opts.SenderEmail, opts.SenderAppPassword, ct);
-        await client.SendAsync(mime, ct);
-        await client.DisconnectAsync(true, ct);
     }
 }

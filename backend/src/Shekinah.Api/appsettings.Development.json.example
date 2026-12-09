@@ -7,7 +7,9 @@
     "SigningKey": "CAMBIA-ESTA-CLAVE-POR-UNA-DE-AL-MENOS-32-CARACTERES-ALEATORIOS"
   },
   "EmailSettings": {
-    "SenderAppPassword": "CAMBIA-POR-TU-APP-PASSWORD-DE-GMAIL"
+    "SenderAppPassword": "CAMBIA-POR-TU-APP-PASSWORD-DE-GMAIL",
+    "_DeliveryMode_comment": "ADR-025: MongoCapture = en local los correos NO se envían, se guardan en la colección devMailbox. Pon Smtp solo si de verdad quieres enviar desde tu máquina.",
+    "DeliveryMode": "MongoCapture"
   },
   "Seed": {
     "AdminPassword": "CAMBIA-ESTA-CONTRASENA-TEMPORAL-DEL-ADMIN-SEMILLA"

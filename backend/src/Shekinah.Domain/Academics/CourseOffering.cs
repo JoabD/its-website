@@ -226,6 +226,29 @@ public sealed class CourseOffering : AggregateRoot<string>
         return Result.Success(marked);
     }
 
+    /// <summary>
+    /// RN-34 (ADR-024): al cambiar el plan de un alumno se le retira de las materias del plan anterior
+    /// — solo si aún no tienen calificación (una inscripción calificada es historial y se conserva).
+    /// Devuelve true si se retiró, false si no estaba inscrito.
+    /// </summary>
+    public Result<bool> RemoveUngradedEnrollment(string studentId)
+    {
+        var enrollment = _enrollments.FirstOrDefault(e => e.StudentId == studentId);
+        if (enrollment is null)
+        {
+            return Result.Success(false);
+        }
+
+        if (enrollment.Grade is not null)
+        {
+            return Result.Failure<bool>(Error.Conflict(
+                "CourseOffering.EnrollmentGraded", "La inscripción ya tiene calificación; se conserva como historial."));
+        }
+
+        _enrollments.Remove(enrollment);
+        return Result.Success(true);
+    }
+
     public bool ApproachingEmbeddedLimit => _enrollments.Count >= EmbeddedEnrollmentSoftLimit;
 }
 

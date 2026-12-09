@@ -1,6 +1,7 @@
 using Shekinah.Api.Extensions;
 using Shekinah.Application.Abstractions;
 using Shekinah.Application.Academics.GetMyCourses;
+using Shekinah.Application.Identity.ChangeStudentPlan;
 using Shekinah.Application.Identity.CreateStudent;
 using Shekinah.Application.Identity.DeleteStudent;
 using Shekinah.Application.Identity.GetCurrentUser;
@@ -66,6 +67,10 @@ public static class StudentEndpoints
         adminGroup.MapPost("/{id}/status", async (string id, SetStudentStatusRequest request, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new SetStudentStatusCommand(id, request.Active), ct)).ToApiResult());
 
+        // RN-34 (ADR-024): corregir el plan (Cuatrimestral ⇄ Semestral) conservando el término en curso.
+        adminGroup.MapPut("/{id}/plan", async (string id, ChangeStudentPlanRequest request, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new ChangeStudentPlanCommand(id, request.Plan), ct)).ToApiResult());
+
         adminGroup.MapDelete("/{id}", async (string id, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new DeleteStudentCommand(id), ct)).ToApiResult());
     }
@@ -75,4 +80,6 @@ public static class StudentEndpoints
         Modality Modality, StudyPlan Plan, int CurrentTerm);
 
     public sealed record SetStudentStatusRequest(bool Active);
+
+    public sealed record ChangeStudentPlanRequest(StudyPlan Plan);
 }

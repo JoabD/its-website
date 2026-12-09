@@ -13,7 +13,7 @@ public interface ITermReportCardRepository
     Task<IReadOnlyList<TermReportCard>> GetByStudentAsync(string studentId, CancellationToken ct);
 
     /// <summary>Boletas masivas: un término + modalidad, opcionalmente acotado a una región.</summary>
-    Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, string? regionId, CancellationToken ct);
+    Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, StudyPlan plan, string? regionId, CancellationToken ct);
 
     Task AddAsync(TermReportCard card, CancellationToken ct);
 

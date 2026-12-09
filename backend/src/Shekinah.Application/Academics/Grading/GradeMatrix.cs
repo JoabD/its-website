@@ -17,7 +17,7 @@ public sealed record GradeMatrixRow(
 
 public sealed record GradeMatrixResponse(
     string PeriodId, string PeriodName, Modality Modality, StudyPlan Plan, string RegionId, string RegionName, int Term, string TermLabel,
-    IReadOnlyList<GradeMatrixSubject> Subjects, IReadOnlyList<GradeMatrixRow> Rows, int ExcludedStudentsWithOtherPlan);
+    IReadOnlyList<GradeMatrixSubject> Subjects, IReadOnlyList<GradeMatrixRow> Rows, int StudentsInOtherPlan);
 
 /// <summary>
 /// Calificaciones → matriz tipo hoja de cálculo (ADR-021): un renglón por alumno, una columna por
@@ -25,14 +25,14 @@ public sealed record GradeMatrixResponse(
 /// <c>grading-roster</c> y a las vistas "por oferta"/"por alumno". Solo Administrador (ADR-022).
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record GetGradeMatrixQuery(Modality Modality, string RegionId, int Term) : IQuery<GradeMatrixResponse>;
+public sealed record GetGradeMatrixQuery(Modality Modality, string RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeMatrixResponse>;
 
 public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings)
     : IQueryHandler<GetGradeMatrixQuery, GradeMatrixResponse>
 {
     public async Task<Result<GradeMatrixResponse>> HandleAsync(GetGradeMatrixQuery query, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Term, requireRegion: true, ct);
+        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Plan, query.Term, requireRegion: true, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<GradeMatrixResponse>(groupResult.Error);
@@ -59,7 +59,7 @@ public sealed class GetGradeMatrixQueryHandler(GradeGroupResolver resolver, ICou
         return Result.Success(new GradeMatrixResponse(
             group.Period.Id, group.Period.Name, group.Modality, group.Plan, group.Region!.Id, group.Region.Name, group.Term, group.TermLabel,
             group.Subjects.Select(s => new GradeMatrixSubject(s.Id, s.Code, s.Name, s.DisplayOrder)).ToList(),
-            rows, group.ExcludedStudentsWithOtherPlan));
+            rows, group.StudentsInOtherPlan));
     }
 }
 
@@ -76,7 +76,8 @@ public sealed record SaveGradeMatrixResponse(int Saved, int Adjusted, int Unchan
 /// tenía la inscripción, se crea aquí (RN-31). Una entrada inválida no tumba a las demás.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record SaveGradeMatrixCommand(Modality Modality, string RegionId, int Term, IReadOnlyList<GradeMatrixEntry> Entries)
+public sealed record SaveGradeMatrixCommand(
+    Modality Modality, string RegionId, int Term, IReadOnlyList<GradeMatrixEntry> Entries, StudyPlan Plan = StudyPlan.Quarterly)
     : ICommand<SaveGradeMatrixResponse>, ITransactionalCommand;
 
 public sealed class SaveGradeMatrixCommandValidator : AbstractValidator<SaveGradeMatrixCommand>
@@ -95,7 +96,7 @@ public sealed class SaveGradeMatrixCommandHandler(
 {
     public async Task<Result<SaveGradeMatrixResponse>> HandleAsync(SaveGradeMatrixCommand command, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(command.Modality, command.RegionId, command.Term, requireRegion: true, ct);
+        var groupResult = await resolver.ResolveAsync(command.Modality, command.RegionId, command.Plan, command.Term, requireRegion: true, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<SaveGradeMatrixResponse>(groupResult.Error);

@@ -145,7 +145,11 @@ public sealed class GradeWorkbook : IGradeWorkbook
 
             var subjectIds = ctxSheet.Cell(6, 2).GetString()
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var context = new GradeWorkbookContext(ctxSheet.Cell(2, 2).GetString(), modality, ctxSheet.Cell(4, 2).GetString(), term, subjectIds);
+            // ADR-026: fila 7 = plan. Plantillas anteriores no la tienen ⇒ el plan que entonces se derivaba de la modalidad.
+            var plan = Enum.TryParse<StudyPlan>(ctxSheet.Cell(7, 2).GetString(), out var storedPlan) && Enum.IsDefined(storedPlan)
+                ? storedPlan
+                : modality == Modality.Onsite ? StudyPlan.Semester : StudyPlan.Quarterly;
+            var context = new GradeWorkbookContext(ctxSheet.Cell(2, 2).GetString(), modality, ctxSheet.Cell(4, 2).GetString(), term, subjectIds, plan);
 
             var rows = new List<GradeWorkbookRow>();
             var lastRow = sheet.LastRowUsed()?.RowNumber() ?? 2;
@@ -199,6 +203,8 @@ public sealed class GradeWorkbook : IGradeWorkbook
         ctx.Cell(5, 2).SetValue(model.Term.ToString(CultureInfo.InvariantCulture));
         ctx.Cell(6, 1).Value = "subjectIds";
         ctx.Cell(6, 2).Value = string.Join(",", model.Subjects.Select(s => s.SubjectId));
+        ctx.Cell(7, 1).Value = "plan";
+        ctx.Cell(7, 2).Value = model.Plan.ToString();
         ctx.Visibility = XLWorksheetVisibility.VeryHidden;
     }
 

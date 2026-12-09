@@ -53,12 +53,12 @@
         </div>
       </div>
 
-      @if (data.excludedStudentsWithOtherPlan > 0) {
+      @if (data.studentsInOtherPlan > 0) {
         <div class="notice mt-3">
           <i class="bi bi-info-circle"></i>
-          {{ data.excludedStudentsWithOtherPlan }}
-          {{ data.excludedStudentsWithOtherPlan === 1 ? 'alumno de esta modalidad tiene' : 'alumnos de esta modalidad tienen' }}
-          un plan de estudios distinto y no aparecen aquí. Revisa su plan en Alumnos.
+          {{ data.studentsInOtherPlan }}
+          {{ data.studentsInOtherPlan === 1 ? 'alumno de esta región y término está' : 'alumnos de esta región y término están' }}
+          en plan {{ data.plan === 'Quarterly' ? 'Semestral' : 'Cuatrimestral' }}: cambia el filtro «Plan» para verlos.
         </div>
       }
 
@@ -85,6 +85,7 @@
         <shk-grade-import-dialog
           [modality]="data.modality"
           [regionId]="data.regionId"
+          [plan]="data.plan"
           [term]="data.term"
           [groupLabel]="data.termLabel + ' · ' + data.regionName"
           (closed)="importOpen.set(false)"
@@ -99,6 +100,7 @@
   <shk-promote-dialog
     [modality]="modalityValue()"
     [regionId]="filters().regionId"
+    [plan]="filters().plan"
     [term]="filters().term"
     [regions]="regions()"
     (closed)="promoteOpen.set(false)"

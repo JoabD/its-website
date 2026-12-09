@@ -5,7 +5,7 @@
       <div class="doc-actions">
         <select class="shk-field" [ngModel]="selectedCardId() || frozenTerms().at(-1)?.reportCardId" (ngModelChange)="selectedCardId.set($event)" aria-label="Boleta">
           @for (term of frozenTerms(); track term.reportCardId) {
-            <option [value]="term.reportCardId">{{ term.termLabel }}{{ term.revision > 1 ? ' (rev. ' + term.revision + ')' : '' }}</option>
+            <option [value]="term.reportCardId">{{ term.termLabel }}{{ term.isHistorical ? ' · histórica' : '' }}{{ term.revision > 1 ? ' (rev. ' + term.revision + ')' : '' }}</option>
           }
         </select>
         <shk-button variant="secondary" [loading]="busy() === 'card'" (click)="downloadCard()">PDF</shk-button>

@@ -23,16 +23,17 @@ internal static class AcademicPdfModels
     public static ReportCardPdfModel ReportCard(TermReportCard card, DateTime issuedAtUtc) => new(
         card.Folio, card.Revision, card.Corrections.Count == 0 ? null : card.Corrections.Max(c => c.CorrectedAtUtc),
         Student(card.Student), AcademicLabels.Term(card.Student.Plan, card.Term), card.PeriodName,
-        card.Lines.Select(l => new AcademicPdfLine(l.SubjectName, l.Grade, l.NotPresented)).ToList(), card.Average, issuedAtUtc);
+        card.Lines.Select(l => new AcademicPdfLine(l.SubjectName, l.Grade, l.NotPresented)).ToList(), card.Average, issuedAtUtc, card.IsHistorical);
 
     public static AcademicPdfTerm Term(AcademicRecordTerm term) => new(
         term.TermLabel, term.PeriodName ?? string.Empty,
         term.Lines.Where(l => l.Grade is not null).Select(l => new AcademicPdfLine(l.SubjectName, l.Grade!.Value, l.NotPresented)).ToList(),
-        term.Average);
+        term.Average, term.IsHistorical);
 }
 
 public sealed record StudentReportCardItem(
-    string Id, string Folio, int Term, string TermLabel, string PeriodName, decimal Average, int Revision, bool HasNotPresentedSubjects, DateTime CreatedAtUtc);
+    string Id, string Folio, int Term, string TermLabel, string PeriodName, decimal Average, int Revision, bool HasNotPresentedSubjects, DateTime CreatedAtUtc,
+    bool IsHistorical);
 
 /// <summary>Alumnos → "Boleta": términos congelados del alumno (el selector solo ofrece estos).</summary>
 [RequireRole(UserRole.Student, UserRole.Administrator, UserRole.RegionalCoordinator, UserRole.RegionalSecretary)]
@@ -54,7 +55,8 @@ public sealed class GetStudentReportCardsQueryHandler(
         IReadOnlyList<StudentReportCardItem> items = cards
             .OrderBy(c => c.Term)
             .Select(c => new StudentReportCardItem(
-                c.Id, c.Folio, c.Term, AcademicLabels.Term(c.Student.Plan, c.Term), c.PeriodName, c.Average, c.Revision, c.HasNotPresentedSubjects, c.CreatedAtUtc))
+                c.Id, c.Folio, c.Term, AcademicLabels.Term(c.Student.Plan, c.Term), c.PeriodName, c.Average, c.Revision, c.HasNotPresentedSubjects, c.CreatedAtUtc,
+                c.IsHistorical))
             .ToList();
         return Result.Success(items);
     }
@@ -88,9 +90,10 @@ public sealed class GetReportCardPdfQueryHandler(
     }
 }
 
-/// <summary>Boletas masivas (ADR-021): un PDF con una boleta por página para cuatrimestre + modalidad (+ región opcional).</summary>
+/// <summary>Boletas masivas (ADR-021, ADR-026): un PDF con una boleta por página para modalidad + plan +
+/// cuatrimestre/semestre (+ región opcional).</summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record GetBulkReportCardsPdfQuery(Modality Modality, string? RegionId, int Term) : IQuery<DocumentFile>;
+public sealed record GetBulkReportCardsPdfQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<DocumentFile>;
 
 public sealed class GetBulkReportCardsPdfQueryValidator : AbstractValidator<GetBulkReportCardsPdfQuery>
 {
@@ -106,11 +109,11 @@ public sealed class GetBulkReportCardsPdfQueryHandler(ITermReportCardRepository 
 {
     public async Task<Result<DocumentFile>> HandleAsync(GetBulkReportCardsPdfQuery query, CancellationToken ct)
     {
-        var cards = await reportCards.GetByTermAsync(query.Term, query.Modality, string.IsNullOrWhiteSpace(query.RegionId) ? null : query.RegionId, ct);
+        var cards = await reportCards.GetByTermAsync(query.Term, query.Modality, query.Plan, string.IsNullOrWhiteSpace(query.RegionId) ? null : query.RegionId, ct);
         if (cards.Count == 0)
         {
             return Result.Failure<DocumentFile>(Error.NotFound(
-                "ReportCard.NoneForGroup", "No hay boletas congeladas para ese cuatrimestre/semestre, modalidad y región. Las boletas se generan al promover."));
+                "ReportCard.NoneForGroup", "No hay boletas congeladas para ese cuatrimestre/semestre, plan, modalidad y región. Las boletas se generan al promover."));
         }
 
         var models = cards
@@ -119,7 +122,7 @@ public sealed class GetBulkReportCardsPdfQueryHandler(ITermReportCardRepository 
             .Select(c => AcademicPdfModels.ReportCard(c, clock.UtcNow))
             .ToList();
         var bytes = pdf.GenerateReportCards(models);
-        var unit = cards[0].Student.Plan == StudyPlan.Semester ? "Semestre" : "Cuatrimestre";
+        var unit = query.Plan == StudyPlan.Semester ? "Semestre" : "Cuatrimestre";
         return Result.Success(new DocumentFile($"Boletas-{unit}{query.Term}-{AcademicLabels.ModalityName(query.Modality)}.pdf", "application/pdf", bytes));
     }
 }
@@ -312,9 +315,18 @@ public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportC
         var card = await reportCards.GetByFolioAsync(folio, ct);
         if (card is not null)
         {
-            var note = card.Revision > 1
-                ? $"Boleta corregida (revisión {card.Revision}); la versión válida es la más reciente."
-                : null;
+            var notes = new List<string>();
+            if (card.IsHistorical)
+            {
+                notes.Add("Captura histórica: periodo cursado antes del sistema, registrado por Control Escolar.");
+            }
+
+            if (card.Revision > 1)
+            {
+                notes.Add($"Boleta corregida (revisión {card.Revision}); la versión válida es la más reciente.");
+            }
+
+            var note = notes.Count == 0 ? null : string.Join(" ", notes);
             return Result.Success(new VerifyDocumentResponse(
                 card.Folio, "Boleta de calificaciones", card.Student.FullName,
                 $"{AcademicLabels.Term(card.Student.Plan, card.Term)} — {card.PeriodName}", card.CreatedAtUtc, true, card.Revision, note));

@@ -16,7 +16,7 @@ public sealed record PromotionPreviewStudent(
 
 public sealed record PromotionPreviewResponse(
     string PeriodName, string TermLabel, string NextTermLabel, int SubjectsCount,
-    IReadOnlyList<PromotionPreviewStudent> Students, int TotalNotPresented, int ExcludedStudentsWithOtherPlan);
+    IReadOnlyList<PromotionPreviewStudent> Students, int TotalNotPresented, int StudentsInOtherPlan);
 
 /// <summary>
 /// "Promover", paso 1 (ADR-021): vista previa del grupo filtrado (o de todas las regiones si
@@ -24,14 +24,14 @@ public sealed record PromotionPreviewResponse(
 /// registrarán como 7 "no presentó" (RN-27). No escribe nada.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record PreviewPromotionQuery(Modality Modality, string? RegionId, int Term) : IQuery<PromotionPreviewResponse>;
+public sealed record PreviewPromotionQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<PromotionPreviewResponse>;
 
 public sealed class PreviewPromotionQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings)
     : IQueryHandler<PreviewPromotionQuery, PromotionPreviewResponse>
 {
     public async Task<Result<PromotionPreviewResponse>> HandleAsync(PreviewPromotionQuery query, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Term, requireRegion: false, ct);
+        var groupResult = await resolver.ResolveAsync(query.Modality, query.RegionId, query.Plan, query.Term, requireRegion: false, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<PromotionPreviewResponse>(groupResult.Error);
@@ -66,7 +66,7 @@ public sealed class PreviewPromotionQueryHandler(GradeGroupResolver resolver, IC
         var next = group.Term == 6 ? "Egresado" : AcademicLabels.Term(group.Plan, group.Term + 1);
         return Result.Success(new PromotionPreviewResponse(
             group.Period.Name, group.TermLabel, next, group.Subjects.Count, students,
-            students.Sum(s => s.NotPresentedSubjects.Count), group.ExcludedStudentsWithOtherPlan));
+            students.Sum(s => s.NotPresentedSubjects.Count), group.StudentsInOtherPlan));
     }
 }
 
@@ -83,7 +83,8 @@ public sealed record PromoteGroupResponse(
 /// ya promovidos ya no pertenecen al grupo) y reutiliza una boleta ya congelada en vez de duplicarla.
 /// </summary>
 [RequireRole(UserRole.Administrator)]
-public sealed record PromoteGroupCommand(Modality Modality, string? RegionId, int Term) : ICommand<PromoteGroupResponse>, ITransactionalCommand;
+public sealed record PromoteGroupCommand(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly)
+    : ICommand<PromoteGroupResponse>, ITransactionalCommand;
 
 public sealed class PromoteGroupCommandHandler(
     GradeGroupResolver resolver, ICourseOfferingRepository offerings, ITermReportCardRepository reportCards,
@@ -92,7 +93,7 @@ public sealed class PromoteGroupCommandHandler(
 {
     public async Task<Result<PromoteGroupResponse>> HandleAsync(PromoteGroupCommand command, CancellationToken ct)
     {
-        var groupResult = await resolver.ResolveAsync(command.Modality, command.RegionId, command.Term, requireRegion: false, ct);
+        var groupResult = await resolver.ResolveAsync(command.Modality, command.RegionId, command.Plan, command.Term, requireRegion: false, ct);
         if (groupResult.IsFailure)
         {
             return Result.Failure<PromoteGroupResponse>(groupResult.Error);
@@ -147,7 +148,7 @@ public sealed class PromoteGroupCommandHandler(
                     notPresented++;
                 }
 
-                lines.Add(new ReportCardLine(subject.Id, subject.Name, subject.DisplayOrder, location.Enrollment.Grade!.Value, location.Enrollment.NotPresented));
+                lines.Add(new ReportCardLine(subject.Id, subject.Name, subject.DisplayOrder, location.Enrollment.Grade!.Value, location.Enrollment.NotPresented, location.Enrollment.Grade!.CapturedValue));
             }
 
             // (2) RN-29: boleta congelada (se reutiliza si ya existía por una ejecución interrumpida).

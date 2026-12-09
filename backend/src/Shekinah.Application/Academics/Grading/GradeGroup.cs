@@ -8,13 +8,17 @@ using Shekinah.Domain.SharedKernel;
 namespace Shekinah.Application.Academics.Grading;
 
 /// <summary>
-/// Un "grupo" de la pantalla de Calificaciones (ADR-021): modalidad (⇒ plan) + región (o todas) +
-/// cuatrimestre/semestre, en el periodo activo. Solo Virtual (Cuatrimestral) y Presencial
-/// (Semestral); los diplomados quedan fuera de alcance.
+/// Un "grupo" de la pantalla de Calificaciones (ADR-021, ADR-026): modalidad + región (o todas) +
+/// plan + cuatrimestre/semestre, en el periodo activo. El plan es una dimensión propia — NO se
+/// deriva de la modalidad: todo alumno de nuevo ingreso entra Cuatrimestral (RN-05) sea cual sea su
+/// modalidad, y el Semestral existe para altas manuales de alumnos que ya venían cursando. Solo
+/// Virtual y Presencial; los diplomados quedan fuera de alcance.
+/// <see cref="StudentsInOtherPlan"/> es solo un aviso: cuántos alumnos de la misma modalidad,
+/// región y término están en el OTRO plan (para que el usuario cambie el filtro si los busca).
 /// </summary>
 public sealed record GradeGroup(
     Modality Modality, StudyPlan Plan, int Term, Region? Region, AcademicPeriod Period,
-    IReadOnlyList<Subject> Subjects, IReadOnlyList<User> Students, int ExcludedStudentsWithOtherPlan)
+    IReadOnlyList<Subject> Subjects, IReadOnlyList<User> Students, int StudentsInOtherPlan)
 {
     public string TermLabel => AcademicLabels.Term(Plan, Term);
 }
@@ -22,12 +26,17 @@ public sealed record GradeGroup(
 public sealed class GradeGroupResolver(
     IUserRepository users, ISubjectRepository subjects, IRegionRepository regions, IAcademicPeriodRepository periods)
 {
-    public async Task<Result<GradeGroup>> ResolveAsync(Modality modality, string? regionId, int term, bool requireRegion, CancellationToken ct)
+    public async Task<Result<GradeGroup>> ResolveAsync(
+        Modality modality, string? regionId, StudyPlan plan, int term, bool requireRegion, CancellationToken ct)
     {
-        var plan = CurriculumEnrollmentPolicy.PlanFor(modality);
-        if (plan is null)
+        if (modality is not (Modality.Online or Modality.Onsite))
         {
-            return Result.Failure<GradeGroup>(Error.Validation("Grades.UnsupportedModality", "Solo se califican grupos Virtuales (cuatrimestrales) o Presenciales (semestrales)."));
+            return Result.Failure<GradeGroup>(Error.Validation("Grades.UnsupportedModality", "Solo se califican grupos Virtuales o Presenciales."));
+        }
+
+        if (!Enum.IsDefined(plan))
+        {
+            return Result.Failure<GradeGroup>(Error.Validation("Grades.InvalidPlan", "El plan debe ser Cuatrimestral o Semestral."));
         }
 
         var termResult = TermNumber.Create(term);
@@ -62,24 +71,28 @@ public sealed class GradeGroupResolver(
             return Result.Failure<GradeGroup>(Error.Conflict("Grades.NoActivePeriod", "No hay un periodo activo."));
         }
 
-        var groupSubjects = (await subjects.GetByTermAndPlanAsync(termResult.Value, plan.Value, ct))
+        var groupSubjects = (await subjects.GetByTermAndPlanAsync(termResult.Value, plan, ct))
             .Where(s => s.IsActive && s.ProgramType == ProgramType.Quarterly)
             .OrderBy(s => s.DisplayOrder).ThenBy(s => s.Name, StringComparer.Ordinal)
             .ToList();
 
+        var otherPlan = plan == StudyPlan.Quarterly ? StudyPlan.Semester : StudyPlan.Quarterly;
         IReadOnlyList<User> candidates = region is not null
             ? await users.GetActiveStudentsInRegionAsync(region.Id, termResult.Value, ct)
-            : await users.GetActiveStudentsByPlanAndTermAsync(plan.Value, termResult.Value, ct);
+            : [
+                .. await users.GetActiveStudentsByPlanAndTermAsync(plan, termResult.Value, ct),
+                .. await users.GetActiveStudentsByPlanAndTermAsync(otherPlan, termResult.Value, ct),
+            ];
 
         var sameModality = candidates
             .Where(s => s.Role == UserRole.Student && s.Modality == modality && s.Academic is { IsGraduated: false } && s.Region is not null)
             .ToList();
-        var students = sameModality.Where(s => s.Academic!.Plan == plan.Value)
+        var students = sameModality.Where(s => s.Academic!.Plan == plan)
             .OrderBy(s => s.Profile.FullName.FullName, StringComparer.CurrentCulture)
             .ToList();
 
         return Result.Success(new GradeGroup(
-            modality, plan.Value, term, region, period, groupSubjects, students, sameModality.Count - students.Count));
+            modality, plan, term, region, period, groupSubjects, students, sameModality.Count - students.Count));
     }
 }
 

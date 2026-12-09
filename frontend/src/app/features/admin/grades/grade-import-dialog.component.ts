@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
-import { GradeImportPreviewResponseDto, GradeMatrixEntryDto, ModalityDto } from '../../../api/schema';
+import { GradeImportPreviewResponseDto, GradeMatrixEntryDto, ModalityDto, StudyPlanDto } from '../../../api/schema';
 import { SubscriberComponent } from '../../../shared/base/subscriber.component';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { formatGrade } from '../../../domain/grades';
@@ -21,6 +21,7 @@ import { formatGrade } from '../../../domain/grades';
 export class GradeImportDialogComponent extends SubscriberComponent {
   readonly modality = input.required<ModalityDto>();
   readonly regionId = input.required<string>();
+  readonly plan = input.required<StudyPlanDto>();
   readonly term = input.required<number>();
   readonly groupLabel = input('');
   readonly closed = output<void>();
@@ -55,7 +56,7 @@ export class GradeImportDialogComponent extends SubscriberComponent {
 
     const form = new FormData();
     form.append('file', file);
-    const query = new URLSearchParams({ modality: this.modality(), regionId: this.regionId(), term: String(this.term()) });
+    const query = new URLSearchParams({ modality: this.modality(), regionId: this.regionId(), plan: this.plan(), term: String(this.term()) });
     this.subs.sink = this.api
       .postForm<GradeImportPreviewResponseDto>(`/academic/grades/import/preview?${query.toString()}`, form)
       .pipe(

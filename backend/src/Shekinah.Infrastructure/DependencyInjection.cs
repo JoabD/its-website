@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shekinah.Application.Abstractions;
@@ -50,6 +51,17 @@ public static class DependencyInjection
         services.AddScoped<IRegionScopeResolver, RegionScopeResolver>();
         services.AddScoped<IUnitOfWork, MongoUnitOfWork>();
         services.AddScoped<IEmailSender, OutboxEmailSender>();
+        // ADR-025: transporte final del outbox — SMTP real o captura en devMailbox (Development por omisión).
+        services.AddSingleton<IEmailTransport>(sp =>
+        {
+            var environment = sp.GetService<IHostEnvironment>()?.EnvironmentName
+                ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+            var mode = EmailDeliveryModeResolver.Resolve(configuration[$"{EmailSettings.SectionName}:DeliveryMode"], environment);
+            return mode == EmailDeliveryMode.MongoCapture
+                ? ActivatorUtilities.CreateInstance<MongoCaptureEmailTransport>(sp)
+                : ActivatorUtilities.CreateInstance<SmtpEmailTransport>(sp);
+        });
         services.AddSingleton<INotificationRecipients, EmailSettingsNotificationRecipients>();
         services.AddScoped<IRefreshTokenStore, MongoRefreshTokenStore>();
         services.AddScoped<IEnrollmentNumberGenerator, EnrollmentNumberGenerator>();
@@ -85,6 +97,10 @@ public static class DependencyInjection
         services.AddSingleton<IMongoMigration, M003_AddRegionAbbreviations>();
         services.AddSingleton<IMongoMigration, M004_SeedChecklistItemDefinitions>();
         services.AddSingleton<IMongoMigration, M005_FixNullEmailUniqueIndex>();
+        // M006 existía pero nunca se registró: las bases ya sembradas no tenían las 26 materias del
+        // plan Semestral, así que los alumnos Presenciales con plan Semestral salían sin materias en
+        // la matriz de calificaciones (encontrado al probar con una copia de los datos, ADR-021).
+        services.AddSingleton<IMongoMigration, M006_SeedSemesterPlanSubjects>();
         services.AddSingleton<IMongoMigration, M007_GradesToDecimal>();
         services.AddScoped<MigrationRunner>();
         services.AddScoped<DatabaseSeeder>();

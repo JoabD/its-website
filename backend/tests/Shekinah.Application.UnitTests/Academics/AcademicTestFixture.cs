@@ -20,7 +20,7 @@ internal sealed class AcademicTestFixture
 {
     public AcademicTestFixture()
     {
-        Region = Region.Create("r1", 1, "Cuautla", [Modality.Online]).Value;
+        Region = Region.Create("r1", 1, "Cuautla", [Modality.Online, Modality.Onsite]).Value;
         Period = AcademicPeriod.Open(
             "p1", PeriodCode.Create("20260901").Value, "Septiembre–Diciembre 2026",
             DateRange.Create(new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc)).Value,
@@ -42,6 +42,9 @@ internal sealed class AcademicTestFixture
             .Returns(ci => (IReadOnlyList<Subject>)Subjects
                 .Where(s => s.TermNumber?.Value == ci.ArgAt<TermNumber>(0).Value && s.Plan == ci.ArgAt<StudyPlan>(1))
                 .ToList());
+
+        SubjectRepository.GetByPlanAsync(Arg.Any<StudyPlan>(), Arg.Any<CancellationToken>())
+            .Returns(ci => (IReadOnlyList<Subject>)Subjects.Where(s => s.Plan == ci.ArgAt<StudyPlan>(0)).ToList());
 
         Regions.GetByIdAsync("r1", Arg.Any<CancellationToken>()).Returns(Region);
         Periods.GetActiveAsync(Arg.Any<CancellationToken>()).Returns(_ => Period);
@@ -82,14 +85,15 @@ internal sealed class AcademicTestFixture
 
     public CurriculumEnrollmentService Curriculum => new(Offerings, SubjectRepository, Periods, Users, Clock);
 
-    public Subject AddSubject(string id, string name, int term, int order)
+    public Subject AddSubject(string id, string name, int term, int order, StudyPlan plan = StudyPlan.Quarterly)
     {
-        var subject = Subject.CreateQuarterly(id, $"C{term}-{order:00}", name, TermNumber.Create(term).Value, order).Value;
+        var prefix = plan == StudyPlan.Semester ? "S" : "C";
+        var subject = Subject.CreateQuarterly(id, $"{prefix}{term}-{order:00}", name, TermNumber.Create(term).Value, order, plan: plan).Value;
         Subjects.Add(subject);
         return subject;
     }
 
-    public User AddStudent(string id, int enrollmentNumber, string fullName, int term)
+    public User AddStudent(string id, int enrollmentNumber, string fullName, int term, StudyPlan plan = StudyPlan.Quarterly, Modality modality = Modality.Online)
     {
         var profile = PersonalProfile.Create(
             PersonName.Create(fullName).Value, Email.Create($"{id}@example.com").Value, PhoneNumber.Create("5512345678").Value,
@@ -97,8 +101,8 @@ internal sealed class AcademicTestFixture
             ChurchInfo.Create("Iglesia", Address.Create("Calle 2", "Centro", "Loc", "Municipio").Value, "Pastor", "1 año", MinistryRole.None).Value,
             EducationLevel.Create(SchoolingLevel.HighSchool, null).Value, "Ninguna", "Servir").Value;
         var student = User.CreateStudentManually(
-            id, EnrollmentNumber.Create(enrollmentNumber).Value, $"ITS/V/{enrollmentNumber:00000}", profile, Modality.Online,
-            new RegionRef(Region.Id, Region.LegacyCode, Region.Name), StudyPlan.Quarterly, TermNumber.Create(term).Value, "hash", Clock).Value;
+            id, EnrollmentNumber.Create(enrollmentNumber).Value, $"ITS/V/{enrollmentNumber:00000}", profile, modality,
+            new RegionRef(Region.Id, Region.LegacyCode, Region.Name), plan, TermNumber.Create(term).Value, "hash", Clock).Value;
         Students.Add(student);
         return student;
     }
@@ -185,8 +189,8 @@ internal sealed class InMemoryReportCardRepository : ITermReportCardRepository
     public Task<IReadOnlyList<TermReportCard>> GetByStudentAsync(string studentId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<TermReportCard>>(Items.Where(c => c.Student.StudentId == studentId).ToList());
 
-    public Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, string? regionId, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<TermReportCard>>(Items.Where(c => c.Term == term && c.Student.Modality == modality && (regionId is null || c.Student.RegionId == regionId)).ToList());
+    public Task<IReadOnlyList<TermReportCard>> GetByTermAsync(int term, Modality modality, StudyPlan plan, string? regionId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<TermReportCard>>(Items.Where(c => c.Term == term && c.Student.Modality == modality && c.Student.Plan == plan && (regionId is null || c.Student.RegionId == regionId)).ToList());
 
     public Task AddAsync(TermReportCard card, CancellationToken ct)
     {

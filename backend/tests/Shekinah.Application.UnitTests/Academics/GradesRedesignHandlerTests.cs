@@ -77,6 +77,39 @@ public class GradesRedesignHandlerTests
         matrix.Value.Rows.Single(r => r.StudentId == "st2").GradedCount.ShouldBe(0);
     }
 
+    [Fact(DisplayName = "ADR_026_Plan_es_filtro_propio_Presencial_cuatrimestral_aparece_y_el_otro_plan_solo_se_avisa")]
+    public async Task Plan_es_filtro_propio()
+    {
+        var fx = new AcademicTestFixture();
+        fx.AddSubject("q1", "Pentateuco", 1, 1, StudyPlan.Quarterly);
+        fx.AddSubject("q2", "Hermenéutica", 1, 2, StudyPlan.Quarterly);
+        fx.AddSubject("sm1", "Introducción bíblica", 1, 1, StudyPlan.Semester);
+        fx.AddStudent("nuevo", 1001, "Nuevo Ingreso Presencial", 1, StudyPlan.Quarterly, Modality.Onsite);
+        fx.AddStudent("semestral", 1002, "Alta Manual Semestral", 1, StudyPlan.Semester, Modality.Onsite);
+        fx.AddStudent("virtual", 1003, "Alumno Virtual", 1, StudyPlan.Quarterly, Modality.Online);
+        var handler = new GetGradeMatrixQueryHandler(fx.Resolver, fx.Offerings);
+
+        // Sin plan explícito = Cuatrimestral: el Presencial de nuevo ingreso SÍ aparece (antes se excluía).
+        var quarterly = (await handler.HandleAsync(new GetGradeMatrixQuery(Modality.Onsite, "r1", 1), Ct)).Value;
+        quarterly.Plan.ShouldBe(StudyPlan.Quarterly);
+        quarterly.TermLabel.ShouldContain("cuatrimestre", Case.Insensitive);
+        quarterly.Rows.Select(r => r.StudentId).ShouldBe(["nuevo"]);
+        quarterly.Subjects.Select(s => s.Id).ShouldBe(["q1", "q2"]);
+        quarterly.StudentsInOtherPlan.ShouldBe(1);
+
+        var semester = (await handler.HandleAsync(new GetGradeMatrixQuery(Modality.Onsite, "r1", 1, StudyPlan.Semester), Ct)).Value;
+        semester.TermLabel.ShouldContain("semestre", Case.Insensitive);
+        semester.Rows.Select(r => r.StudentId).ShouldBe(["semestral"]);
+        semester.Subjects.Select(s => s.Id).ShouldBe(["sm1"]);
+        semester.StudentsInOtherPlan.ShouldBe(1);
+
+        // Promover sin región respeta también modalidad + plan.
+        var preview = (await new PreviewPromotionQueryHandler(fx.Resolver, fx.Offerings)
+            .HandleAsync(new PreviewPromotionQuery(Modality.Onsite, null, 1), Ct)).Value;
+        preview.Students.Select(s => s.StudentId).ShouldBe(["nuevo"]);
+        preview.StudentsInOtherPlan.ShouldBe(1);
+    }
+
     [Fact(DisplayName = "Matriz_sin_periodo_activo_falla_con_error_de_negocio")]
     public async Task Matriz_sin_periodo()
     {

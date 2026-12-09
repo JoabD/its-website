@@ -1,4 +1,4 @@
-import { Modality, StudyPlan } from './models';
+import { StudyPlan } from './models';
 
 /**
  * Reglas de calificación del rediseño (ADR-021), del lado del cliente. Solo sirven para dar
@@ -41,13 +41,6 @@ export function truncatedAverage(values: readonly number[]): number | null {
   if (values.length === 0) return null;
   const sum = values.reduce((acc, v) => acc + Math.round(v * 10), 0); // en décimas, sin error de coma flotante
   return Math.trunc(sum / values.length) / 10;
-}
-
-/** Modalidad ⇒ plan (ADR-021): Virtual = Cuatrimestral, Presencial = Semestral. Diplomado fuera de alcance. */
-export function planForModality(modality: Modality): StudyPlan | null {
-  if (modality === 'Online') return 'Quarterly';
-  if (modality === 'Onsite') return 'Semester';
-  return null;
 }
 
 export function termUnit(plan: StudyPlan | null): string {

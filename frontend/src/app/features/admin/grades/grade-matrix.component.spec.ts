@@ -41,7 +41,7 @@ const MATRIX: GradeMatrixResponseDto = {
       gradedCount: 0,
     },
   ],
-  excludedStudentsWithOtherPlan: 0,
+  studentsInOtherPlan: 0,
 };
 
 describe('GradeMatrixComponent', () => {

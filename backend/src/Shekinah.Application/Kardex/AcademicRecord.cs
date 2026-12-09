@@ -24,7 +24,7 @@ public sealed record AcademicRecordLine(
 /// <summary>Un cuatrimestre/semestre del historial: congelado (sale de su <see cref="TermReportCard"/>) o en curso (sale de las inscripciones vivas).</summary>
 public sealed record AcademicRecordTerm(
     int Term, string TermLabel, bool IsFrozen, string? ReportCardId, string? Folio, string? PeriodName, int Revision,
-    decimal? Average, IReadOnlyList<AcademicRecordLine> Lines);
+    decimal? Average, IReadOnlyList<AcademicRecordLine> Lines, bool IsHistorical = false);
 
 public sealed record AcademicRecord(
     User Student, StudyPlan Plan, IReadOnlyList<AcademicRecordTerm> Terms, decimal? GeneralAverage,
@@ -57,8 +57,9 @@ public static class AcademicRecordBuilder
             terms.Add(new AcademicRecordTerm(
                 card.Term, AcademicLabels.Term(card.Student.Plan, card.Term), true, card.Id, card.Folio, card.PeriodName, card.Revision, card.Average,
                 card.Lines.Select(l => new AcademicRecordLine(
-                    l.SubjectId, l.SubjectName, l.DisplayOrder, l.Grade, false, l.NotPresented,
-                    l.NotPresented ? SubjectStatus.NotPresented : SubjectStatus.Graded, card.PeriodName)).ToList()));
+                    l.SubjectId, l.SubjectName, l.DisplayOrder, l.Grade, l.IsAdjusted, l.NotPresented,
+                    l.NotPresented ? SubjectStatus.NotPresented : SubjectStatus.Graded, card.PeriodName)).ToList(),
+                card.IsHistorical));
         }
 
         var liveOfferings = await offerings.GetByStudentAsync(student.Id, ct);
