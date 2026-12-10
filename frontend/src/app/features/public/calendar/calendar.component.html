@@ -1,68 +1,182 @@
-<section id="hero">
-  <div class="contenedor">
-    <div class="hero-contenido">
-      <span class="eyebrow">Calendario Institucional</span>
+<header class="pub-page-header">
+  <div class="pub-container">
+    <div>
+      <span class="pub-eyebrow">Calendario institucional</span>
       <h1>Fechas y eventos del Instituto</h1>
       <p>
-        Consulta exámenes, vacaciones y actividades institucionales. Los eventos marcados con un
-        color pertenecen a una sede específica; los demás aplican para todas las regiones.
+        Exámenes, vacaciones y actividades institucionales. Los eventos con color pertenecen a una sede; los
+        institucionales aplican para todas las regiones.
       </p>
     </div>
   </div>
-</section>
+</header>
 
-<section class="seccion">
-  <div class="contenedor" style="max-width: 820px;">
-    @if (regionesActivas().length) {
-      <div class="leyenda">
-        @for (region of regionesActivas(); track region) {
-          <span class="chip-region" [style.--chip-color]="colorFor(region)">
-            <span class="punto"></span>{{ region }}
-          </span>
-        }
-      </div>
-    }
+<ng-template #regionPills>
+  <button type="button" class="pub-pill" [class.active]="isActive('all')" [attr.aria-pressed]="isActive('all')" (click)="filter.set('all')">
+    Todas
+  </button>
+  @if (hasInstitutional()) {
+    <button
+      type="button"
+      class="pub-pill"
+      [class.active]="isActive('institutional')"
+      [attr.aria-pressed]="isActive('institutional')"
+      (click)="filter.set('institutional')"
+    >
+      <span class="pub-dot" style="--dot-color: #c8a250" aria-hidden="true"></span> Institucional
+    </button>
+  }
+  @for (region of regions(); track region) {
+    <button
+      type="button"
+      class="pub-pill"
+      [class.active]="isActive({ region: region })"
+      [attr.aria-pressed]="isActive({ region: region })"
+      (click)="selectRegion(region)"
+    >
+      <span class="pub-dot" [style.--dot-color]="colorFor(region)" aria-hidden="true"></span> {{ region }}
+    </button>
+  }
+</ng-template>
 
-    <div class="linea-tiempo">
-      @for (dia of dias(); track dia.key) {
-        <div class="dia-bloque">
-          <div class="dia-fecha">
-            <span class="dia-numero">{{ dia.dayNumber }}</span>
-            <span class="dia-mes">{{ dia.monthLabel }}</span>
-            <span class="dia-semana">{{ dia.weekdayLabel }}</span>
-          </div>
-          <div class="dia-eventos">
-            @for (evento of dia.events; track evento.id) {
-              <div class="evento-card" [class.general]="!evento.regionName" [style.--chip-color]="evento.regionName ? colorFor(evento.regionName) : null">
-                <div class="evento-cabecera">
-                  <h3>{{ evento.title }}</h3>
-                  @if (evento.regionName) {
-                    <span class="badge-region"><span class="punto"></span>{{ evento.regionName }}</span>
-                  } @else {
-                    <span class="badge-general">Institucional</span>
-                  }
-                </div>
-                @if (evento.description) {
-                  <p>{{ evento.description }}</p>
-                }
-                @if (evento.endAtUtc) {
-                  <span class="evento-rango">Hasta el {{ formatShort(evento.endAtUtc) }}</span>
-                }
-              </div>
+<section class="pub-section calendar">
+  <div class="pub-container calendar-grid">
+    <aside class="calendar-aside">
+      <div class="pub-card mini-calendar">
+        <div class="mini-head">
+          <button type="button" class="mini-nav" aria-label="Mes anterior" (click)="moveMonth(-1)">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+          <strong>{{ monthTitle() }}</strong>
+          <button type="button" class="mini-nav" aria-label="Mes siguiente" (click)="moveMonth(1)">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="mini-grid">
+          @for (initial of weekdayInitials; track $index) {
+            <span class="mini-weekday" aria-hidden="true">{{ initial }}</span>
+          }
+          @for (day of miniDays(); track day.key) {
+            @if (day.hasEvents) {
+              <button
+                type="button"
+                class="mini-day has-events"
+                [class.is-next]="day.isNext"
+                [class.is-out]="!day.inMonth"
+                [class.is-today]="day.isToday"
+                [attr.aria-label]="formatLong(day.key) + ': ver eventos'"
+                (click)="goToDay(day)"
+              >
+                {{ day.day }}
+              </button>
+            } @else {
+              <span class="mini-day" [class.is-out]="!day.inMonth" [class.is-today]="day.isToday">{{ day.day }}</span>
             }
-          </div>
+          }
         </div>
-      } @empty {
-        <div class="vacio">
-          <i class="bi bi-calendar3"></i>
-          <p>No hay eventos próximos publicados por el momento.</p>
-        </div>
-      }
-    </div>
+        <p class="mini-legend">
+          <span><span class="legend-dot has-events"></span> Con eventos</span>
+          <span><span class="legend-dot is-next"></span> Próximo</span>
+        </p>
+      </div>
 
-    <div class="cta-inscripcion">
-      <p>¿Aún no te has inscrito?</p>
-      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+      <div class="pub-card aside-filter">
+        <span class="aside-title">Filtrar por región</span>
+        <div class="aside-pills">
+          <ng-container [ngTemplateOutlet]="regionPills" />
+        </div>
+      </div>
+
+      <div class="aside-cta">
+        <strong>¿Aún no te has inscrito?</strong>
+        <p>Solicita tu lugar para el próximo periodo.</p>
+        <a routerLink="/inscripcion" class="pub-btn is-gold is-block"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
+      </div>
+    </aside>
+
+    <div class="calendar-main">
+      <div class="mobile-pills pub-pills" role="group" aria-label="Filtrar por región">
+        <ng-container [ngTemplateOutlet]="regionPills" />
+      </div>
+
+      @if (events() === null) {
+        <div class="pub-card shk-empty"><span class="shk-spinner" aria-hidden="true"></span> Cargando eventos…</div>
+      } @else if (!months().length) {
+        <div class="pub-card shk-empty">
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+          <p>
+            @if (events()!.length) {
+              No hay eventos próximos para esta región.
+            } @else {
+              No hay eventos próximos publicados por el momento.
+            }
+          </p>
+        </div>
+      } @else {
+        @if (next(); as featured) {
+          <article class="featured">
+            <span class="featured-label">Próximo</span>
+            <h2>{{ featured.event.title }}</h2>
+            <p class="featured-date"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ formatLong(featured.dayKey) }}</p>
+            @if (featured.event.regionName) {
+              <span class="featured-chip"><span class="pub-dot" [style.--dot-color]="colorFor(featured.event.regionName)" aria-hidden="true"></span> {{ featured.event.regionName }}</span>
+            } @else {
+              <span class="featured-chip">Institucional</span>
+            }
+            @if (featured.event.description) {
+              <p class="featured-text">{{ featured.event.description }}</p>
+            }
+            @if (featured.event.endAtUtc) {
+              <span class="featured-range">Hasta el {{ formatShort(featured.event.endAtUtc) }}</span>
+            }
+          </article>
+        }
+
+        @for (month of months(); track month.key) {
+          <section class="month" [attr.aria-label]="month.label">
+            <h2 class="month-title">{{ month.label }}</h2>
+            <div class="month-events">
+              @for (view of month.events; track view.event.id) {
+                <article class="pub-card event-card pub-anchor" [class.is-next]="view.isNext" [attr.id]="view.anchorId">
+                  <div class="date-tile" aria-hidden="true">
+                    <span class="date-day">{{ view.dayNumber }}</span>
+                    <span class="date-month">{{ view.monthLabel }}</span>
+                    <span class="date-weekday">{{ view.weekdayLabel }}</span>
+                  </div>
+                  <div class="event-body">
+                    <div class="event-head">
+                      <h3>{{ view.event.title }}</h3>
+                      @if (view.event.regionName) {
+                        <span class="shk-chip plain region-chip">
+                          <span class="pub-dot" [style.--dot-color]="colorFor(view.event.regionName)" aria-hidden="true"></span>
+                          {{ view.event.regionName }}
+                        </span>
+                      } @else {
+                        <span class="shk-chip is-gold">Institucional</span>
+                      }
+                    </div>
+                    <p class="sr-only">{{ formatLong(view.dayKey) }}</p>
+                    @if (view.event.description) {
+                      <p class="event-text">{{ view.event.description }}</p>
+                    }
+                    @if (view.event.endAtUtc) {
+                      <span class="event-range"><i class="bi bi-arrow-right-short" aria-hidden="true"></i> Hasta el {{ formatShort(view.event.endAtUtc) }}</span>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          </section>
+        }
+      }
+
+      <div class="mobile-cta pub-cta">
+        <div>
+          <h2>¿Aún no te has inscrito?</h2>
+          <p>Solicita tu lugar para el próximo periodo.</p>
+        </div>
+        <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
+      </div>
     </div>
   </div>
 </section>

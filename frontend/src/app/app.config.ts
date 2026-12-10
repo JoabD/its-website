@@ -1,6 +1,6 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { DateAdapter, provideCalendar } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 
@@ -14,7 +14,8 @@ export const appConfig: ApplicationConfig = {
     // Angular 21 zoneless (PROMPT-MAESTRO.md §3 stack frontend): sin Zone.js, detección de cambios
     // dirigida por signals.
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    // ADR-036: links with a fragment (footer → /#conocenos, etc.) scroll to their section.
+    provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled' })),
     // Ionic (usabilidad móvil, pedido del cliente 2026-09) se registra a nivel de la ruta /admin en
     // app.routes.ts, NO aquí: si se registrara aquí (root providers) su runtime se metería en el
     // bundle inicial que descarga CUALQUIER visitante del sitio público, aunque nunca vea un

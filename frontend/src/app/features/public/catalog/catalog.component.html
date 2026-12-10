@@ -1,119 +1,193 @@
-<section id="hero">
-  <div class="contenedor">
-    <div class="hero-contenido">
-      <span class="eyebrow">Catálogo de Materias</span>
+<header class="pub-page-header">
+  <div class="pub-container">
+    <div>
+      <span class="pub-eyebrow">Catálogo de materias</span>
       <h1>Programas de estudio por materia</h1>
       <p>
-        Consulta el contenido de cada materia de la retícula y descarga su programa de estudio en
-        PDF, organizado cuatrimestre por cuatrimestre.
-      </p>
-      <div class="hero-botones">
-        <a href="#materias" class="btn btn-primario"><i class="bi bi-collection"></i> Ver materias</a>
-        <a routerLink="/planes" class="btn btn-secundario"><i class="bi bi-diagram-3"></i> Ver planes de estudio</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<nav id="salto-rapido" aria-label="Navegación rápida por cuatrimestre">
-  <div class="contenedor">
-    <div class="salto-lista">
-      @for (grupo of grupos(); track grupo.numero) {
-        <a
-          [href]="'#cuatrimestre-' + grupo.numero"
-          class="chip-salto"
-          [class.activo]="seccionActiva() === 'cuatrimestre-' + grupo.numero"
-        >
-          {{ grupo.titulo }}
-        </a>
-      }
-      <a href="#diplomado" class="chip-salto" [class.activo]="seccionActiva() === 'diplomado'">Diplomado</a>
-    </div>
-  </div>
-</nav>
-
-<section class="seccion" id="materias">
-  <div class="contenedor">
-    <div class="seccion-cabecera">
-      <span class="eyebrow">Retícula completa</span>
-      <h2>{{ subjects().length || 28 }} materias, organizadas por cuatrimestre</h2>
-      <p>Cada materia incluye su programa de estudio descargable en PDF con los temas, objetivos y bibliografía del curso.</p>
-    </div>
-
-    <div class="nota-info">
-      <i class="bi bi-info-circle"></i>
-      <p>
-        Estamos subiendo los programas de estudio en PDF de cada materia. Las materias marcadas
-        como <strong>"Próximamente"</strong> estarán disponibles para descarga muy pronto.
+        Consulta las materias de la retícula y descarga el programa de estudio en PDF de cada una, organizado
+        cuatrimestre por cuatrimestre.
       </p>
     </div>
+    <div class="pub-page-actions">
+      <a routerLink="/planes" class="pub-btn is-ghost"><i class="bi bi-diagram-3" aria-hidden="true"></i> Ver planes de estudio</a>
+    </div>
+  </div>
+</header>
 
-    @for (grupo of grupos(); track grupo.numero) {
-      <div class="grupo-materias" [id]="'cuatrimestre-' + grupo.numero" #seccion>
-        <div class="grupo-cabecera">
-          <div class="grupo-numero">{{ grupo.numero }}</div>
-          <div class="grupo-titulo">
-            <h3>{{ grupo.titulo }}</h3>
-            <span>{{ grupo.materias.length }} materias</span>
-          </div>
-        </div>
-        <div class="lista-materias">
-          @for (materia of grupo.materias; track materia.id) {
-            <div class="materia-item">
-              <div class="materia-info">
-                <i class="bi bi-file-earmark-text"></i>
-                <span class="materia-nombre">{{ materia.name }}</span>
-              </div>
-              @if (materia.hasSyllabus) {
-                <a [href]="materia.syllabusPdfUrl" class="materia-descarga" target="_blank" rel="noopener">
-                  <i class="bi bi-download"></i> PDF
-                </a>
-              } @else {
-                <span class="materia-descarga pendiente"><i class="bi bi-clock"></i> Próximamente</span>
-              }
-            </div>
+<section class="pub-section catalog">
+  <div class="pub-container">
+    <div class="pub-card filter-bar">
+      <label class="search">
+        <span class="filter-label">Buscar</span>
+        <span class="search-box">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="search"
+            class="shk-field"
+            placeholder="Nombre de la materia"
+            aria-label="Buscar materia por nombre"
+            [value]="query()"
+            (input)="onSearch($event)"
+          />
+        </span>
+      </label>
+
+      <div class="stage-filter">
+        <span class="filter-label" id="stage-label">Etapa</span>
+        <div class="shk-segmented stage-buttons" role="group" aria-labelledby="stage-label">
+          @for (option of stageOptions; track option.value) {
+            <button
+              type="button"
+              [class.active]="stage() === option.value"
+              [attr.aria-pressed]="stage() === option.value"
+              [attr.aria-label]="stageLabel(option.value)"
+              (click)="stage.set(option.value)"
+            >
+              {{ option.label }}
+            </button>
           }
         </div>
       </div>
-    }
 
-    <div id="diplomado" #seccion>
-      <div class="grupo-cabecera">
-        <div class="grupo-numero"><i class="bi bi-mortarboard"></i></div>
-        <div class="grupo-titulo">
-          <h3>Diplomado en Formación Ministerial</h3>
-          <span>20 semanas &middot; {{ diplomadoMaterias().length }} materias</span>
-        </div>
-      </div>
-      <div class="lista-materias">
-        @for (materia of diplomadoMaterias(); track materia.id) {
-          <div class="materia-item">
-            <div class="materia-info">
-              <i class="bi bi-file-earmark-text"></i>
-              <span class="materia-nombre">{{ materia.name }}</span>
-            </div>
-            @if (materia.hasSyllabus) {
-              <a [href]="materia.syllabusPdfUrl" class="materia-descarga" target="_blank" rel="noopener">
-                <i class="bi bi-download"></i> PDF
-              </a>
-            } @else {
-              <span class="materia-descarga pendiente"><i class="bi bi-clock"></i> Próximamente</span>
-            }
-          </div>
+      <label class="pdf-toggle">
+        <input type="checkbox" [checked]="onlyWithPdf()" (change)="onOnlyPdf($event)" />
+        <span>Solo con PDF</span>
+      </label>
+    </div>
+
+    <div class="summary-bar">
+      <span class="summary-count">
+        @if (subjects() === null) {
+          Cargando materias…
+        } @else {
+          <strong>{{ visibleCount() }}</strong> {{ visibleCount() === 1 ? 'materia' : 'materias' }}
+          @if (hasFilters()) {
+            <button type="button" class="shk-link-btn" (click)="clearFilters()">Limpiar filtros</button>
+          }
+        }
+      </span>
+      <span class="summary-note">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        Las materias marcadas «Próximamente» tendrán su PDF muy pronto.
+      </span>
+    </div>
+
+    @if (subjects() === null) {
+      <div class="pub-card shk-empty"><span class="shk-spinner" aria-hidden="true"></span> Cargando el catálogo…</div>
+    } @else if (!groups().length) {
+      <div class="pub-card shk-empty">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <p>No hay materias que coincidan con los filtros.</p>
+        @if (hasFilters()) {
+          <button type="button" class="pub-btn is-ghost is-sm" (click)="clearFilters()">Limpiar filtros</button>
         }
       </div>
-    </div>
+    } @else {
+      <!-- Desktop: admin-style table. -->
+      <div class="shk-table-wrap desktop-table">
+        <table class="shk-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-num">#</th>
+              <th scope="col">Materia</th>
+              <th scope="col">Etapa</th>
+              <th scope="col" class="col-pdf">Programa</th>
+            </tr>
+          </thead>
+          @for (group of groups(); track group.key) {
+            <tbody>
+              <tr class="group-row">
+                <th colspan="4" scope="colgroup">
+                  <span class="group-badge" [class.is-diploma]="group.isDiploma">
+                    @if (group.isDiploma) {
+                      <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                    } @else {
+                      {{ group.key.slice(-1) }}
+                    }
+                  </span>
+                  {{ group.title }}
+                  <small>{{ group.subjects.length }} {{ group.subjects.length === 1 ? 'materia' : 'materias' }}</small>
+                </th>
+              </tr>
+              @for (subject of group.subjects; track subject.id; let i = $index) {
+                <tr class="shk-row">
+                  <td class="col-num">{{ i + 1 }}</td>
+                  <td><span class="shk-cell-title">{{ subject.name }}</span></td>
+                  <td>
+                    <span class="shk-chip" [class.is-gold]="group.isDiploma" [class.is-navy]="!group.isDiploma">{{ group.stage }}</span>
+                  </td>
+                  <td class="col-pdf">
+                    @if (subject.hasSyllabus && subject.syllabusPdfUrl) {
+                      <a
+                        [href]="subject.syllabusPdfUrl"
+                        class="pub-btn is-ghost is-sm"
+                        target="_blank"
+                        rel="noopener"
+                        [attr.aria-label]="'Descargar el programa de ' + subject.name + ' (PDF)'"
+                      >
+                        <i class="bi bi-download" aria-hidden="true"></i> PDF
+                      </a>
+                    } @else {
+                      <span class="shk-chip is-muted">Próximamente</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </div>
+
+      <!-- Phones: card list per group. -->
+      <div class="mobile-groups">
+        @for (group of groups(); track group.key) {
+          <section class="mobile-group" [attr.aria-label]="group.title">
+            <h2>
+              <span class="group-badge" [class.is-diploma]="group.isDiploma">
+                @if (group.isDiploma) {
+                  <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                } @else {
+                  {{ group.key.slice(-1) }}
+                }
+              </span>
+              <span>{{ group.title }}</span>
+              <small>{{ group.subjects.length }}</small>
+            </h2>
+            <ul class="pub-card subject-list">
+              @for (subject of group.subjects; track subject.id) {
+                <li>
+                  <span class="subject-name">{{ subject.name }}</span>
+                  @if (subject.hasSyllabus && subject.syllabusPdfUrl) {
+                    <a
+                      [href]="subject.syllabusPdfUrl"
+                      class="download-btn"
+                      target="_blank"
+                      rel="noopener"
+                      [attr.aria-label]="'Descargar el programa de ' + subject.name + ' (PDF)'"
+                    >
+                      <i class="bi bi-download" aria-hidden="true"></i>
+                    </a>
+                  } @else {
+                    <span class="shk-chip is-muted plain">Pronto</span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
   </div>
 </section>
 
-<section id="cta-final">
-  <div class="contenedor">
-    <div class="cta-caja">
+<section class="pub-section cta-section">
+  <div class="pub-container">
+    <div class="pub-cta">
       <div>
         <h2>¿Listo para comenzar tu formación bíblica?</h2>
         <p>Inscríbete hoy y da el siguiente paso en tu preparación ministerial.</p>
       </div>
-      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+      <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
     </div>
   </div>
 </section>

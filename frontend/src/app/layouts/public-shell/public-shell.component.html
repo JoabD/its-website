@@ -1,97 +1,109 @@
-<header id="header" #headerEl [class.con-sombra]="scrolled()">
-  <nav id="menu">
-    <div id="menu-logo">
-      <img src="/img/shekina-logo.png" alt="Logo Instituto Shekinah" id="logo-img" />
-      <div class="marca">
-        Instituto Teológico Shekinah<span>Formación Bíblica y Ministerial</span>
-      </div>
-    </div>
+<header id="header" class="site-header" #headerEl [class.is-scrolled]="scrolled()">
+  <div class="pub-container header-row">
+    <a routerLink="/" class="brand" aria-label="Instituto Teológico Shekinah — Inicio">
+      <img src="/img/shekina-logo.png" alt="Logo Instituto Shekinah" class="brand-logo" />
+      <span class="brand-name">
+        <span class="brand-full">Instituto Teológico Shekinah</span>
+        <span class="brand-short">Instituto Shekinah</span>
+        <small>Formación Bíblica y Ministerial</small>
+      </span>
+    </a>
 
-    <ul id="menu-links" [class.abierto]="menuOpen()">
-      <li>
-        <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
-          Inicio
+    <nav class="header-nav" aria-label="Navegación principal">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+        >
+          {{ item.label }}
         </a>
-      </li>
-      <li>
-        <a routerLink="/inscripcion" routerLinkActive="activo" (click)="closeMenu()">Inscripción</a>
-      </li>
-      <li>
-        <a routerLink="/planes" routerLinkActive="activo" (click)="closeMenu()">Planes de Estudio</a>
-      </li>
-      <li>
-        <a routerLink="/programas" routerLinkActive="activo" (click)="closeMenu()">Catálogo de Materias</a>
-      </li>
-      <li>
-        <a routerLink="/calendario" routerLinkActive="activo" (click)="closeMenu()">Calendario</a>
-      </li>
-    </ul>
+      }
+    </nav>
 
-    <div id="menu-acceder">
+    <div class="header-actions">
       @if (auth.isAuthenticated()) {
-        <a routerLink="/admin" id="btn-acceder" class="btn-acceder-panel" aria-label="Ir al panel">
-          <span class="avatar-mini">{{ initials() }}</span> <span class="btn-label">Ir al panel</span>
+        <a routerLink="/admin" class="pub-btn is-ghost access-btn is-panel" aria-label="Ir al panel">
+          <span class="avatar-mini" aria-hidden="true">{{ initials() }}</span>
+          <span class="access-label">Ir al panel</span>
         </a>
       } @else {
-        <a href="javascript:void(0)" id="btn-acceder" (click)="openLogin()">Acceder</a>
+        <button type="button" class="pub-btn is-ghost access-btn" aria-label="Acceder" (click)="openLogin()">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <span class="access-label">Acceder</span>
+        </button>
       }
+      <a routerLink="/inscripcion" class="pub-btn is-gold enroll-btn">Inscríbete</a>
     </div>
-
-    <button
-      id="menu-toggle"
-      aria-label="Abrir menú"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="toggleMenu()"
-    >
-      <span class="icono-hamburguesa"></span>
-    </button>
-  </nav>
+  </div>
 </header>
 
-<main>
+<main class="site-main" [class.has-tabbar]="showTabbar()">
   <router-outlet />
 </main>
 
-<footer id="foot">
-  <div class="contenedor">
-    <div class="foot-grid">
+<footer class="site-footer" [class.has-tabbar]="showTabbar()">
+  <div class="pub-container">
+    <div class="footer-head">
+      <div class="footer-brand">
+        <img src="/img/icap-logo.png" alt="Logo de la Iglesia Cristiana Apostólica Pentecostés (ICAP) A.R." />
+        <span>
+          ICAP A.R.
+          <small>Iglesia Cristiana Apostólica Pentecostés A.R.</small>
+        </span>
+      </div>
+      <a class="footer-mail" href="mailto:admin&#64;institutoteologicoshekinah.com">
+        <i class="bi bi-envelope" aria-hidden="true"></i> admin&#64;institutoteologicoshekinah.com
+      </a>
+    </div>
+
+    <div class="footer-statements">
       <div>
-        <div class="foot-marca">
-          <img src="/img/icap-logo.png" alt="Logo de la Instituto Comunidad Apostólica Pentecostal (ICAP) A.R." id="logoi-img" />
-          <span>ICAP A.R.</span>
-        </div>
-        <p style="font-size: 14.5px; line-height: 1.7; max-width: 320px;">
-          Instituto dedicado a la formación y capacitación bíblica y ministerial, comprometido
-          con la sana doctrina y el servicio a la iglesia.
-        </p>
+        <h2>Nuestra misión</h2>
+        <p>Capacitar y formar fieles siervos de Dios en el estudio e interpretación de las Sagradas Escrituras y Sana Doctrina.</p>
       </div>
       <div>
-        <h4>Enlaces</h4>
-        <ul>
-          <li><a routerLink="/">Inicio</a></li>
-          <li><a routerLink="/inscripcion">Inscripción</a></li>
-          <li><a routerLink="/planes">Planes de Estudio</a></li>
-          <li><a routerLink="/programas">Catálogo de Materias</a></li>
-          <li><a routerLink="/calendario">Calendario</a></li>
-          @if (auth.isAuthenticated()) {
-            <li><a routerLink="/admin">Ir al panel</a></li>
-          } @else {
-            <li><a href="javascript:void(0)" (click)="openLogin()">Acceder</a></li>
-          }
-        </ul>
+        <h2>Nuestra visión</h2>
+        <p>Ser una institución teológica reconocida por su excelente calidad académica que fomente el desarrollo del conocimiento bíblico.</p>
       </div>
       <div>
-        <h4>Instituto Teológico Shekinah</h4>
-        <ul>
-          <li><a routerLink="/" fragment="conocenos">Conócenos</a></li>
-          <li><a routerLink="/" fragment="ofrecemos">Ofrecemos</a></li>
-          <li><a routerLink="/" fragment="dirigido-a">Dirigido a</a></li>
-          <li><a routerLink="/" fragment="galeria">Galería</a></li>
-        </ul>
+        <h2>Nuestro objetivo</h2>
+        <p>Formar líderes y siervos capaces de servir a la iglesia y a la sociedad con una base teológica sólida y habilidades.</p>
       </div>
     </div>
-    <div class="foot-legal">
-      <span>&copy; {{ currentYear }} ICAP A.R. — Instituto Teológico Shekinah. Todos los derechos reservados.</span>
+
+    <nav class="footer-nav" aria-label="Enlaces del sitio">
+      <a routerLink="/" fragment="conocenos">Conócenos</a>
+      <a routerLink="/planes">Planes de estudio</a>
+      <a routerLink="/programas">Catálogo de materias</a>
+      <a routerLink="/calendario">Calendario</a>
+      <a routerLink="/inscripcion">Inscripción</a>
+      <a routerLink="/" fragment="galeria">Galería</a>
+    </nav>
+
+    <div class="footer-legal">
+      &copy; {{ currentYear }} ICAP A.R. — Instituto Teológico Shekinah. Todos los derechos reservados.
     </div>
   </div>
 </footer>
+
+@if (showTabbar()) {
+  <nav class="tabbar" aria-label="Accesos rápidos">
+    @for (tab of mobileTabs; track tab.path) {
+      <a
+        class="tab"
+        [class.is-enroll]="tab.path === '/inscripcion'"
+        [routerLink]="tab.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: tab.path === '/' }"
+        #tla="routerLinkActive"
+        [attr.aria-current]="tla.isActive ? 'page' : null"
+      >
+        <span class="tab-icon"><i class="bi {{ tab.icon }}" aria-hidden="true"></i></span>
+        <span class="tab-label">{{ tab.label }}</span>
+      </a>
+    }
+  </nav>
+}

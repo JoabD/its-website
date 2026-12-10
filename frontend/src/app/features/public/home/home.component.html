@@ -1,40 +1,71 @@
-<section id="hero">
-  <div class="contenedor">
-    <div class="hero-contenido">
-      <span class="eyebrow">Instituto Shekinah</span>
+<section class="hero">
+  <div class="pub-container hero-grid">
+    <div class="hero-text">
+      <span class="hero-chip"><span class="pub-dot" aria-hidden="true"></span> Instituto Shekinah · ICAP A.R.</span>
       <h1>Formación bíblica sólida para siervos comprometidos con la obra de Dios</h1>
       <p>
-        Capacitamos y formamos líderes fieles en el estudio de las Sagradas Escrituras, manteniendo
-        una sana doctrina y un corazón dispuesto al servicio.
+        Capacitamos y formamos líderes fieles en el estudio de las Sagradas Escrituras, manteniendo una
+        sana doctrina y un corazón dispuesto al servicio.
       </p>
-      <div class="hero-botones">
-        <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
-        <a routerLink="/planes" class="btn btn-secundario"><i class="bi bi-book"></i> Ver planes de estudio</a>
+      <div class="hero-actions">
+        <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
+        <a routerLink="/planes" class="pub-btn is-outline-light"><i class="bi bi-book" aria-hidden="true"></i> Ver planes de estudio</a>
       </div>
+      <dl class="hero-stats">
+        <div><dt>6</dt><dd>cuatrimestres</dd></div>
+        <div><dt>28</dt><dd>materias</dd></div>
+        <div><dt>20</dt><dd>sem. diplomado</dd></div>
+      </dl>
+    </div>
+
+    <figure class="hero-media">
+      <img src="/img/instituto-1.jpg" alt="Instalaciones del Instituto Shekinah" />
+      <div class="hero-float">
+        <span class="hero-float-title">Modalidades</span>
+        <div class="hero-float-chips">
+          <span class="shk-chip is-navy">Presencial</span>
+          <span class="shk-chip is-navy">En línea</span>
+          <span class="shk-chip is-gold">Diplomado</span>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="modalities-mobile" aria-label="Modalidades">
+  <div class="pub-container">
+    <div class="pub-scroll-row">
+      @for (modality of modalities; track modality.title) {
+        <div class="pub-card modality-card">
+          <span class="pub-icon-tile"><i class="bi {{ modality.icon }}" aria-hidden="true"></i></span>
+          <h2>{{ modality.title }}</h2>
+          <p>{{ modality.text }}</p>
+        </div>
+      }
     </div>
   </div>
 </section>
 
-<section id="valores">
-  <div class="contenedor">
-    <div class="valores-grid">
-      <div class="valor-card">
-        <div class="valor-icono"><i class="bi bi-book-half"></i></div>
+<section class="pub-section values">
+  <div class="pub-container">
+    <div class="values-grid">
+      <div class="pub-card value-card">
+        <span class="pub-icon-tile"><i class="bi bi-book-half" aria-hidden="true"></i></span>
         <h3>Formación estructurada</h3>
         <p>Programas teológicos organizados por niveles, fieles a la Palabra de Dios.</p>
       </div>
-      <div class="valor-card">
-        <div class="valor-icono"><i class="bi bi-people"></i></div>
+      <div class="pub-card value-card">
+        <span class="pub-icon-tile"><i class="bi bi-people" aria-hidden="true"></i></span>
         <h3>Desarrollo ministerial</h3>
         <p>Fortalecemos habilidades para el servicio y el liderazgo en la iglesia.</p>
       </div>
-      <div class="valor-card">
-        <div class="valor-icono"><i class="bi bi-hand-thumbs-up"></i></div>
+      <div class="pub-card value-card">
+        <span class="pub-icon-tile"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i></span>
         <h3>Preparación práctica</h3>
         <p>Formación orientada a la obra y el servicio real dentro de la congregación.</p>
       </div>
-      <div class="valor-card">
-        <div class="valor-icono"><i class="bi bi-heart"></i></div>
+      <div class="pub-card value-card">
+        <span class="pub-icon-tile"><i class="bi bi-heart" aria-hidden="true"></i></span>
         <h3>Acompañamiento espiritual</h3>
         <p>Un seguimiento cercano y continuo durante todo el proceso formativo.</p>
       </div>
@@ -42,122 +73,102 @@
   </div>
 </section>
 
-<section class="seccion seccion-alt" id="conocenos">
-  <div class="contenedor">
-    <div class="bloque-imagen">
-      <figure>
-        <img src="/img/instituto-1.jpg" alt="Instalaciones del Instituto Shekina" />
+<section class="pub-section is-white pub-anchor" id="conocenos">
+  <div class="pub-container">
+    <div class="pub-card about-card">
+      <figure class="about-media">
+        <img src="/img/instituto-2.jpg" alt="Clases del Instituto Shekinah" loading="lazy" />
       </figure>
-      <div class="bloque-texto">
-        <span class="eyebrow">Conócenos</span>
+      <div class="about-text">
+        <span class="pub-eyebrow">Conócenos</span>
         <h2>Un instituto comprometido con la sana doctrina</h2>
         <p>
-          Somos un instituto dedicado a la formación y capacitación bíblica y ministerial. Creemos
-          en la enseñanza sólida de la Palabra de Dios y en el desarrollo espiritual de todo
-          creyente.
+          Somos un instituto dedicado a la formación y capacitación bíblica y ministerial. Creemos en la
+          enseñanza sólida de la Palabra de Dios y en el desarrollo espiritual de todo creyente.
         </p>
         <p>
-          Desde nuestra fundación, nuestro objetivo ha sido formar siervos comprometidos con la obra
-          del Señor y con un corazón dispuesto al servicio.
+          Desde nuestra fundación, nuestro objetivo ha sido formar siervos comprometidos con la obra del
+          Señor y con un corazón dispuesto al servicio.
         </p>
+        <div class="mission">
+          <span class="pub-eyebrow">Nuestra misión</span>
+          <h3>Formar líderes fieles al servicio de Dios</h3>
+          <p>
+            Capacitar y formar fieles siervos de Dios en el estudio e interpretación de las Sagradas
+            Escrituras y Sana Doctrina.
+          </p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="mision">
-  <div class="contenedor">
-    <span class="eyebrow">Nuestra misión</span>
-    <h2>Formar líderes fieles al servicio de Dios</h2>
-    <p>
-      Capacitar y formar líderes fieles siervos de Dios, en el estudio de las Sagradas Escrituras y
-      mantener una sana doctrina.
-    </p>
-  </div>
-</section>
+<section class="pub-section">
+  <div class="pub-container offer-grid">
+    <div class="pub-anchor" id="ofrecemos">
+      <span class="pub-eyebrow">Ofrecemos</span>
+      <h2 class="block-title">Una formación sólida, bíblica y ministerial</h2>
+      <p class="block-text">
+        En nuestro instituto brindamos una formación sólida, basada en la Biblia y orientada al
+        crecimiento espiritual, doctrinal y ministerial.
+      </p>
+      <ul class="check-list">
+        <li><i class="bi bi-check-lg" aria-hidden="true"></i> Formación teológica estructurada.</li>
+        <li><i class="bi bi-check-lg" aria-hidden="true"></i> Desarrollo de habilidades ministeriales.</li>
+        <li><i class="bi bi-check-lg" aria-hidden="true"></i> Preparación para la obra y el servicio en la iglesia.</li>
+        <li><i class="bi bi-check-lg" aria-hidden="true"></i> Acompañamiento espiritual continuo.</li>
+      </ul>
+    </div>
 
-<section class="seccion" id="ofrecemos">
-  <div class="contenedor">
-    <div class="bloque-imagen invertido">
-      <figure>
-        <img src="/img/instituto-2.jpg" alt="Clases del Instituto Shekina" />
-      </figure>
-      <div class="bloque-texto">
-        <span class="eyebrow">Ofrecemos</span>
-        <h2>Una formación sólida, bíblica y ministerial</h2>
-        <p>
-          En nuestro instituto brindamos una formación sólida, basada en la Biblia y orientada al
-          crecimiento espiritual, doctrinal y ministerial.
-        </p>
-        <ul class="lista-check">
-          <li><i class="bi bi-check-lg"></i> Formación teológica estructurada.</li>
-          <li><i class="bi bi-check-lg"></i> Desarrollo de habilidades ministeriales.</li>
-          <li><i class="bi bi-check-lg"></i> Preparación para la obra y el servicio en la iglesia.</li>
-          <li><i class="bi bi-check-lg"></i> Acompañamiento espiritual continuo.</li>
-        </ul>
-      </div>
+    <div class="pub-anchor" id="dirigido-a">
+      <span class="pub-eyebrow">Dirigido a</span>
+      <h2 class="block-title">¿Para quién es este instituto?</h2>
+      <ul class="audience-grid">
+        <li class="pub-card audience-item">
+          <span class="pub-icon-tile"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+          <p>Siervos de Dios que aún no han cursado el Instituto.</p>
+        </li>
+        <li class="pub-card audience-item">
+          <span class="pub-icon-tile"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+          <p>Ministerios de oficio interesados en formación continua.</p>
+        </li>
+        <li class="pub-card audience-item">
+          <span class="pub-icon-tile"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+          <p>Ayudas, gobernaciones y la iglesia en general.</p>
+        </li>
+        <li class="pub-card audience-item">
+          <span class="pub-icon-tile"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+          <p>Zonas donde no se imparte enseñanza presencial.</p>
+        </li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="seccion seccion-alt" id="dirigido-a">
-  <div class="contenedor">
-    <div class="seccion-cabecera">
-      <span class="eyebrow">Dirigido a</span>
-      <h2>¿Para quién es este instituto?</h2>
-    </div>
-    <div class="dirigido-grid">
-      <div class="dirigido-card">
-        <i class="bi bi-person-check"></i>
-        <p>Siervos de Dios que aún no han cursado el Instituto.</p>
-      </div>
-      <div class="dirigido-card">
-        <i class="bi bi-briefcase"></i>
-        <p>Ministerios de oficio interesados en formación continua.</p>
-      </div>
-      <div class="dirigido-card">
-        <i class="bi bi-people-fill"></i>
-        <p>Ayudas, gobernaciones y la iglesia en general.</p>
-      </div>
-      <div class="dirigido-card">
-        <i class="bi bi-geo-alt"></i>
-        <p>Zonas donde no se imparte enseñanza presencial.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="seccion" id="galeria">
-  <div class="contenedor">
-    <div class="seccion-cabecera">
-      <span class="eyebrow">Galería</span>
+<section class="pub-section is-white pub-anchor" id="galeria">
+  <div class="pub-container">
+    <div class="pub-section-head">
+      <span class="pub-eyebrow">Galería</span>
       <h2>Un vistazo a nuestra comunidad</h2>
     </div>
-    <div class="carrusel" shkSwipeHorizontal (swipeLeft)="nextSlide()" (swipeRight)="prevSlide()">
-      <span class="flecha izq" role="button" aria-label="Anterior" (click)="prevSlide()">&#10094;</span>
-      <span class="flecha der" role="button" aria-label="Siguiente" (click)="nextSlide()">&#10095;</span>
-
+    <div class="gallery" role="list">
       @for (image of galleryImages; track image; let i = $index) {
-        <img [src]="image" [class.activa]="activeSlide() === i" [alt]="'Galería Instituto Shekina ' + (i + 1)" />
+        <figure class="gallery-item" role="listitem">
+          <img [src]="image" [alt]="'Galería Instituto Shekinah ' + (i + 1)" loading="lazy" />
+        </figure>
       }
-
-      <div class="carrusel-puntos">
-        @for (image of galleryImages; track image; let i = $index) {
-          <span class="punto" [class.activo]="activeSlide() === i" (click)="goToSlide(i)"></span>
-        }
-      </div>
     </div>
   </div>
 </section>
 
-<section id="cta-final">
-  <div class="contenedor">
-    <div class="cta-caja">
+<section class="pub-section">
+  <div class="pub-container">
+    <div class="pub-cta">
       <div>
         <h2>¿Listo para comenzar tu formación bíblica?</h2>
         <p>Inscríbete hoy y da el siguiente paso en tu preparación ministerial.</p>
       </div>
-      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+      <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
     </div>
   </div>
 </section>

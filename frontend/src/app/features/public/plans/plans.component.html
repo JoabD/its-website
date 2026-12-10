@@ -1,118 +1,177 @@
-<section id="hero">
-  <div class="contenedor">
-    <div class="hero-contenido">
-      <span class="eyebrow">Programa Académico</span>
-      <h1>Planes de Estudio</h1>
+<header class="pub-page-header">
+  <div class="pub-container">
+    <div>
+      <span class="pub-eyebrow">Programa académico</span>
+      <h1>Planes de estudio</h1>
       <p>
-        Un recorrido formativo de seis cuatrimestres y un diplomado final, diseñado para preparar
-        siervos fieles, capacitados y comprometidos con la obra del Señor.
+        Un recorrido formativo de seis cuatrimestres y un diplomado final, diseñado para preparar siervos
+        fieles, capacitados y comprometidos con la obra del Señor.
       </p>
-      <div class="hero-botones">
-        <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
-        <a href="#malla" class="btn btn-secundario"><i class="bi bi-diagram-3"></i> Ver mapa curricular</a>
-      </div>
+    </div>
+    <div class="pub-page-actions">
+      <a [href]="trifoldUrl" target="_blank" rel="noopener noreferrer" class="pub-btn is-ghost trifold-btn">
+        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Descargar tríptico
+      </a>
+      <a routerLink="/programas" class="pub-btn is-ghost"><i class="bi bi-collection" aria-hidden="true"></i> Programas por materia</a>
+      <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete</a>
     </div>
   </div>
-</section>
+</header>
 
-<section id="stats">
-  <div class="contenedor">
+<section class="pub-section stats-section">
+  <div class="pub-container">
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icono"><i class="bi bi-calendar3"></i></div>
-        <h3>6 Cuatrimestres</h3>
-        <p>Formación teológica progresiva, organizada por niveles.</p>
+      <div class="pub-card stat-card">
+        <span class="pub-icon-tile"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+        <div>
+          <strong>6 cuatrimestres</strong>
+          <p>Formación teológica progresiva, organizada por niveles.</p>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icono"><i class="bi bi-mortarboard"></i></div>
-        <h3>1 Diplomado</h3>
-        <p>Etapa final de especialización y práctica ministerial.</p>
+      <div class="pub-card stat-card">
+        <span class="pub-icon-tile"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+        <div>
+          <strong>1 diplomado</strong>
+          <p>Etapa final de especialización y práctica ministerial.</p>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icono"><i class="bi bi-clock-history"></i></div>
-        <h3>20 Semanas</h3>
-        <p>Duración del diplomado que cierra el programa.</p>
+      <div class="pub-card stat-card">
+        <span class="pub-icon-tile"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <div>
+          <strong>20 semanas</strong>
+          <p>Duración del diplomado que cierra el programa.</p>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icono"><i class="bi bi-book"></i></div>
-        <h3>28 Materias</h3>
-        <p>Áreas de estudio bíblico, teológico y ministerial.</p>
+      <div class="pub-card stat-card">
+        <span class="pub-icon-tile"><i class="bi bi-book" aria-hidden="true"></i></span>
+        <div>
+          <strong>28 materias</strong>
+          <p>Áreas de estudio bíblico, teológico y ministerial.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="seccion" id="malla">
-  <div class="contenedor">
-    <div class="seccion-cabecera">
-      <span class="eyebrow">Mapa Curricular</span>
+<section class="pub-section is-white map-section pub-anchor" id="malla">
+  <div class="pub-container">
+    <div class="pub-section-head">
+      <span class="pub-eyebrow">Mapa curricular</span>
       <h2>Un camino formativo paso a paso</h2>
       <p>
-        Cada cuatrimestre construye sobre el anterior, combinando fundamentos bíblicos, teología
-        sistemática y preparación para el servicio.
-      </p>
-      <p style="margin-top: 22px;">
-        <a
-          routerLink="/programas"
-          class="btn btn-secundario"
-          style="color:#1a2744;border-color:rgba(26,39,68,0.25);display:inline-flex;"
-        >
-          <i class="bi bi-file-earmark-arrow-down"></i> Descargar programas por materia
-        </a>
+        Cada cuatrimestre construye sobre el anterior, combinando fundamentos bíblicos, teología sistemática
+        y preparación para el servicio.
       </p>
     </div>
 
-    <div class="planes-grid">
-      @for (cuatrimestre of cuatrimestres; track cuatrimestre.numero) {
-        <div class="plan-card">
-          <div class="plan-numero">{{ cuatrimestre.numero }}</div>
-          <h3>{{ cuatrimestre.titulo }}</h3>
-          <ul class="lista-check">
-            @for (materia of cuatrimestre.materias; track materia) {
-              <li><i class="bi bi-check-lg"></i> {{ materia }}.</li>
-            }
-          </ul>
-        </div>
+    <!-- Desktop: progress strip (6 terms + diploma). -->
+    <ol class="progress-strip" aria-label="Etapas del programa">
+      @for (term of terms; track term.number) {
+        <li>
+          <button type="button" (click)="scrollTo('cuatrimestre-' + term.number)">
+            <span class="bar"></span>
+            <span class="label">{{ +term.number }}.º cuatrimestre</span>
+          </button>
+        </li>
       }
-    </div>
-  </div>
-</section>
+      <li class="is-diploma">
+        <button type="button" (click)="scrollTo('diplomado')">
+          <span class="bar"></span>
+          <span class="label">Diplomado</span>
+        </button>
+      </li>
+    </ol>
 
-<section id="diplomado">
-  <div class="contenedor">
-    <div class="diplomado-cabecera">
-      <span class="eyebrow">Etapa final</span>
-      <h2>Diplomado en Formación Ministerial</h2>
-      <p>
-        La culminación del programa: veinte semanas de profundización teológica y práctica
-        ministerial para consolidar el llamado al servicio.
-      </p>
-    </div>
-
-    <div class="diplomado-caja">
-      <div class="pill"><i class="bi bi-clock-history"></i> Duración: 20 semanas</div>
-      <ul class="diplomado-lista">
-        @for (materia of diplomadoMaterias; track materia) {
-          <li><i class="bi bi-check-lg"></i> {{ materia }}.</li>
+    <!-- Phones: sticky term selector. -->
+    <div class="term-selector" role="tablist" aria-label="Elegir cuatrimestre">
+      <div class="shk-segmented compact">
+        @for (term of terms; track term.number) {
+          <button
+            type="button"
+            role="tab"
+            [class.active]="selected() === term.number"
+            [attr.aria-selected]="selected() === term.number"
+            [attr.aria-label]="term.title"
+            (click)="selectTerm(term.number)"
+          >
+            {{ +term.number }}
+          </button>
         }
-      </ul>
-      <div class="diplomado-caja-pie">
-        <a routerLink="/inscripcion" class="btn btn-primario">
-          <i class="bi bi-journal-check"></i> Inscríbete al Diplomado
-        </a>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="selected() === diploma"
+          [attr.aria-selected]="selected() === diploma"
+          (click)="selectTerm(diploma)"
+        >
+          Dipl.
+        </button>
       </div>
     </div>
+
+    <div class="terms-grid">
+      @for (term of terms; track term.number) {
+        <article class="pub-card term-card pub-anchor" [id]="'cuatrimestre-' + term.number" [class.is-open]="openTerm() === term.number">
+          <button
+            type="button"
+            class="term-head"
+            [attr.aria-expanded]="isMobile() ? openTerm() === term.number : null"
+            [attr.aria-controls]="'cuatrimestre-' + term.number + '-materias'"
+            [attr.tabindex]="isMobile() ? null : -1"
+            (click)="toggleTerm(term.number)"
+          >
+            <span class="term-number">{{ term.number }}</span>
+            <span class="term-title">
+              <strong>{{ term.title }}</strong>
+              <small>{{ term.subjects.length }} materias</small>
+            </span>
+            <i class="bi bi-chevron-down term-chevron" aria-hidden="true"></i>
+          </button>
+          <ul class="term-subjects" [id]="'cuatrimestre-' + term.number + '-materias'">
+            @for (subject of term.subjects; track subject) {
+              <li>
+                <a routerLink="/programas">
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                  <span>{{ subject }}</span>
+                  <i class="bi bi-chevron-right row-arrow" aria-hidden="true"></i>
+                </a>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+
+    <div class="diploma-box pub-anchor" id="diplomado">
+      <div class="diploma-head">
+        <div>
+          <span class="pub-eyebrow">Etapa final</span>
+          <h2>Diplomado en Formación Ministerial</h2>
+          <p>
+            La culminación del programa: veinte semanas de profundización teológica y práctica ministerial
+            para consolidar el llamado al servicio.
+          </p>
+        </div>
+        <span class="shk-chip is-gold diploma-duration">Duración: 20 semanas</span>
+      </div>
+      <ul class="diploma-subjects">
+        @for (subject of diplomaSubjects; track subject) {
+          <li><i class="bi bi-bookmark-star" aria-hidden="true"></i> {{ subject }}</li>
+        }
+      </ul>
+      <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete al diplomado</a>
+    </div>
   </div>
 </section>
 
-<section id="cta-final">
-  <div class="contenedor">
-    <div class="cta-caja">
+<section class="pub-section">
+  <div class="pub-container">
+    <div class="pub-cta">
       <div>
         <h2>¿Listo para comenzar tu formación bíblica?</h2>
         <p>Inscríbete hoy y da el siguiente paso en tu preparación ministerial.</p>
       </div>
-      <a routerLink="/inscripcion" class="btn btn-primario"><i class="bi bi-journal-check"></i> Inscríbete ahora</a>
+      <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete ahora</a>
     </div>
   </div>
 </section>

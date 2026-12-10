@@ -54,6 +54,16 @@ describe('VerifyDocumentComponent', () => {
     http.verify();
   });
 
+  it('asks for the code without calling the API when there is no folio (ADR-036)', async () => {
+    const { fixture, http } = setup('');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Código del documento');
+    http.expectNone((r) => r.url.includes('/public/documents/verify'));
+    http.verify();
+  });
+
   it('shows "not found" when the API answers 404', async () => {
     const { fixture, http } = setup('NOPE-000000');
     http

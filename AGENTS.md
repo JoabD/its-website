@@ -111,10 +111,12 @@ frontend/src/app/
   core/                     # http client (ApiClient), auth (SignalStore), guards, interceptors
   shared/                   # componentes UI reutilizables (ButtonComponent, CardComponent...), SubSink base
                              # ui/paginator (createPager + <shk-paginator>, 10 por página), ui/icon (<shk-icon>), ui/filter-toggle (filtros plegables en celular, ADR-035)
+                             # layout/media-query (signal de media query, seguro en SSR/prerender, ADR-036)
   (src/styles/admin-ui.scss) # clases shk-* del panel admin: encabezado, filtros, tablas, chips, acciones (ADR-034)
-  layouts/                  # PublicShell, AdminShell
+  (src/styles/public-ui.scss) # clases pub-* del sitio público: botones píldora, tarjetas, encabezado compacto (ADR-036)
+  layouts/                  # PublicShell (header + barra inferior en celular, ADR-036), AdminShell
   domain/                   # modelos y helpers puros del frontend (grades.ts: parseo/formato de calificaciones)
-  features/public/          # home, planes, catálogo, contacto, admisión, verify (/verificar/:folio) (sin auth)
+  features/public/          # home, planes, catálogo, contacto, admisión, verify (/verificar y /verificar/:folio) (sin auth)
   features/admin/           # login, dashboard, inscripciones, usuarios, subjects (Materias), grades
                              # (Calificaciones), kardex, students, mis-materias, mi-perfil, pagos,
                              # cambiar-password; teachers/ sin ruta (ADR-022)

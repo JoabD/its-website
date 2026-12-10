@@ -1,0 +1,375 @@
+/*
+  Sistema visual del sitio público (ADR-036). Reutiliza el lenguaje del panel (ADR-034/035):
+  tarjetas blancas con borde suave, chips (.shk-chip is-gold / is-navy, de admin-ui.scss), azul marino
+  con filo dorado y renglones crema. Prefijo `pub-` para no chocar con Tailwind ni con el panel.
+
+  Piezas:
+    .pub-container       ancho máximo + márgenes laterales
+    .pub-eyebrow         rótulo dorado en versalitas
+    .pub-btn             botón píldora (+ .is-gold | .is-navy | .is-ghost | .is-outline-light, .is-block)
+    .pub-card            tarjeta blanca (borde #e2e8f0, radio 14px)
+    .pub-icon-tile       cuadro de 44px con ícono dorado
+    .pub-page-header     encabezado compacto de página (rótulo, título, texto, acciones)
+    .pub-section         bloque vertical de página (+ .pub-section-head)
+    .pub-cta             caja azul marino de llamada a la acción con filo dorado
+    .pub-pills           fila de píldoras de filtro con desplazamiento horizontal
+    .pub-scroll-row      fila con desplazamiento horizontal y "snap" (galería, modalidades)
+    .pub-anchor          destino de un enlace con #fragmento (deja libre el alto del header)
+*/
+
+:root {
+  --pub-navy: #1a2744;
+  --pub-navy-dark: #101c36;
+  --pub-gold: #c8a250;
+  --pub-gold-text: #7a5c1a;
+  --pub-gold-label: #8a6a24;
+  --pub-gold-tint: rgb(200 162 80 / 0.16);
+  --pub-cream: #fbf8f1;
+  --pub-bg: #f5f6f9;
+  --pub-line: #e2e8f0;
+  --pub-muted: #64748b;
+  --pub-ink: #0f172a;
+  --pub-radius: 14px;
+  --pub-tabbar-h: 3.5rem;
+}
+
+.pub-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pub-eyebrow {
+  display: inline-block;
+  font-family: var(--shk-font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pub-gold-label);
+}
+
+/* ---------- Botones píldora ---------- */
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--shk-font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.pub-btn:focus-visible {
+  outline: 2px solid var(--pub-gold);
+  outline-offset: 2px;
+}
+
+.pub-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pub-btn.is-gold {
+  background: var(--pub-gold);
+  color: var(--pub-navy-dark);
+}
+
+.pub-btn.is-gold:hover {
+  background: #b8933f;
+}
+
+.pub-btn.is-navy {
+  background: var(--pub-navy);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 rgb(200 162 80 / 0.75);
+}
+
+.pub-btn.is-navy:hover {
+  background: var(--pub-navy-dark);
+}
+
+.pub-btn.is-ghost {
+  background: #fff;
+  color: var(--pub-navy);
+  border-color: #cbd5e1;
+}
+
+.pub-btn.is-ghost:hover {
+  border-color: var(--pub-gold);
+  background: var(--pub-cream);
+}
+
+.pub-btn.is-outline-light {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.45);
+}
+
+.pub-btn.is-outline-light:hover {
+  background: rgb(255 255 255 / 0.1);
+  border-color: #fff;
+}
+
+.pub-btn.is-sm {
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.pub-btn.is-block {
+  width: 100%;
+}
+
+/* ---------- Tarjetas e íconos ---------- */
+.pub-card {
+  background: #fff;
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius);
+}
+
+.pub-icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--pub-gold-tint);
+  color: var(--pub-gold-text);
+  font-size: 1.2rem;
+}
+
+/* ---------- Encabezado compacto de página ---------- */
+.pub-page-header {
+  background: #fff;
+  border-bottom: 1px solid var(--pub-line);
+  padding: 2rem 0 1.75rem;
+}
+
+.pub-page-header .pub-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.pub-page-header h1 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pub-navy);
+}
+
+.pub-page-header p {
+  margin: 0.5rem 0 0;
+  max-width: 44rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--pub-muted);
+}
+
+.pub-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- Secciones ---------- */
+.pub-section {
+  padding: 3.5rem 0;
+}
+
+.pub-section.is-white {
+  background: #fff;
+}
+
+.pub-section-head {
+  max-width: 44rem;
+  margin-bottom: 1.75rem;
+}
+
+.pub-section-head h2 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pub-section-head p {
+  margin: 0.5rem 0 0;
+  line-height: 1.65;
+  color: var(--pub-muted);
+}
+
+.pub-anchor {
+  scroll-margin-top: calc(var(--shk-header-h, 72px) + 16px);
+}
+
+/* ---------- Llamada a la acción ---------- */
+.pub-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 2.25rem 2.5rem;
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--pub-navy), var(--pub-navy-dark));
+  box-shadow: inset 0 -3px 0 var(--pub-gold);
+}
+
+.pub-cta h2 {
+  color: #fff;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+}
+
+.pub-cta p {
+  margin: 0.4rem 0 0;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* ---------- Filas desplazables ---------- */
+.pub-pills {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pub-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--pub-line);
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pub-pill:hover:not(.active) {
+  border-color: #cbd5e1;
+  background: var(--pub-cream);
+}
+
+.pub-pill.active {
+  background: var(--pub-navy);
+  border-color: var(--pub-navy);
+  color: #fff;
+}
+
+.pub-pill:focus-visible {
+  outline: 2px solid var(--pub-gold);
+  outline-offset: 2px;
+}
+
+.pub-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--pub-gold));
+  flex-shrink: 0;
+}
+
+.pub-scroll-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pub-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.pub-scroll-row > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 860px) {
+  .pub-container {
+    padding: 0 16px;
+  }
+
+  .pub-page-header {
+    padding: 1.4rem 0 1.25rem;
+  }
+
+  .pub-page-actions {
+    width: 100%;
+  }
+
+  .pub-page-actions > .pub-btn {
+    flex: 1 1 0;
+  }
+
+  .pub-section {
+    padding: 2.25rem 0;
+  }
+
+  .pub-cta {
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .pub-cta .pub-btn {
+    width: 100%;
+  }
+}
+
+/* Spinner inside a .pub-btn while it is sending. */
+.pub-btn-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: pub-spin 0.8s linear infinite;
+}
+
+@keyframes pub-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Form validation (public forms). */
+.shk-field.is-invalid {
+  border-color: #dc2626;
+}
+
+.pub-field-error {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #dc2626;
+}

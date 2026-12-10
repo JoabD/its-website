@@ -75,6 +75,14 @@ export const routes: Routes = [
           import('./features/public/calendar/calendar.component').then((m) => m.PublicCalendarComponent),
       },
       {
+        // ADR-036: sin código, la misma página pide escribirlo (enlace «Verificar un documento» del pie).
+        path: 'verificar',
+        title: 'Verificación de documentos | Instituto Shekinah',
+        data: { noIndex: true },
+        loadComponent: () =>
+          import('./features/public/verify/verify-document.component').then((m) => m.VerifyDocumentComponent),
+      },
+      {
         // ADR-023: destino del código QR de boletas, Kardex oficial y constancias.
         path: 'verificar/:folio',
         title: 'Verificación de documentos | Instituto Shekinah',
