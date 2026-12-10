@@ -1,69 +1,413 @@
-#hero {
-  min-height: 38vh;
-  padding: 70px 0;
+/* Public calendar (ADR-036). */
+
+.calendar {
+  padding-top: 1.75rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+/* ---------- Aside ---------- */
+.calendar-aside {
+  position: sticky;
+  top: calc(var(--shk-header-h, 72px) + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mini-calendar {
+  padding: 1rem;
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.mini-head strong {
+  font-family: var(--shk-font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--pub-navy);
+}
+
+.mini-nav {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #475569;
+  cursor: pointer;
+}
+
+.mini-nav:hover {
+  background: var(--pub-cream);
+}
+
+.mini-nav:focus-visible,
+.mini-day:focus-visible {
+  outline: 2px solid var(--pub-gold);
+  outline-offset: 1px;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.2rem;
   text-align: center;
-  background: linear-gradient(120deg, rgba(16, 28, 54, 0.92), rgba(26, 39, 68, 0.85)), url('/img/instituto-6.jpg');
 }
-.hero-contenido { max-width: 680px; margin: 0 auto; }
-.hero-contenido h1 { font-size: clamp(28px, 4vw, 40px); }
-.hero-contenido p { font-size: 16px; margin: 0 auto; max-width: 560px; }
 
-.seccion { padding: 60px 0; }
-
-.leyenda { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
-.chip-region {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-family: "Poppins", sans-serif; font-size: 12.5px; font-weight: 600;
-  color: #1a2744; background: #f5f6f9; border: 1px solid rgba(16,28,54,0.08);
-  padding: 6px 14px; border-radius: 20px;
+.mini-weekday {
+  padding: 0.2rem 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--pub-muted);
 }
-.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-color, #c8a250); display: inline-block; }
 
-.linea-tiempo { display: flex; flex-direction: column; gap: 22px; }
-
-.dia-bloque { display: flex; gap: 20px; }
-
-.dia-fecha {
-  flex: 0 0 64px; display: flex; flex-direction: column; align-items: center;
-  background: linear-gradient(135deg, #1a2744, #101c36); color: #fff; border-radius: 14px;
-  padding: 12px 6px; height: fit-content;
+.mini-day {
+  display: inline-grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
 }
-.dia-numero { font-family: "Poppins", sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
-.dia-mes { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #e8d5a3; margin-top: 2px; }
-.dia-semana { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 4px; }
 
-.dia-eventos { flex: 1; display: flex; flex-direction: column; gap: 12px; }
-
-.evento-card {
-  background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(16,28,54,0.07);
-  padding: 18px 22px; border-left: 4px solid var(--chip-color, #c8a250);
+.mini-day.is-out {
+  color: #cbd5e1;
 }
-.evento-card.general { border-left-color: rgba(16,28,54,0.15); }
 
-.evento-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.evento-cabecera h3 { font-size: 16px; margin: 0; color: #1a2744; }
-
-.badge-region, .badge-general {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 16px; white-space: nowrap;
+.mini-day.is-today {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
 }
-.badge-region { background: color-mix(in srgb, var(--chip-color, #c8a250) 15%, white); color: #1a2744; }
-.badge-general { background: rgba(16,28,54,0.06); color: #4a5568; }
 
-.evento-card p { margin: 8px 0 0 0; font-size: 14px; color: #4a5568; line-height: 1.6; }
-.evento-rango { display: inline-block; margin-top: 8px; font-size: 12px; color: #8994a8; }
-
-.vacio { text-align: center; padding: 60px 20px; color: #8994a8; }
-.vacio i { font-size: 32px; color: #c8a250; margin-bottom: 12px; display: block; }
-
-.cta-inscripcion {
-  margin-top: 50px; text-align: center; padding: 30px; border-radius: 16px;
-  background: rgba(200,162,80,0.08); border: 1px solid rgba(200,162,80,0.2);
+.mini-day.has-events {
+  background: var(--pub-gold-tint);
+  color: var(--pub-gold-text);
+  font-weight: 700;
+  cursor: pointer;
 }
-.cta-inscripcion p { margin: 0 0 14px 0; font-weight: 600; color: #1a2744; }
 
-@media (max-width: 560px) {
-  .dia-bloque { gap: 12px; }
-  .dia-fecha { flex-basis: 52px; padding: 10px 4px; }
-  .evento-cabecera { flex-direction: column; }
+.mini-day.has-events:hover {
+  background: rgb(200 162 80 / 0.3);
+}
+
+.mini-day.is-next {
+  background: var(--pub-navy);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--pub-gold);
+}
+
+.mini-legend {
+  display: flex;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.72rem;
+  color: var(--pub-muted);
+}
+
+.mini-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-dot.has-events {
+  background: rgb(200 162 80 / 0.35);
+}
+
+.legend-dot.is-next {
+  background: var(--pub-navy);
+}
+
+.aside-filter {
+  padding: 1rem;
+}
+
+.aside-title {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pub-muted);
+}
+
+.aside-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.aside-cta {
+  padding: 1.25rem;
+  border-radius: var(--pub-radius);
+  background: linear-gradient(120deg, var(--pub-navy), var(--pub-navy-dark));
+  box-shadow: inset 0 -3px 0 var(--pub-gold);
+}
+
+.aside-cta strong {
+  font-family: var(--shk-font-heading);
+  color: #fff;
+}
+
+.aside-cta p {
+  margin: 0.3rem 0 0.9rem;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* ---------- Events ---------- */
+.mobile-pills,
+.mobile-cta,
+.featured {
+  display: none;
+}
+
+.month + .month {
+  margin-top: 1.75rem;
+}
+
+.month-title {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pub-navy);
+}
+
+.month-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.event-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.date-tile {
+  display: flex;
+  flex: 0 0 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: fit-content;
+  padding: 0.6rem 0.3rem;
+  border-radius: 12px;
+  background: var(--pub-navy);
+  color: #fff;
+  box-shadow: inset -3px 0 0 var(--pub-gold);
+}
+
+.date-day {
+  font-family: var(--shk-font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.date-month {
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e8d5a3;
+}
+
+.date-weekday {
+  margin-top: 0.15rem;
+  font-size: 0.65rem;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.event-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.event-head h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.region-chip {
+  background: #f1f5f9;
+  color: var(--pub-navy);
+}
+
+.event-text {
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.event-range {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--pub-muted);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 960px) {
+  .calendar-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-aside {
+    display: none;
+  }
+
+  .calendar {
+    padding-top: 0;
+  }
+
+  .mobile-pills {
+    position: sticky;
+    top: var(--shk-header-h, 60px);
+    z-index: 5;
+    display: flex;
+    margin: 0 -16px 1rem;
+    padding: 0.65rem 16px;
+    background: rgb(255 255 255 / 0.97);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--pub-line);
+  }
+
+  .event-card {
+    scroll-margin-top: calc(var(--shk-header-h, 60px) + 70px);
+  }
+
+  /* Featured next event; it is not repeated in the list below. */
+  .featured {
+    display: block;
+    margin-bottom: 1.5rem;
+    padding: 1.15rem 1.15rem 1.25rem;
+    border-radius: 18px;
+    background: linear-gradient(130deg, var(--pub-navy), var(--pub-navy-dark));
+    box-shadow: inset 0 -3px 0 var(--pub-gold);
+    color: #fff;
+  }
+
+  .featured-label {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--pub-gold);
+    color: var(--pub-navy-dark);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .featured h2 {
+    margin-top: 0.65rem;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .featured-date {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0 0.6rem;
+    color: #e8d5a3;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .featured-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .featured-text {
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .featured-range {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .event-card.is-next {
+    display: none;
+  }
+
+  /* A month whose only event is the featured one would show an empty title. */
+  .month:not(:has(.event-card:not(.is-next))) {
+    display: none;
+  }
+
+  .event-card {
+    gap: 0.8rem;
+    padding: 0.8rem;
+  }
+
+  .date-tile {
+    flex-basis: 54px;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .date-day {
+    font-size: 1.2rem;
+  }
+
+  .event-head {
+    flex-direction: column;
+  }
+
+  .event-head h3 {
+    font-size: 0.95rem;
+  }
+
+  .mobile-cta {
+    display: flex;
+    margin-top: 2rem;
+  }
 }

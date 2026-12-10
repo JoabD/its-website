@@ -1,14 +1,24 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, inject, signal, viewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs/operators';
 import { LoginModalService } from '../../core/auth/login-modal.service';
 import { AuthStore } from '../../core/auth/auth.store';
 
+interface NavItem {
+  readonly path: string;
+  readonly label: string;
+}
+
+interface TabItem extends NavItem {
+  readonly icon: string;
+}
+
 /**
- * Header + footer portados 1:1 desde resources/views/partials/header.blade.php y
- * footer.blade.php del proyecto Laravel original (C:\laragon\www\shekinah). Mismas
- * clases/ids (#header, #menu, #menu-links, #btn-acceder, #menu-toggle, #foot, .foot-grid...)
- * para reusar tal cual el CSS portado en styles.scss. El toggle móvil y la sombra al hacer
- * scroll replican el comportamiento de site.js.
+ * Public site shell (ADR-036). Desktop: white header with a segmented nav, "Acceder"/"Ir al panel"
+ * and a gold "Inscríbete" pill. Phones (≤ 860px): compact header and a fixed bottom tab bar like the
+ * admin one (ADR-035). The tab bar is not rendered on /inscripcion, where the form has its own sticky
+ * action bar.
  */
 @Component({
   selector: 'shk-public-shell',
@@ -18,25 +28,42 @@ import { AuthStore } from '../../core/auth/auth.store';
 })
 export class PublicShellComponent implements AfterViewInit, OnDestroy {
   private readonly loginModal = inject(LoginModalService);
+  private readonly router = inject(Router);
   protected readonly auth = inject(AuthStore);
 
   protected readonly currentYear = new Date().getFullYear();
-  protected readonly menuOpen = signal(false);
   protected readonly scrolled = signal(false);
+
+  protected readonly navItems: readonly NavItem[] = [
+    { path: '/', label: 'Inicio' },
+    { path: '/planes', label: 'Planes' },
+    { path: '/programas', label: 'Materias' },
+    { path: '/calendario', label: 'Calendario' },
+  ];
+
+  protected readonly mobileTabs: readonly TabItem[] = [
+    { path: '/', label: 'Inicio', icon: 'bi-house' },
+    { path: '/planes', label: 'Planes', icon: 'bi-diagram-3' },
+    { path: '/programas', label: 'Materias', icon: 'bi-journal-text' },
+    { path: '/calendario', label: 'Fechas', icon: 'bi-calendar3' },
+    { path: '/inscripcion', label: 'Inscríbete', icon: 'bi-pencil-square' },
+  ];
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** The admission form has its own sticky action bar on phones, so the tab bar steps aside there. */
+  protected readonly showTabbar = computed(() => !this.url().startsWith('/inscripcion'));
 
   private readonly headerEl = viewChild<ElementRef<HTMLElement>>('headerEl');
   private resizeObserver?: ResizeObserver;
 
-  protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
-  }
-
-  protected closeMenu(): void {
-    this.menuOpen.set(false);
-  }
-
   protected openLogin(): void {
-    this.closeMenu();
     this.loginModal.open();
   }
 
@@ -53,11 +80,8 @@ export class PublicShellComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * El navbar real (header.blade.php) mide distinto según breakpoint/estado (logo más chico en
-   * móvil, etc.). En vez de asumir un alto fijo (como hacía el `top: 75px` portado 1:1 de
-   * programas.css), medimos el alto real del header y lo exponemos como variable CSS para que
-   * cualquier elemento sticky de página (p. ej. #salto-rapido en el catálogo) se pegue justo debajo,
-   * sin dejar huecos ni desajustarse al redimensionar la ventana.
+   * Exposes the real header height as `--shk-header-h` so sticky page bars (catalog search,
+   * calendar region pills, plans term selector) and `.pub-anchor` targets sit right below it.
    */
   ngAfterViewInit(): void {
     const el = this.headerEl()?.nativeElement;

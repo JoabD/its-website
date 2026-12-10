@@ -1,30 +1,469 @@
-.shk-label {
+/* Admission form (ADR-036). Fields use the global .shk-label / .shk-field (admin-ui.scss). */
+
+.admission {
+  padding-top: 1.75rem;
+}
+
+.admission-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+/* ---------- Aside ---------- */
+.admission-aside {
+  position: sticky;
+  top: calc(var(--shk-header-h, 72px) + 1rem);
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  gap: 1rem;
+}
+
+.aside-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem;
+}
+
+.aside-nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+}
+
+.aside-nav button:hover {
+  background: var(--pub-cream);
+}
+
+.aside-nav button:focus-visible {
+  outline: 2px solid var(--pub-gold);
+  outline-offset: -2px;
+}
+
+.aside-nav small {
+  font-weight: 400;
+  color: var(--pub-muted);
+}
+
+.nav-num {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--pub-navy);
+  color: #fff;
+  font-size: 0.75rem;
+  box-shadow: inset 0 -2px 0 var(--pub-gold);
+}
+
+.next-card {
+  padding: 1.1rem;
+}
+
+.next-card h2 {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.next-card p {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--pub-muted);
+}
+
+/* ---------- Form ---------- */
+.step-progress,
+.step-bar,
+.step-summary,
+.step-edit {
+  display: none;
+}
+
+.form-card {
+  padding: 0.5rem 1.75rem 1.5rem;
+}
+
+.form-step {
+  padding: 1.4rem 0;
+}
+
+.form-step + .form-step {
+  border-top: 1px solid var(--pub-line);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--pub-navy);
+  color: #fff;
+  font-family: var(--shk-font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--pub-gold);
+}
+
+.step-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.step-title h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.step-title h2 small {
+  font-family: var(--shk-font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--pub-muted);
+}
+
+.step-body {
+  margin-top: 1.1rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.shk-label input,
+.shk-label select {
+  min-height: 44px;
+}
+
+.step-note {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
   color: #475569;
 }
-.shk-field {
-  border-radius: 0.75rem;
-  border: 1px solid #e2e8f0;
+
+.step-note a {
+  font-weight: 600;
+  color: var(--pub-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--pub-gold);
+  text-underline-offset: 2px;
+}
+
+/* Desktop: the optional section starts collapsed. */
+.optional-step.is-collapsed .step-body {
+  display: none;
+}
+
+/* ---------- Modality radio cards ---------- */
+.modality-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.modality-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--pub-line);
+  border-radius: 12px;
   background: #fff;
-  padding: 0.625rem 1rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
-.shk-field:focus {
-  outline: none;
-  border-color: var(--shk-color-accent);
-  box-shadow: 0 0 0 3px rgba(200, 162, 80, 0.25);
+
+.modality-option:hover {
+  border-color: #cbd5e1;
 }
-.shk-field-error {
-  border-color: #dc2626;
+
+.modality-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
-.shk-error {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #dc2626;
+
+.modality-option:has(input:focus-visible) {
+  outline: 2px solid var(--pub-gold);
+  outline-offset: 2px;
+}
+
+.modality-option.is-selected {
+  border: 2px solid var(--pub-gold);
+  padding: calc(1rem - 1px);
+  background: var(--pub-cream);
+}
+
+.modality-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.modality-text strong {
+  font-family: var(--shk-font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--pub-navy);
+}
+
+.modality-text small {
+  font-size: 0.78rem;
+  color: var(--pub-muted);
+}
+
+.modality-check {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  color: var(--pub-gold);
+  opacity: 0;
+}
+
+.modality-option.is-selected .modality-check {
+  opacity: 1;
+}
+
+.modality-detail {
+  max-width: 24rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Footer ---------- */
+.form-error {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--pub-line);
+}
+
+.legal-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--pub-muted);
+}
+
+.legal-note i {
+  font-size: 1rem;
+  color: var(--pub-gold-text);
+}
+
+/* ---------- Success ---------- */
+.success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.success-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--pub-navy);
+  color: var(--pub-gold);
+  font-size: 1.6rem;
+  box-shadow: inset 0 -3px 0 var(--pub-gold);
+}
+
+.success-card h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.success-card p {
+  margin: 0;
+  max-width: 28rem;
+  font-size: 0.9rem;
+  color: var(--pub-muted);
+}
+
+.success-folio {
+  margin: 0.15rem 0 0.6rem;
+  padding: 0.4rem 1rem;
+  border-radius: 10px;
+  background: var(--pub-cream);
+  border: 1px solid rgb(200 162 80 / 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.1rem;
+  color: var(--pub-navy);
+}
+
+.success-card .pub-btn {
+  margin-top: 1rem;
+}
+
+@media (max-width: 1024px) {
+  .modality-options {
+    grid-template-columns: 1fr;
+  }
+
+  .modality-option {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------- Phones: one step at a time ---------- */
+@media (max-width: 860px) {
+  .admission {
+    padding-top: 1rem;
+  }
+
+  .admission-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admission-aside {
+    display: none;
+  }
+
+  .step-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--pub-line);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pub-gold);
+    transition: width 220ms ease;
+  }
+
+  .form-card {
+    padding: 0 1rem;
+  }
+
+  .form-step {
+    padding: 1rem 0;
+  }
+
+  .form-step.is-pending {
+    display: none;
+  }
+
+  .form-step.is-done .step-body {
+    display: none;
+  }
+
+  .form-step.is-done .step-summary {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--pub-muted);
+  }
+
+  .form-step.is-done .step-edit {
+    display: inline-flex;
+    min-height: 44px;
+  }
+
+  .form-step.is-done .step-num {
+    background: var(--pub-gold-tint);
+    color: var(--pub-gold-text);
+    box-shadow: none;
+  }
+
+  /* On phones the optional step is a full step: always open, no toggle. */
+  .optional-toggle {
+    display: none;
+  }
+
+  .optional-step.is-current .step-body {
+    display: block;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .span-2 {
+    grid-column: auto;
+  }
+
+  .modality-detail {
+    max-width: none;
+  }
+
+  .form-footer {
+    display: none;
+  }
+
+  /* Sticky action bar at the bottom of the screen while the form is on screen. */
+  .step-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    gap: 0.6rem;
+    margin: 0 -1rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--pub-line);
+    border-radius: 0 0 var(--pub-radius) var(--pub-radius);
+    background: rgb(255 255 255 / 0.97);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 -6px 16px rgb(16 28 54 / 0.06);
+  }
+
+  .step-bar .grow {
+    flex: 1;
+  }
 }

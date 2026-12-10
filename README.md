@@ -51,7 +51,7 @@ shekinah-next/
 │       ├── shared/            # componentes ui reutilizables, SubSink base
 │       ├── layouts/           # PublicShell, AdminShell
 │       └── features/
-│           ├── public/        # home, planes, catálogo, contacto, admisión, verificar/:folio
+│           ├── public/        # home, planes, catálogo, contacto, admisión, verificar[/:folio] (ADR-036)
 │           └── admin/         # login, dashboard, inscripciones, usuarios, materias,
 │                               # calificaciones, kardex, mis-materias, mi-perfil, pagos, cambiar-password
 ├── docs/                      # DECISIONS.md, API.md, RUNBOOK.md

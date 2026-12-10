@@ -1,18 +1,139 @@
-.verify { min-height: 60vh; }
+/* Verification page (ADR-036). */
+.verify .pub-container {
+  max-width: 640px;
+}
+
+.verify-card {
+  padding: 1.5rem;
+}
+
+.verify-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.verify-form .shk-label {
+  flex: 1;
+}
+
+.verify-form .shk-field {
+  min-height: 44px;
+}
+
+.hint {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: var(--pub-muted);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.25rem 0;
+  color: var(--pub-muted);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.result-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+
+.result-icon.is-valid {
+  background: rgb(31 157 85 / 0.1);
+  color: rgb(21 115 62);
+}
+
+.result-icon.is-invalid {
+  background: rgb(185 28 28 / 0.08);
+  color: rgb(185 28 28);
+}
+
+.result-title {
+  font-family: var(--shk-font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--pub-navy);
+}
+
+.result-sub {
+  font-size: 0.875rem;
+  color: var(--pub-muted);
+}
+
 .details {
-  margin-top: 1.25rem;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1rem;
+  margin: 1.25rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--pub-line);
+  border-radius: 12px;
   font-size: 0.875rem;
 }
-.details dt { color: #94a3b8; }
-.details dd { color: #1e293b; font-weight: 500; }
+
+.details dt,
+.details dd {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+}
+
+.details dt:nth-of-type(even),
+.details dd:nth-of-type(even) {
+  background: var(--pub-cream);
+}
+
+.details dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pub-muted);
+}
+
+.details dd {
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .note {
-  margin-top: 1rem;
-  border-radius: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
   background: #fef3c7;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: #92400e;
+}
+
+.contact-link {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .verify-card {
+    padding: 1.1rem;
+  }
+
+  .verify-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

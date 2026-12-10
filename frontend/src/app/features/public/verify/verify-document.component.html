@@ -1,28 +1,54 @@
-<section class="verify">
-  <div class="mx-auto max-w-xl px-4 py-16">
-    <h1 class="text-center text-2xl font-bold text-[var(--shk-color-primary)]">Verificación de documentos</h1>
-    <p class="mt-2 text-center text-sm text-slate-500">Instituto Teológico Shekinah</p>
+<header class="pub-page-header">
+  <div class="pub-container">
+    <div>
+      <span class="pub-eyebrow">Instituto Teológico Shekinah</span>
+      <h1>Verificación de documentos</h1>
+      <p>Comprueba que una boleta, Kardex o constancia fue emitida por el instituto.</p>
+    </div>
+  </div>
+</header>
 
-    <shk-card class="mt-8 block">
+<section class="pub-section verify">
+  <div class="pub-container">
+    <div class="pub-card verify-card">
       @switch (state().kind) {
+        @case ('enter') {
+          <form class="verify-form" (submit)="verify($event)">
+            <label class="shk-label">
+              <span>Código del documento</span>
+              <input
+                class="shk-field"
+                autocomplete="off"
+                autocapitalize="characters"
+                placeholder="Escribe el código impreso junto al QR"
+                [value]="code()"
+                (input)="onCodeInput($event)"
+              />
+            </label>
+            <button type="submit" class="pub-btn is-navy" [disabled]="!code().trim()">
+              <i class="bi bi-patch-check" aria-hidden="true"></i> Verificar
+            </button>
+          </form>
+          <p class="hint">También puedes escanear el código QR del documento con la cámara de tu celular.</p>
+        }
         @case ('loading') {
-          <p class="py-6 text-center text-slate-400">Verificando documento…</p>
+          <p class="loading"><span class="shk-spinner" aria-hidden="true"></span> Verificando documento…</p>
         }
         @case ('found') {
           @if (state(); as s) {
             @if (s.kind === 'found') {
-              <div class="flex items-center gap-3">
-                <i class="bi bi-patch-check-fill text-3xl text-emerald-600"></i>
+              <div class="result">
+                <span class="result-icon is-valid"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
                 <div>
-                  <div class="text-lg font-semibold text-slate-900">Documento auténtico</div>
-                  <div class="text-sm text-slate-500">Emitido por el Instituto Teológico Shekinah.</div>
+                  <div class="result-title">Documento auténtico</div>
+                  <div class="result-sub">Emitido por el Instituto Teológico Shekinah.</div>
                 </div>
               </div>
               <dl class="details">
                 <dt>Documento</dt><dd>{{ s.document.documentType }}</dd>
                 <dt>Alumno</dt><dd>{{ s.document.studentName }}</dd>
                 @if (s.document.matricula) {
-                  <dt>Matrícula</dt><dd class="font-mono">{{ s.document.matricula }}</dd>
+                  <dt>Matrícula</dt><dd class="mono">{{ s.document.matricula }}</dd>
                 }
                 <dt>Detalle</dt><dd>{{ s.document.description }}</dd>
                 <dt>Emitido</dt><dd>{{ s.document.issuedAtUtc | date: 'longDate' : undefined : 'es-MX' }}</dd>
@@ -34,21 +60,21 @@
           }
         }
         @case ('not-found') {
-          <div class="flex items-center gap-3">
-            <i class="bi bi-x-octagon-fill text-3xl text-red-600"></i>
+          <div class="result">
+            <span class="result-icon is-invalid"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i></span>
             <div>
-              <div class="text-lg font-semibold text-slate-900">Documento no encontrado</div>
-              <div class="text-sm text-slate-500">
+              <div class="result-title">Documento no encontrado</div>
+              <div class="result-sub">
                 No existe ningún documento emitido con ese código. Vuelve a escanear el QR del documento o comunícate con el instituto.
               </div>
             </div>
           </div>
         }
       }
-    </shk-card>
+    </div>
 
-    <p class="mt-6 text-center text-sm">
-      <a routerLink="/contacto" class="text-[var(--shk-color-accent)] underline">Contactar al instituto</a>
+    <p class="contact-link">
+      <a routerLink="/contacto" class="pub-btn is-ghost is-sm"><i class="bi bi-chat-dots" aria-hidden="true"></i> Contactar al instituto</a>
     </p>
   </div>
 </section>

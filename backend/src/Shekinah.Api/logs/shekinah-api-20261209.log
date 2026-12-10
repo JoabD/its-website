@@ -1137,3 +1137,163 @@ Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime
 2026-12-09 12:09:00.548 -06:00 [INF] Writing value of type 'GradeMatrixResponse' as Json.
 2026-12-09 12:09:00.551 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/academic/grades/matrix'
 2026-12-09 12:09:00.553 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/academic/grades/matrix?modality=Online&plan=Quarterly&term=1 - 200 null application/json; charset=utf-8 31.8818ms
+2026-12-09 22:28:33.533 -06:00 [INF] Correo: modo "MongoCapture" — los correos NO se envían; se guardan en la colección devMailbox.
+2026-12-09 22:28:33.657 -06:00 [INF] User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-09 22:28:34.226 -06:00 [INF] Now listening on: https://localhost:5081
+2026-12-09 22:28:34.229 -06:00 [INF] Now listening on: http://localhost:5080
+2026-12-09 22:28:34.232 -06:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-09 22:28:34.233 -06:00 [INF] Hosting environment: Development
+2026-12-09 22:28:34.235 -06:00 [INF] Content root path: C:\NG\Angular\shekina-site\backend\src\Shekinah.Api
+2026-12-09 22:28:34.802 -06:00 [INF] Request starting HTTP/2 GET https://localhost:5081/scalar/v1 - null null
+2026-12-09 22:28:35.018 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 22:28:35.025 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 22:28:35.029 -06:00 [INF] Request finished HTTP/2 GET https://localhost:5081/scalar/v1 - 401 0 null 232.7853ms
+2026-12-09 22:28:38.287 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 22:28:38.410 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:21:19 PM', Current time (UTC): '12/10/2026 4:28:38 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 22:28:38.425 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:21:19 PM', Current time (UTC): '12/10/2026 4:28:38 AM'.
+2026-12-09 22:28:38.429 -06:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-12-09 22:28:38.433 -06:00 [INF] AuthenticationScheme: Bearer was challenged.
+2026-12-09 22:28:38.440 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 401 0 null 152.7494ms
+2026-12-09 22:28:38.500 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - application/json 105
+2026-12-09 22:28:38.507 -06:00 [INF] CORS policy execution successful.
+2026-12-09 22:28:38.511 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:21:19 PM', Current time (UTC): '12/10/2026 4:28:38 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 22:28:38.516 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/9/2026 6:21:19 PM', Current time (UTC): '12/10/2026 4:28:38 AM'.
+2026-12-09 22:28:38.521 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 22:28:38.551 -06:00 [INF] Ejecutando RefreshTokenCommand
+2026-12-09 22:28:38.771 -06:00 [INF] RefreshTokenCommand completado
+2026-12-09 22:28:38.784 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:28:38.792 -06:00 [INF] Writing value of type 'RefreshTokenResponse' as Json.
+2026-12-09 22:28:38.802 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/auth/refresh'
+2026-12-09 22:28:38.809 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/auth/refresh - 200 null application/json; charset=utf-8 308.9041ms
+2026-12-09 22:28:38.818 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 22:28:38.832 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:28:38.837 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 22:28:38.851 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 22:28:38.853 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:28:38.857 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 22:28:38.875 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:28:38.877 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 59.0913ms
+2026-12-09 22:28:45.195 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 22:28:45.200 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:28:45.205 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 22:28:45.209 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 22:28:45.212 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:28:45.215 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 22:28:45.218 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:28:45.222 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 26.8122ms
+2026-12-09 22:28:48.794 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - null null
+2026-12-09 22:28:48.799 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 22:28:48.802 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:28:48.805 -06:00 [INF] Writing value of type 'FeaturesResponse' as Json.
+2026-12-09 22:28:48.807 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/features'
+2026-12-09 22:28:48.810 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/features - 200 null application/json; charset=utf-8 15.9309ms
+2026-12-09 22:28:54.764 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 22:28:54.769 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 22:28:54.774 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 22:28:54.781 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 22:28:54.783 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:28:54.786 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:28:54.797 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 22:28:54.799 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 35.0238ms
+2026-12-09 22:29:44.389 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/admissions/applications - application/json 2639
+2026-12-09 22:29:44.394 -06:00 [INF] CORS policy execution successful.
+2026-12-09 22:29:44.395 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/admissions/applications'
+2026-12-09 22:29:44.511 -06:00 [INF] Ejecutando SubmitApplicationCommand
+2026-12-09 22:29:44.540 -06:00 [WRN] Recaptcha:SecretKey no está configurada; se omite la verificación de reCAPTCHA.
+2026-12-09 22:29:44.543 -06:00 [WRN] SubmitApplicationCommand falló: PhoneNumber.Invalid - El teléfono debe tener 10 dígitos.
+2026-12-09 22:29:44.549 -06:00 [INF] Setting HTTP status code 400.
+2026-12-09 22:29:44.568 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/admissions/applications'
+2026-12-09 22:29:44.570 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/admissions/applications - 400 null application/problem+json 180.445ms
+2026-12-09 22:29:53.898 -06:00 [INF] Request starting HTTP/1.1 POST https://localhost:5081/api/v1/admissions/applications - application/json 2828
+2026-12-09 22:29:53.903 -06:00 [INF] CORS policy execution successful.
+2026-12-09 22:29:53.904 -06:00 [INF] Executing endpoint 'HTTP: POST /api/v1/admissions/applications'
+2026-12-09 22:29:53.910 -06:00 [INF] Ejecutando SubmitApplicationCommand
+2026-12-09 22:29:53.912 -06:00 [WRN] Recaptcha:SecretKey no está configurada; se omite la verificación de reCAPTCHA.
+2026-12-09 22:29:54.843 -06:00 [INF] SubmitApplicationCommand completado
+2026-12-09 22:29:54.845 -06:00 [INF] Setting HTTP status code 201.
+2026-12-09 22:29:54.848 -06:00 [INF] Writing value of type 'SubmitApplicationResponse' as Json.
+2026-12-09 22:29:54.851 -06:00 [INF] Executed endpoint 'HTTP: POST /api/v1/admissions/applications'
+2026-12-09 22:29:54.854 -06:00 [INF] Request finished HTTP/1.1 POST https://localhost:5081/api/v1/admissions/applications - 201 null application/json; charset=utf-8 955.6067ms
+2026-12-09 22:32:58.692 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/calendar - null null
+2026-12-09 22:32:58.697 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:32:58.701 -06:00 [INF] Ejecutando GetPublicCalendarEventsQuery
+2026-12-09 22:32:58.765 -06:00 [INF] GetPublicCalendarEventsQuery completado
+2026-12-09 22:32:58.767 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:32:58.770 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:32:58.773 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:32:58.775 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/calendar - 200 null application/json; charset=utf-8 83.4428ms
+2026-12-09 22:34:55.132 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/curriculum - null null
+2026-12-09 22:34:55.142 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/curriculum'
+2026-12-09 22:34:55.150 -06:00 [INF] Ejecutando GetCurriculumQuery
+2026-12-09 22:34:55.173 -06:00 [INF] GetCurriculumQuery completado
+2026-12-09 22:34:55.175 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:34:55.177 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:34:55.188 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/curriculum'
+2026-12-09 22:34:55.190 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/curriculum - 200 null application/json; charset=utf-8 57.8031ms
+2026-12-09 22:37:16.288 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/calendar - null null
+2026-12-09 22:37:16.297 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:37:16.300 -06:00 [INF] Ejecutando GetPublicCalendarEventsQuery
+2026-12-09 22:37:16.306 -06:00 [INF] GetPublicCalendarEventsQuery completado
+2026-12-09 22:37:16.310 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:37:16.314 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:37:16.317 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:37:16.320 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/calendar - 200 null application/json; charset=utf-8 31.9195ms
+2026-12-09 22:41:01.432 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 22:41:01.442 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:41:01.455 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 22:41:01.459 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 22:41:01.461 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:41:01.463 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 22:41:01.466 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:41:01.470 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 37.3547ms
+2026-12-09 22:41:19.261 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - null null
+2026-12-09 22:41:19.274 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:41:19.283 -06:00 [INF] Ejecutando GetCurrentUserQuery
+2026-12-09 22:41:19.292 -06:00 [INF] GetCurrentUserQuery completado
+2026-12-09 22:41:19.300 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:41:19.309 -06:00 [INF] Writing value of type 'CurrentUserResponse' as Json.
+2026-12-09 22:41:19.313 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/auth/me'
+2026-12-09 22:41:19.322 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/auth/me - 200 null application/json; charset=utf-8 60.303ms
+2026-12-09 22:44:15.425 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - null null
+2026-12-09 22:44:15.454 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/10/2026 4:43:38 AM', Current time (UTC): '12/10/2026 4:44:15 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 22:44:15.458 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/10/2026 4:43:38 AM', Current time (UTC): '12/10/2026 4:44:15 AM'.
+2026-12-09 22:44:15.460 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 22:44:15.464 -06:00 [INF] Ejecutando GetRegionsQuery
+2026-12-09 22:44:15.468 -06:00 [INF] GetRegionsQuery completado
+2026-12-09 22:44:15.469 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:44:15.471 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:44:15.473 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/catalog/regions'
+2026-12-09 22:44:15.475 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/catalog/regions - 200 null application/json; charset=utf-8 49.9555ms
+2026-12-09 22:44:33.169 -06:00 [INF] Request starting HTTP/1.1 GET https://localhost:5081/api/v1/calendar - null null
+2026-12-09 22:44:33.175 -06:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/10/2026 4:43:38 AM', Current time (UTC): '12/10/2026 4:44:33 AM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-09 22:44:33.178 -06:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/10/2026 4:43:38 AM', Current time (UTC): '12/10/2026 4:44:33 AM'.
+2026-12-09 22:44:33.180 -06:00 [INF] Executing endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:44:33.192 -06:00 [INF] Ejecutando GetPublicCalendarEventsQuery
+2026-12-09 22:44:33.195 -06:00 [INF] GetPublicCalendarEventsQuery completado
+2026-12-09 22:44:33.197 -06:00 [INF] Setting HTTP status code 200.
+2026-12-09 22:44:33.199 -06:00 [INF] Writing value of type 'List`1' as Json.
+2026-12-09 22:44:33.201 -06:00 [INF] Executed endpoint 'HTTP: GET /api/v1/calendar/'
+2026-12-09 22:44:33.204 -06:00 [INF] Request finished HTTP/1.1 GET https://localhost:5081/api/v1/calendar - 200 null application/json; charset=utf-8 34.6985ms
+2026-12-09 22:44:38.217 -06:00 [INF] Application is shutting down...

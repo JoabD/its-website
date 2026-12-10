@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, afterNextRender, computed, inject, signal, viewChildren } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
@@ -6,19 +6,74 @@ import { catchError } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
 import { CurriculumSubjectDto } from '../../../api/schema';
 
-interface Grupo {
-  numero: number;
-  titulo: string;
-  materias: CurriculumSubjectDto[];
+/** Term filter: every stage, one term (1..6) or the diploma. */
+export type StageFilter = 'all' | number | 'diploma';
+
+export interface SubjectGroup {
+  readonly key: string;
+  readonly title: string;
+  readonly stage: string;
+  readonly isDiploma: boolean;
+  readonly subjects: readonly CurriculumSubjectDto[];
+}
+
+const TERM_TITLES = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto'];
+
+/** Lower-case text without accents, so "teologia" finds "Teología". */
+export function normalizeText(value: string): string {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }
 
 /**
- * Catálogo de Materias portado 1:1 desde resources/views/programas.blade.php +
- * public/css/pages/programas.css del proyecto Laravel original (C:\laragon\www\shekinah).
- * Mismas secciones/ids/clases (#hero, #salto-rapido con chips + scroll-spy, .nota-info,
- * .grupo-materias/.materia-item con estado "Próximamente", #diplomado). A diferencia de planes.blade.php
- * (contenido estático), esta página sí consume el catálogo real de materias del backend
- * (/catalog/curriculum), agrupado por cuatrimestre tal como lo hacía el controlador de Laravel.
+ * Groups the curriculum by term (1..6) plus the diploma and applies the page filters. Pure so it
+ * can be unit-tested without the component.
+ */
+export function groupSubjects(
+  subjects: readonly CurriculumSubjectDto[],
+  stage: StageFilter,
+  query: string,
+  onlyWithPdf: boolean,
+): SubjectGroup[] {
+  const needle = normalizeText(query);
+  const matches = (subject: CurriculumSubjectDto) =>
+    (!needle || normalizeText(subject.name).includes(needle)) && (!onlyWithPdf || subject.hasSyllabus);
+  const byOrder = (a: CurriculumSubjectDto, b: CurriculumSubjectDto) => a.displayOrder - b.displayOrder;
+
+  const groups: SubjectGroup[] = [];
+  for (let term = 1; term <= 6; term++) {
+    if (stage !== 'all' && stage !== term) continue;
+    const list = subjects
+      .filter((s) => s.programType === 'Quarterly' && s.termNumber === term && matches(s))
+      .sort(byOrder);
+    if (list.length) {
+      groups.push({
+        key: `cuatrimestre-${term}`,
+        title: `${TERM_TITLES[term - 1]} Cuatrimestre`,
+        stage: `${term}.º cuatrimestre`,
+        isDiploma: false,
+        subjects: list,
+      });
+    }
+  }
+  if (stage === 'all' || stage === 'diploma') {
+    const list = subjects.filter((s) => s.programType === 'Diploma' && matches(s)).sort(byOrder);
+    if (list.length) {
+      groups.push({
+        key: 'diplomado',
+        title: 'Diplomado en Formación Ministerial',
+        stage: 'Diplomado',
+        isDiploma: true,
+        subjects: list,
+      });
+    }
+  }
+  return groups;
+}
+
+/**
+ * Subject catalog (ADR-036): real curriculum from `/catalog/curriculum`, filterable by name, stage
+ * and "only with PDF". Desktop shows an admin-style table with a header row per term; phones show
+ * card lists per group. Filtering replaced the old jump chips + scroll-spy.
  */
 @Component({
   selector: 'shk-catalog',
@@ -26,59 +81,53 @@ interface Grupo {
   templateUrl: './catalog.component.html',
   styleUrl: './catalog.component.css',
 })
-export class CatalogComponent implements OnDestroy {
+export class CatalogComponent {
   private readonly api = inject(ApiClient);
-  private readonly secciones = viewChildren<ElementRef<HTMLElement>>('seccion');
 
-  constructor() {
-    // SEO fase 3 (prerendering, ver docs/Plan-SEO-Google-Search.md): antes esto vivía en
-    // ngAfterViewInit + queueMicrotask, que SÍ corre durante el prerender de `ng build` — y
-    // actualizarSeccionActiva() usa getBoundingClientRect(), que no existe en el DOM del servidor
-    // (@angular/platform-server), así que tronaba el build de /programas. afterNextRender está
-    // diseñado exactamente para esto: Angular garantiza que solo se ejecuta en el navegador, nunca
-    // en el servidor/prerender.
-    afterNextRender(() => this.actualizarSeccionActiva());
-  }
-
+  /** `null` while the request is in flight. */
   protected readonly subjects = toSignal(
     this.api.get<CurriculumSubjectDto[]>('/catalog/curriculum').pipe(catchError(() => of<CurriculumSubjectDto[]>([]))),
-    { initialValue: [] as CurriculumSubjectDto[] },
+    { initialValue: null },
   );
 
-  protected readonly grupos = computed<Grupo[]>(() => {
-    const porTermino = new Map<number, CurriculumSubjectDto[]>();
-    for (const materia of this.subjects()) {
-      if (materia.programType === 'Quarterly' && materia.termNumber !== null) {
-        porTermino.set(materia.termNumber, [...(porTermino.get(materia.termNumber) ?? []), materia]);
-      }
-    }
-    const titulos = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto'];
-    return [1, 2, 3, 4, 5, 6]
-      .filter((numero) => porTermino.has(numero))
-      .map((numero) => ({
-        numero,
-        titulo: `${titulos[numero - 1]} Cuatrimestre`,
-        materias: porTermino.get(numero) ?? [],
-      }));
-  });
+  protected readonly stageOptions: readonly { value: StageFilter; label: string }[] = [
+    { value: 'all', label: 'Todos' },
+    { value: 1, label: '1' },
+    { value: 2, label: '2' },
+    { value: 3, label: '3' },
+    { value: 4, label: '4' },
+    { value: 5, label: '5' },
+    { value: 6, label: '6' },
+    { value: 'diploma', label: 'Diplomado' },
+  ];
 
-  protected readonly diplomadoMaterias = computed(() => this.subjects().filter((s) => s.programType === 'Diploma'));
+  protected readonly query = signal('');
+  protected readonly stage = signal<StageFilter>('all');
+  protected readonly onlyWithPdf = signal(false);
 
-  protected readonly seccionActiva = signal<string>('');
+  protected readonly groups = computed(() =>
+    groupSubjects(this.subjects() ?? [], this.stage(), this.query(), this.onlyWithPdf()),
+  );
 
-  ngOnDestroy(): void {}
+  protected readonly visibleCount = computed(() => this.groups().reduce((total, g) => total + g.subjects.length, 0));
 
-  @HostListener('window:scroll')
-  protected actualizarSeccionActiva(): void {
-    const secciones = this.secciones();
-    if (!secciones.length) return;
-    let activa = '';
-    for (const seccion of secciones) {
-      const rect = seccion.nativeElement.getBoundingClientRect();
-      if (rect.top <= 170) {
-        activa = seccion.nativeElement.id;
-      }
-    }
-    this.seccionActiva.set(activa || secciones[0]?.nativeElement.id || '');
+  protected readonly hasFilters = computed(() => !!this.query().trim() || this.stage() !== 'all' || this.onlyWithPdf());
+
+  protected stageLabel(option: StageFilter): string {
+    return typeof option === 'number' ? `${option}.º cuatrimestre` : option === 'diploma' ? 'Diplomado' : 'Todos';
+  }
+
+  protected onSearch(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onOnlyPdf(event: Event): void {
+    this.onlyWithPdf.set((event.target as HTMLInputElement).checked);
+  }
+
+  protected clearFilters(): void {
+    this.query.set('');
+    this.stage.set('all');
+    this.onlyWithPdf.set(false);
   }
 }

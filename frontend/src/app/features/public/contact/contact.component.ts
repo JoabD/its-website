@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { CardComponent } from '../../../shared/ui/card/card.component';
+import { RouterLink } from '@angular/router';
 
+/** Contact page (ADR-036: compact header + cards; same data as before). */
 @Component({
   selector: 'shk-contact',
-  imports: [CardComponent],
+  imports: [RouterLink],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
 })
