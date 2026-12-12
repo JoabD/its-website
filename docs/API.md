@@ -35,8 +35,8 @@ nivel, no reemplaza esa fuente generada desde el código.
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/catalog/regions?modality` | Público. Filtra por modalidad si se envía. |
-| GET | `/catalog/curriculum` | Público. Materias por cuatrimestre/diplomado, con `hasSyllabus`. RN-20. |
-| GET 🔒👑 Admin | `/catalog/subjects` | Listado administrable (formato anterior, se conserva). |
+| GET | `/catalog/curriculum` | Público. Materias por cuatrimestre/diplomado, con `hasSyllabus`. RN-20. Solo devuelve el plan Cuatrimestral (`plan = Quarterly`) y el Diplomado; las materias del plan Semestral no se publican (ADR-041). |
+| GET 🔒👑 Admin | `/catalog/subjects` | Listado administrable (formato anterior, se conserva). Incluye los dos planes, Cuatrimestral y Semestral (ADR-041). |
 | GET 🔒👑 Admin | `/catalog/subjects/admin` | Módulo "Materias" (ADR-021): `SubjectAdminItemDto[]` con `plan`, `termNumber`, `displayOrder`, `isActive`, `hasSyllabus`, `syllabusPdfUrl`. |
 | POST 🔒👑 Admin | `/catalog/subjects` | Alta de materia. |
 | PUT 🔒👑 Admin | `/catalog/subjects/{id}` | `{ code, name, termNumber, displayOrder }`. Edición de la materia. |

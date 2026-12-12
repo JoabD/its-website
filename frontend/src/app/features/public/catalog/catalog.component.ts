@@ -25,7 +25,9 @@ export function normalizeText(value: string): string {
 }
 
 /**
- * Groups the curriculum by term (1..6) plus the diploma and applies the page filters. Pure so it
+ * Groups the curriculum by term (1..6) plus the diploma and applies the page filters. Term groups
+ * keep only the Quarterly (Cuatrimestral) plan (ADR-041): the API already drops Semester subjects,
+ * this is a second line of defense against duplicated names. Pure so it
  * can be unit-tested without the component.
  */
 export function groupSubjects(
@@ -43,7 +45,7 @@ export function groupSubjects(
   for (let term = 1; term <= 6; term++) {
     if (stage !== 'all' && stage !== term) continue;
     const list = subjects
-      .filter((s) => s.programType === 'Quarterly' && s.termNumber === term && matches(s))
+      .filter((s) => s.programType === 'Quarterly' && s.plan === 'Quarterly' && s.termNumber === term && matches(s))
       .sort(byOrder);
     if (list.length) {
       groups.push({

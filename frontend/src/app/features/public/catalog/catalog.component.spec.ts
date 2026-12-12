@@ -40,6 +40,17 @@ describe('catalog groupSubjects (ADR-036)', () => {
     expect(normalizeText('Teología ')).toBe('teologia');
   });
 
+  it('excludes Semester-plan subjects so the same name never appears twice (ADR-041)', () => {
+    const withSemester = [
+      ...subjects,
+      subject({ id: 's-b', name: 'Pentateuco', termNumber: 1, displayOrder: 3, plan: 'Semester' }),
+    ];
+    const groups = groupSubjects(withSemester, 'all', '', false);
+    const firstTerm = groups[0]!.subjects.map((s) => s.name);
+    expect(firstTerm).toEqual(['Bibliología', 'Pentateuco']);
+    expect(groups.flatMap((g) => g.subjects.map((s) => s.id))).not.toContain('s-b');
+  });
+
   it('keeps only subjects with a PDF and drops empty groups', () => {
     const groups = groupSubjects(subjects, 'all', '', true);
     expect(groups.flatMap((g) => g.subjects.map((s) => s.id))).toEqual(['b', 'd']);
