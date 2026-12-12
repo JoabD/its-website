@@ -20,8 +20,9 @@ public static class CatalogEndpoints
         group.MapGet("/curriculum", async (IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new GetCurriculumQuery(), ct)).ToApiResult()).AllowAnonymous();
 
+        // ADR-041: the public /curriculum shows only the Quarterly plan; this authenticated list keeps both plans.
         group.MapGet("/subjects", async (IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.QueryAsync(new GetCurriculumQuery(), ct)).ToApiResult()).RequireAuthorization();
+            (await dispatcher.QueryAsync(new GetCurriculumQuery(IncludeAllPlans: true), ct)).ToApiResult()).RequireAuthorization();
 
         // ADR-021: módulo "Materias" (Administrator) — todas las materias, incluidas las inactivas.
         group.MapGet("/subjects/admin", async (IDispatcher dispatcher, CancellationToken ct) =>

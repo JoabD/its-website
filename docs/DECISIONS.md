@@ -771,3 +771,22 @@ contra qué comparar la propiedad en vez de "es el dueño".
 - Tras desplegar, los tokens emitidos antes no traen `pwdChange`. Un usuario que ya tenía sesión abierta con contraseña temporal no queda bloqueado por la API hasta renovar el token (máximo 15 minutos); el guard de Angular sigue aplicando.
 - `AlreadyRegistered` confirma a quien conozca un correo que pertenece al Instituto. Se aceptó porque el endpoint ya tiene reCAPTCHA y límite de peticiones, y el cliente pidió el aviso explícito.
 - Eventos de calendario y anuncios no tienen protección contra duplicados más allá del botón deshabilitado mientras se guarda; duplicarlos no daña datos.
+
+## ADR-041 — El catálogo público muestra solo el plan Cuatrimestral
+
+**Contexto.** En la sección "Materias" del sitio público aparecían materias duplicadas (por ejemplo "Pentateuco" e "Introducción a la Teología" dos veces en el Primer Cuatrimestre, 54 materias en total). `GET /catalog/curriculum` devolvía las materias de los dos planes (`StudyPlan.Quarterly` y `StudyPlan.Semester`), y `groupSubjects()` del catálogo solo filtraba por `programType` y `termNumber`. El cliente pidió: "actualmente solo debemos mostrar en el sitio publico las materias del plan Cuatrimestral que es el unico que se estara ofreciendo para nuevo Ingreso". También pidió que el selector diga "Cuatrimestre" en lugar de "Etapa".
+
+**Decisión.**
+- `GetCurriculumQuery` recibe `IncludeAllPlans` (por defecto `false`). Sin él, `GetCurriculumQueryHandler` devuelve solo materias de Diplomado o del plan `Quarterly`. Las de Diplomado siempre tienen `Plan = Quarterly` (`Subject.CreateDiploma`), pero la condición las incluye de forma explícita.
+- `GET /catalog/subjects` (autenticado) envía `IncludeAllPlans: true` y sigue devolviendo los dos planes. Ninguna pantalla del frontend lo consulta hoy, pero no se cambió su contrato.
+- Defensa en el frontend: `groupSubjects()` (`features/public/catalog/catalog.component.ts`) exige además `plan === 'Quarterly'` en los grupos por cuatrimestre.
+- El filtro y el encabezado de la tabla del catálogo dicen "Cuatrimestre" en lugar de "Etapa". Los identificadores (`stage`, `stage-label`) se quedan igual.
+- El plan Semestral existe solo para alumnos dados de alta manualmente a mitad del programa, así que no se publica.
+
+**Consecuencias.**
+- ✅ Verificado en esta sesión:
+  - `dotnet build` sin advertencias (SDK 10.0.401).
+  - `dotnet test`: Domain 42/42, Application 61/61 (2 pruebas nuevas `RN_20_*` en `GetCurriculumQueryHandlerTests`), Architecture 6/6, Api 2/2 e Infrastructure 24/25. La única falla es la de concurrencia de matrícula, que necesita Docker.
+  - `ng test` 64/64 (un caso nuevo en `catalog.component.spec.ts`) y `ng build`.
+- No verificado contra datos reales: no había API ni Mongo accesibles en esta sesión, así que no se midió el nuevo total por cuatrimestre.
+- Si algún día se vuelve a ofrecer el plan Semestral a nuevo ingreso, hay que mostrar el plan como un filtro más del catálogo en lugar de quitar este filtro.
