@@ -61,6 +61,21 @@ public sealed record EnrollmentCertificatePdfModel(
     string Folio, AcademicPdfStudent Student, string CurrentTermLabel, string? CurrentPeriodName,
     IReadOnlyList<AcademicPdfTerm> CompletedTerms, decimal? GeneralAverage, DateTime IssuedAtUtc);
 
+/// <summary>
+/// ADR-037: Kardex oficial con el formato de certificado de estudios del Instituto (escaneo del
+/// cliente): texto de certificación, materias agrupadas por cuatrimestre/semestre del plan del
+/// alumno, promedio general y cuántas materias ampara del total del plan. Los firmantes, la
+/// asociación y el lugar de expedición salen de configuración (Infrastructure), nunca del código.
+/// </summary>
+public sealed record StudiesCertificatePdfModel(
+    string Folio, AcademicPdfStudent Student, string ModalityLabel, string PlanLabel, string Generation,
+    IReadOnlyList<AcademicPdfTerm> Terms, int SubjectsCovered, int SubjectsInPlan, decimal? GeneralAverage, DateTime IssuedAtUtc,
+    string? StudyPeriod = null);
+
+/// <summary>ADR-037: diploma de conclusión (horizontal), mismo requisito que el Kardex oficial (RN-30).</summary>
+public sealed record DiplomaPdfModel(
+    string Folio, string StudentFullName, string? Matricula, string ModalityLabel, string PlanLabel, string Generation, DateTime IssuedAtUtc);
+
 public interface IAcademicDocumentPdfGenerator
 {
     byte[] GenerateReportCard(ReportCardPdfModel model);
@@ -71,6 +86,11 @@ public interface IAcademicDocumentPdfGenerator
     byte[] GenerateKardex(KardexPdfModel model);
 
     byte[] GenerateEnrollmentCertificate(EnrollmentCertificatePdfModel model);
+
+    /// <summary>ADR-037: Kardex oficial en formato de certificado (reemplaza a <see cref="GenerateKardex"/> en la emisión).</summary>
+    byte[] GenerateStudiesCertificate(StudiesCertificatePdfModel model);
+
+    byte[] GenerateDiploma(DiplomaPdfModel model);
 }
 
 /// <summary>Archivo generado para descargar (PDF/Excel).</summary>

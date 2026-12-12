@@ -25,6 +25,8 @@ public static class PaymentsEndpoints
 
         group.MapPost("/import", async (IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
         {
+            if (UploadLimits.RejectIfInvalidSpreadsheet(file) is { } rejected) return rejected;
+
             await using var stream = file.OpenReadStream();
             var command = new ImportPaymentsCommand(file.FileName, stream);
             return (await dispatcher.SendAsync(command, ct)).ToApiResult();

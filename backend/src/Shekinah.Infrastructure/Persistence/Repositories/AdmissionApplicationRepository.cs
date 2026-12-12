@@ -19,17 +19,27 @@ public sealed class AdmissionApplicationRepository(MongoContext context) : IAdmi
         return doc is null ? null : ToDomain(doc);
     }
 
-    public async Task<(IReadOnlyList<AdmissionApplication> Items, long TotalCount)> SearchAsync(ApplicationStatus? status, string? searchText, int page, int pageSize, CancellationToken ct)
+    public async Task<(IReadOnlyList<AdmissionApplication> Items, long TotalCount)> SearchAsync(ApplicationStatus? status, string? searchText, int page, int pageSize, CancellationToken ct, string? regionId = null)
     {
         var builder = Builders<BsonDocument>.Filter;
         var filter = builder.Empty;
         if (status is not null) filter &= builder.Eq("status", status.Value.ToString());
-        if (!string.IsNullOrWhiteSpace(searchText)) filter &= builder.Regex("applicant.fullName", new BsonRegularExpression(searchText, "i"));
+        if (!string.IsNullOrWhiteSpace(regionId) && ObjectId.TryParse(regionId, out var regionObjectId)) filter &= builder.Eq("requestedRegion.id", regionObjectId);
+        if (!string.IsNullOrWhiteSpace(searchText)) filter &= builder.Regex("applicant.fullName", new BsonRegularExpression(System.Text.RegularExpressions.Regex.Escape(searchText.Trim()), "i"));
 
         var total = await context.AdmissionApplications.CountDocumentsAsync(filter, cancellationToken: ct);
         var docs = await context.AdmissionApplications.Find(filter).SortByDescending(d => d["submittedAt"])
             .Skip((page - 1) * pageSize).Limit(pageSize).ToListAsync(ct);
         return (docs.Select(ToDomain).ToList(), total);
+    }
+
+    public async Task<AdmissionApplication?> GetPendingByEmailAsync(string email, CancellationToken ct)
+    {
+        var builder = Builders<BsonDocument>.Filter;
+        var filter = builder.Eq("status", ApplicationStatus.Pending.ToString())
+            & builder.Eq("applicant.email", email.Trim().ToLowerInvariant());
+        var doc = await context.AdmissionApplications.Find(filter).FirstOrDefaultAsync(ct);
+        return doc is null ? null : ToDomain(doc);
     }
 
     public async Task AddAsync(AdmissionApplication application, CancellationToken ct) =>

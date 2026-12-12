@@ -16,7 +16,7 @@ namespace Shekinah.Application.Admissions.ApproveApplication;
 /// descarta (nadie la conoce, así que la cuenta queda sin acceso), no se envía el correo de
 /// credenciales y la respuesta trae <c>TemporaryPassword = null</c>.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record ApproveApplicationCommand(string ApplicationId, bool ViaQuickAction = false) : ICommand<ApproveApplicationResponse>, ITransactionalCommand;
 
 public sealed record ApproveApplicationResponse(string UserId, int EnrollmentNumber, string Matricula, string? TemporaryPassword);
@@ -26,7 +26,8 @@ public sealed class ApproveApplicationCommandHandler(
     IMatriculaGenerator matriculaGenerator, Domain.Catalog.IRegionRepository regions,
     IChecklistItemDefinitionRepository checklistItems,
     IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
-    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal)
+    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal,
+    IRegionScopeResolver? regionScope = null)
     : ICommandHandler<ApproveApplicationCommand, ApproveApplicationResponse>
 {
     public async Task<Result<ApproveApplicationResponse>> HandleAsync(ApproveApplicationCommand command, CancellationToken ct)
@@ -35,6 +36,26 @@ public sealed class ApproveApplicationCommandHandler(
         if (application is null)
         {
             return Result.Failure<ApproveApplicationResponse>(Error.NotFound("AdmissionApplication.NotFound", "Solicitud no encontrada."));
+        }
+
+        // ADR-038: a regional administrator only reviews applications for their own region.
+        if (!regionScope.Allows(application.ModalityChoice.RegionId))
+        {
+            return Result.Failure<ApproveApplicationResponse>(RegionScope.OutOfScope);
+        }
+
+        // ADR-040 (idempotency): approving twice (double click, two admins at once) must not burn a
+        // new enrollment number/matrícula nor try to create a second student — answer 409 up front.
+        if (application.Status != ApplicationStatus.Pending)
+        {
+            return Result.Failure<ApproveApplicationResponse>(Error.Conflict(
+                "AdmissionApplication.AlreadyDecided", "Esta solicitud ya fue atendida (aprobada o rechazada)."));
+        }
+
+        if (await users.GetByEmailAsync(application.Applicant.Email.Value, ct) is not null)
+        {
+            return Result.Failure<ApproveApplicationResponse>(Error.Conflict(
+                "AdmissionApplication.EmailInUse", "Ya existe un usuario con el correo de esta solicitud."));
         }
 
         // RN de producto: la vía rápida (desde la lista) infiere que ya se tiene toda la

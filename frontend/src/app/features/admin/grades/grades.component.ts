@@ -3,6 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, of } from 'rxjs';
 import { catchError, map, startWith, switchMap, tap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
+import { AuthStore } from '../../../core/auth/auth.store';
 import {
   GradeMatrixEntryDto,
   GradeMatrixResponseDto,
@@ -65,8 +66,12 @@ export class GradesComponent extends SubscriberComponent {
   private readonly api = inject(ApiClient);
   private readonly toast = inject(ToastService);
   private readonly reloadTick = signal(0);
+  private readonly auth = inject(AuthStore);
 
-  protected readonly filters = signal<GradeFilters>({ modality: 'Online', regionId: null, plan: 'Quarterly', term: 1, search: '' });
+  /** ADR-038: a regional administrator works only on their region (the server enforces it too). */
+  private readonly pinnedRegionId = this.auth.role() === 'RegionalCoordinator' ? (this.auth.user()?.regionId ?? null) : null;
+
+  protected readonly filters = signal<GradeFilters>({ modality: 'Online', regionId: this.pinnedRegionId, plan: 'Quarterly', term: 1, search: '' });
 
   protected readonly downloading = signal<'template' | 'bulk' | null>(null);
   protected readonly importOpen = signal(false);
@@ -82,7 +87,10 @@ export class GradesComponent extends SubscriberComponent {
       switchMap((modality) =>
         modality === 'Online'
           ? of<RegionListItemDto[]>([]) // ADR-027: en Virtual no hay selector de región.
-          : this.api.get<RegionListItemDto[]>('/catalog/regions', { modality }).pipe(catchError(() => of<RegionListItemDto[]>([]))),
+          : this.api.get<RegionListItemDto[]>('/catalog/regions', { modality }).pipe(
+              map((regions) => (this.pinnedRegionId ? regions.filter((r) => r.id === this.pinnedRegionId) : regions)),
+              catchError(() => of<RegionListItemDto[]>([])),
+            ),
       ),
     ),
     { initialValue: [] as RegionListItemDto[] },

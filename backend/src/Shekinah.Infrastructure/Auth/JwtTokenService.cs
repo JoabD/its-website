@@ -12,7 +12,8 @@ namespace Shekinah.Infrastructure.Auth;
 public sealed class JwtTokenService(IOptions<JwtOptions> options) : ITokenService
 {
     public (string AccessToken, DateTime ExpiresAtUtc) CreateAccessToken(
-        string userId, int enrollmentNumber, UserRole role, string? regionId, IReadOnlyList<UserRole>? extraRoles = null)
+        string userId, int enrollmentNumber, UserRole role, string? regionId, IReadOnlyList<UserRole>? extraRoles = null,
+        bool mustChangePassword = false)
     {
         var opts = options.Value;
         var expires = DateTime.UtcNow.AddMinutes(opts.AccessTokenMinutes);
@@ -35,6 +36,12 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options) : ITokenServic
         foreach (var extraRole in extraRoles ?? [])
         {
             claims.Add(new Claim("extraRole", extraRole.ToString()));
+        }
+
+        // ADR-040: AuthorizationBehavior refuses every use case but /me and change-password while present.
+        if (mustChangePassword)
+        {
+            claims.Add(new Claim("pwdChange", "true"));
         }
 
         var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(Encoding.UTF8.GetBytes(opts.SigningKey));

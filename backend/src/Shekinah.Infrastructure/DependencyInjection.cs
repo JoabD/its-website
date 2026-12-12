@@ -75,7 +75,9 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage>(_ => new LocalFileStorage(configuration["Storage:RootPath"] ?? "/data/uploads"));
         services.AddSingleton<IGradeWorkbook, GradeWorkbook>();
         services.AddSingleton<IAcademicDocumentPdfGenerator>(_ =>
-            new AcademicDocumentPdfGenerator(configuration["Documents:VerificationBaseUrl"] ?? "http://localhost:4200/verificar"));
+            new AcademicDocumentPdfGenerator(
+                configuration["Documents:VerificationBaseUrl"] ?? "http://localhost:4200/verificar",
+                configuration.GetSection(InstitutionDocumentSettings.SectionName).Get<InstitutionDocumentSettings>()));
         services.AddSingleton<IAdmissionFichaPdfGenerator, AdmissionFichaPdfGenerator>();
         services.AddSingleton<IAdmissionRequestDocumentsPdfGenerator, AdmissionRequestDocumentsPdfGenerator>();
         services.AddSingleton<IPaymentReceiptPdfGenerator, PaymentReceiptPdfGenerator>();
@@ -105,6 +107,7 @@ public static class DependencyInjection
         // la matriz de calificaciones (encontrado al probar con una copia de los datos, ADR-021).
         services.AddSingleton<IMongoMigration, M006_SeedSemesterPlanSubjects>();
         services.AddSingleton<IMongoMigration, M007_GradesToDecimal>();
+        services.AddSingleton<IMongoMigration, M008_OnePendingApplicationPerEmail>();
         services.AddScoped<MigrationRunner>();
         services.AddScoped<DatabaseSeeder>();
 

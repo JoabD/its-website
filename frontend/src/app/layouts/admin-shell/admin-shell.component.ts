@@ -43,7 +43,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: 'Administración',
     items: [
       { label: 'Avisos', path: '/admin/avisos', icon: 'bi-megaphone' },
-      { label: 'Inscripciones', path: '/admin/inscripciones', icon: 'bi-journal-check', roles: ['Administrator'] },
+      { label: 'Inscripciones', path: '/admin/inscripciones', icon: 'bi-journal-check', roles: ['Administrator', 'RegionalCoordinator'] },
       { label: 'Usuarios', path: '/admin/usuarios', icon: 'bi-people', roles: ['Administrator'] },
       // Renombrado de "Académico" a "Materias" (2026-10, segundo rediseño: "esto es demasiado
       // confuso para un usuario") — el nombre de la pantalla ahora coincide con lo que hace: decidir
@@ -51,7 +51,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       // ADR-021/022: "Materias" (catálogo, orden, temario) y "Calificaciones" (matriz) solo para
       // Administrator; Docentes y la vista de profesor se ocultan temporalmente.
       { label: 'Materias', path: '/admin/materias', icon: 'bi-journal-bookmark', roles: ['Administrator'] },
-      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Administrator'], mobileTab: true },
+      { label: 'Calificaciones', path: '/admin/calificaciones', icon: 'bi-clipboard-check', roles: ['Administrator', 'RegionalCoordinator'], mobileTab: true },
       { label: 'Pagos', path: '/admin/pagos', icon: 'bi-cash-coin', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
       { label: 'Calendario', path: '/admin/calendario', icon: 'bi-calendar-event', roles: ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'] },
     ],

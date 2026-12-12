@@ -5,7 +5,7 @@ using Shekinah.Domain.SharedKernel;
 
 namespace Shekinah.Application.Admissions.RejectApplication;
 
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record RejectApplicationCommand(string ApplicationId, string Reason) : ICommand<Abstractions.Unit>;
 
 public sealed class RejectApplicationCommandValidator : AbstractValidator<RejectApplicationCommand>
@@ -15,7 +15,8 @@ public sealed class RejectApplicationCommandValidator : AbstractValidator<Reject
 
 /// <summary>RN-06: no crea usuario; encola correo de rechazo.</summary>
 public sealed class RejectApplicationCommandHandler(
-    Domain.Admissions.IAdmissionApplicationRepository applications, IEmailSender emailSender, ICurrentUser currentUser, IClock clock)
+    Domain.Admissions.IAdmissionApplicationRepository applications, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
+    IRegionScopeResolver? regionScope = null)
     : ICommandHandler<RejectApplicationCommand, Abstractions.Unit>
 {
     public async Task<Result<Abstractions.Unit>> HandleAsync(RejectApplicationCommand command, CancellationToken ct)
@@ -24,6 +25,12 @@ public sealed class RejectApplicationCommandHandler(
         if (application is null)
         {
             return Result.Failure<Abstractions.Unit>(Error.NotFound("AdmissionApplication.NotFound", "Solicitud no encontrada."));
+        }
+
+        // ADR-038: a regional administrator only reviews applications for their own region.
+        if (!regionScope.Allows(application.ModalityChoice.RegionId))
+        {
+            return Result.Failure<Abstractions.Unit>(RegionScope.OutOfScope);
         }
 
         var result = application.Reject(currentUser.UserId ?? "system", "Administrador", command.Reason, clock);

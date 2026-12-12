@@ -30,7 +30,10 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
         // para convertir a un docente en usuario con acceso al sistema. Sin correo, el usuario queda
         // de alta con normalidad pero sin poder iniciar sesión (login es por correo) — igual que ya
         // pasa con un alumno sin correo (ver PersonalProfile.Email).
-        RuleFor(x => x.Email).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email));
+        // ADR-040: Usuarios now only creates administrators, and sign-in is by email, so an account
+        // without one could never be used — the email is required (the client confirmed it, 2026-12).
+        RuleFor(x => x.Email).NotEmpty().WithMessage("El correo es obligatorio: es con el que el usuario inicia sesión.")
+            .EmailAddress().WithMessage("El correo no es válido.");
         RuleFor(x => x.RegionId).NotEmpty().When(x => x.Role is UserRole.RegionalCoordinator or UserRole.RegionalSecretary);
         // Reemplazo de la fecha de nacimiento (2026-10, pedido explícito del cliente): un Profesor
         // nuevo debe quedar asignado a al menos una región desde el alta, no después.
@@ -42,6 +45,13 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
         // ("use CreateStudentFromApplication") — aquí se valida antes, con un mensaje que sí tiene
         // sentido para el admin que usa el panel: los alumnos se dan de alta en Alumnos, no aquí.
         RuleFor(x => x.Role).NotEqual(UserRole.Student).WithMessage("Para dar de alta un alumno usa la sección \"Alumnos\".");
+        // ADR-038: for now Usuarios only manages administrators — global ("Administrador general")
+        // or per region ("Administrador regional": Región 1, Región 2, …, Virtual). Teacher and
+        // secretary accounts are not offered while those portals are out of scope.
+        RuleFor(x => x.Role)
+            .Must(StaffRoles.IsAssignable)
+            .When(x => x.Role != UserRole.Student)
+            .WithMessage("Solo se pueden dar de alta administradores generales o regionales.");
     }
 }
 
@@ -136,7 +146,7 @@ public sealed class CreateUserCommandHandler(
                 "Tus credenciales de acceso — Instituto Teológico Shekinah",
                 $"""
                 <p>Hola {WebUtility.HtmlEncode(nameResult.Value.FullName)},</p>
-                <p>Se creó tu cuenta en el sistema del Instituto Teológico Shekinah con el rol de <strong>{command.Role}</strong>.</p>
+                <p>Se creó tu cuenta en el sistema del Instituto Teológico Shekinah con el rol de <strong>{StaffRoles.Label(command.Role)}</strong>.</p>
                 <p>Correo: {WebUtility.HtmlEncode(email.Value)}<br>Contraseña temporal: <strong>{WebUtility.HtmlEncode(temporaryPassword)}</strong></p>
                 <p>Deberás cambiarla en tu primer inicio de sesión.</p>
                 """,

@@ -494,13 +494,13 @@ public class GradesRedesignHandlerTests
 
         var issued = Substitute.For<IIssuedDocumentRepository>();
         var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
-        pdf.GenerateKardex(Arg.Any<KardexPdfModel>()).Returns([1, 2, 3]);
+        pdf.GenerateStudiesCertificate(Arg.Any<StudiesCertificatePdfModel>()).Returns([1, 2, 3]);
 
         var result = await KardexHandler(fx, issued, pdf).HandleAsync(new IssueKardexCommand(ana.Id), Ct);
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.ContentType.ShouldBe("application/pdf");
-        pdf.Received(1).GenerateKardex(Arg.Is<KardexPdfModel>(m => m.Terms.Count == 6 && m.Folio.StartsWith("ITS-K-")));
+        pdf.Received(1).GenerateStudiesCertificate(Arg.Is<StudiesCertificatePdfModel>(m => m.Terms.Count == 6 && m.Folio.StartsWith("ITS-K-"))); // ADR-037
         await issued.Received(1).AddAsync(Arg.Is<IssuedDocument>(d => d.Type == DocumentType.Kardex && d.StudentId == ana.Id), Arg.Any<CancellationToken>());
     }
 

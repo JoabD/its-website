@@ -19,6 +19,9 @@ public interface IRefreshTokenStore
     Task RevokeAsync(string refreshToken, string? replacedByHash, CancellationToken ct);
 
     Task StoreAsync(string userId, string refreshTokenHash, DateTime expiresAtUtc, CancellationToken ct);
+
+    /// <summary>Security audit 2026-12: revokes every live session of a user (password change or reset).</summary>
+    Task RevokeAllForUserAsync(string userId, CancellationToken ct);
 }
 
 public sealed class RefreshTokenCommandHandler(
@@ -46,7 +49,8 @@ public sealed class RefreshTokenCommandHandler(
             return Result.Failure<RefreshTokenResponse>(Error.Unauthorized(StudentPortal.Disabled.Code, StudentPortal.Disabled.Message));
         }
 
-        var (accessToken, expiresAt) = tokenService.CreateAccessToken(user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles);
+        var (accessToken, expiresAt) = tokenService.CreateAccessToken(
+            user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles, user.Credentials.MustChangePassword);
         var (newRefreshToken, refreshExpiresAt) = tokenService.CreateRefreshToken();
 
         await store.RevokeAsync(command.RefreshToken, newRefreshToken, ct);

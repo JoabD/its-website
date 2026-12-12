@@ -43,9 +43,20 @@
        depender del working directory del proceso ni de que exista wwwroot en el servidor. -->
   <ItemGroup>
     <EmbeddedResource Include="Documents\Assets\shekina-logo.png" />
+    <!-- ADR-039: the current logo recolored in gold (diploma panel) and the same at 16% opacity (watermark of
+         the official Kardex). -->
+    <EmbeddedResource Include="Documents\Assets\shekina-logo-watermark.png" />
+    <EmbeddedResource Include="Documents\Assets\shekina-logo-gold.png" />
     <!-- ADR-030: tipografía Lato (SIL OFL 1.1, licencia en Documents/Fonts/OFL-Lato.txt; reemplaza a EB Garamond de ADR-023) para
          boletas, Kardex y constancias; se registra en QuestPDF con FontManager. -->
     <EmbeddedResource Include="Documents\Fonts\*.ttf" />
+    <!-- ADR-039: faces of the client's originals, all SIL OFL 1.1 (licenses in Documents/Fonts/OFL-*.txt):
+         Montserrat (certificate), Arimo (its "PROMEDIO"), Tinos + Noticia Text (diploma), Pinyon Script (diploma name). -->
+  </ItemGroup>
+
+  <!-- ADR-037: lets the integration tests rasterize Compose* documents for visual review. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shekinah.Infrastructure.IntegrationTests" />
   </ItemGroup>
 
 </Project>

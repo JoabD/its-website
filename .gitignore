@@ -6,6 +6,9 @@ backend/**/*.user
 
 # Secretos locales (R8: nunca subir secretos reales)
 backend/src/Shekinah.Api/appsettings.Development.json
+
+# Serilog files (may contain emails/names of real people; never versioned)
+backend/**/logs/
 .env
 
 # Node / Angular

@@ -13,7 +13,7 @@ public sealed record GradeTemplateResponse(string FileName, string ContentBase64
 /// materia con las calificaciones actuales ya prellenadas — y una hoja oculta con el contexto del
 /// grupo, para que al importar se rechace una plantilla de otro grupo.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record GetGradeTemplateQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeTemplateResponse>;
 
 public sealed class GetGradeTemplateQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings, IGradeWorkbook workbook)
@@ -72,7 +72,7 @@ public sealed record GradeImportPreviewResponse(
 /// El paso 2 (confirmar) manda <see cref="GradeImportPreviewResponse.Entries"/> a
 /// <see cref="SaveGradeMatrixCommand"/>, que vuelve a validar todo en el servidor.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record PreviewGradeImportQuery(Modality Modality, string? RegionId, int Term, string FileName, Stream Content, StudyPlan Plan = StudyPlan.Quarterly)
     : IQuery<GradeImportPreviewResponse>;
 

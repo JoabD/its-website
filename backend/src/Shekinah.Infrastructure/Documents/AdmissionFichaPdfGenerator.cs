@@ -67,7 +67,7 @@ public sealed class AdmissionFichaPdfGenerator : IAdmissionFichaPdfGenerator
                         row.RelativeItem().Column(col =>
                         {
                             col.Item().Text("Instituto Teológico Shekinah").FontSize(16).Bold().FontColor(PrimaryColor);
-                            col.Item().Text("Formación Bíblica y Ministerial").FontSize(9).FontColor(Colors.Grey.Darken1);
+                            col.Item().Text("Carácter, Madurez y Pasión").FontSize(9).FontColor(Colors.Grey.Darken1);
                             col.Item().PaddingTop(2).Text("Ficha de inscripción").FontSize(12).FontColor(AccentColor);
                         });
                         row.ConstantItem(150).AlignRight().Column(col =>

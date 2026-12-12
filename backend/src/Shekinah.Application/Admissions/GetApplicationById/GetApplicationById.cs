@@ -5,7 +5,7 @@ using Shekinah.Domain.SharedKernel;
 
 namespace Shekinah.Application.Admissions.GetApplicationById;
 
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record GetApplicationByIdQuery(string Id) : IQuery<ApplicationDetail>;
 
 public sealed record ChecklistItemState(string Id, string Label, bool Checked);
@@ -21,7 +21,7 @@ public sealed record ApplicationDetail(
     ApplicationStatus Status, DateTime SubmittedAtUtc, string? DecisionReason, DateTime? DecidedAtUtc,
     bool IsDeletable, bool ApprovedViaQuickAction, DateTime? PurgeScheduledAtUtc, ApplicationChecklistDetail Checklist);
 
-public sealed class GetApplicationByIdQueryHandler(IAdmissionApplicationRepository applications, IChecklistItemDefinitionRepository checklistItems)
+public sealed class GetApplicationByIdQueryHandler(IAdmissionApplicationRepository applications, IChecklistItemDefinitionRepository checklistItems, IRegionScopeResolver? regionScope = null)
     : IQueryHandler<GetApplicationByIdQuery, ApplicationDetail>
 {
     public async Task<Result<ApplicationDetail>> HandleAsync(GetApplicationByIdQuery query, CancellationToken ct)
@@ -30,6 +30,12 @@ public sealed class GetApplicationByIdQueryHandler(IAdmissionApplicationReposito
         if (application is null)
         {
             return Result.Failure<ApplicationDetail>(Error.NotFound("AdmissionApplication.NotFound", "Solicitud no encontrada."));
+        }
+
+        // ADR-038: a regional administrator only reviews applications for their own region.
+        if (!regionScope.Allows(application.ModalityChoice.RegionId))
+        {
+            return Result.Failure<ApplicationDetail>(RegionScope.OutOfScope);
         }
 
         var applicant = application.Applicant;

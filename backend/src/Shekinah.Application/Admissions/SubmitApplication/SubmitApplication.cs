@@ -72,6 +72,14 @@ public sealed class SubmitApplicationCommandHandler(
     IRecaptchaVerifier recaptchaVerifier, IClock clock)
     : ICommandHandler<SubmitApplicationCommand, SubmitApplicationResponse>
 {
+    internal static readonly Error AlreadySubmitted = Error.Conflict(
+        "Admission.AlreadySubmitted",
+        "Ya tienes una solicitud registrada con este correo y está en revisión. No es necesario enviarla de nuevo; te contactaremos pronto (revisa también tu correo, ahí te llegó tu folio).");
+
+    internal static readonly Error AlreadyRegistered = Error.Conflict(
+        "Admission.AlreadyRegistered",
+        "Este correo ya está registrado en el Instituto. Si ya eres alumno, inicia sesión; si necesitas ayuda, contáctanos.");
+
     public async Task<Result<SubmitApplicationResponse>> HandleAsync(SubmitApplicationCommand command, CancellationToken ct)
     {
         // Antiabuso primero (RN-01): ni siquiera se valida/crea nada si reCAPTCHA no aprueba el
@@ -107,6 +115,19 @@ public sealed class SubmitApplicationCommandHandler(
         if (name.IsFailure) return Result.Failure<SubmitApplicationResponse>(name.Error);
         if (email.IsFailure) return Result.Failure<SubmitApplicationResponse>(email.Error);
         if (phone.IsFailure) return Result.Failure<SubmitApplicationResponse>(phone.Error);
+
+        // ADR-040 (idempotency): one application under review per email. Sending the form again
+        // (double click, retry, a second visit) gets a clear answer instead of a duplicate record;
+        // the partial unique index from M008 also covers two requests that race each other.
+        if (await applications.GetPendingByEmailAsync(email.Value.Value, ct) is not null)
+        {
+            return Result.Failure<SubmitApplicationResponse>(AlreadySubmitted);
+        }
+
+        if (await administratorsSource.GetByEmailAsync(email.Value.Value, ct) is not null)
+        {
+            return Result.Failure<SubmitApplicationResponse>(AlreadyRegistered);
+        }
 
         var applicant = ApplicantProfile.Create(
             name.Value, null, "", email.Value, phone.Value, address.Value, church.Value,

@@ -15,7 +15,7 @@ namespace Shekinah.Application.Identity.CreateStudent;
 /// que ya venían cursando fuera del sistema. RN-12: solo Administrator.
 /// ADR-033: sin acceso de alumnos, no se envían credenciales y <c>TemporaryPassword</c> es null.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record CreateStudentCommand(
     string FullName, string? Email, string? Phone, DateOnly BirthDate, string RegionId,
     Modality Modality, StudyPlan Plan, int CurrentTerm) : ICommand<CreateStudentResponse>;
@@ -41,7 +41,8 @@ public sealed class CreateStudentCommandValidator : AbstractValidator<CreateStud
 public sealed class CreateStudentCommandHandler(
     IUserRepository users, Domain.Catalog.IRegionRepository regions, IEnrollmentNumberGenerator enrollmentNumbers,
     IMatriculaGenerator matriculaGenerator, IPasswordHasher passwordHasher, IEmailSender emailSender, IClock clock,
-    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal)
+    Academics.CurriculumEnrollmentService curriculum, IStudentPortalSettings studentPortal,
+    IRegionScopeResolver? regionScope = null)
     : ICommandHandler<CreateStudentCommand, CreateStudentResponse>
 {
     public async Task<Result<CreateStudentResponse>> HandleAsync(CreateStudentCommand command, CancellationToken ct)
@@ -72,6 +73,12 @@ public sealed class CreateStudentCommandHandler(
             var phoneResult = PhoneNumber.Create(command.Phone);
             if (phoneResult.IsFailure) return Result.Failure<CreateStudentResponse>(phoneResult.Error);
             phoneValue = phoneResult.Value;
+        }
+
+        // ADR-038: a regional administrator can only register students in their own region.
+        if (!regionScope.Allows(command.RegionId))
+        {
+            return Result.Failure<CreateStudentResponse>(RegionScope.OutOfScope);
         }
 
         var regionEntity = await regions.GetByIdAsync(command.RegionId, ct);

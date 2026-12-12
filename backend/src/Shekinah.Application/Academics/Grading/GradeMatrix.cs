@@ -25,7 +25,7 @@ public sealed record GradeMatrixResponse(
 /// materia del cuatrimestre/semestre filtrado y el promedio (RN-28). Sustituye a
 /// <c>grading-roster</c> y a las vistas "por oferta"/"por alumno". Solo Administrador (ADR-022).
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record GetGradeMatrixQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<GradeMatrixResponse>;
 
 /// <remarks>ADR-028/ADR-029: <see cref="GradeMatrixRow.ReportCardId"/> es la boleta congelada del alumno
@@ -81,7 +81,7 @@ public sealed record SaveGradeMatrixResponse(int Saved, int Adjusted, int Unchan
 /// cuentan aparte. RN-25: decimales con un dígito, &lt; 7 se guarda como 7. Si el alumno todavía no
 /// tenía la inscripción, se crea aquí (RN-31). Una entrada inválida no tumba a las demás.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record SaveGradeMatrixCommand(
     Modality Modality, string? RegionId, int Term, IReadOnlyList<GradeMatrixEntry> Entries, StudyPlan Plan = StudyPlan.Quarterly)
     : ICommand<SaveGradeMatrixResponse>, ITransactionalCommand;

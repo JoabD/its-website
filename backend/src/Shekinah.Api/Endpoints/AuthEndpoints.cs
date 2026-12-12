@@ -3,6 +3,7 @@ using Shekinah.Application.Abstractions;
 using Shekinah.Application.Identity.ChangePassword;
 using Shekinah.Application.Identity.GetCurrentUser;
 using Shekinah.Application.Identity.Login;
+using Shekinah.Application.Identity.Logout;
 using Shekinah.Application.Identity.RefreshToken;
 
 namespace Shekinah.Api.Endpoints;
@@ -14,12 +15,23 @@ public static class AuthEndpoints
         var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
 
         group.MapPost("/login", async (LoginCommand command, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.SendAsync(command, ct)).ToApiResult()).AllowAnonymous();
+            (await dispatcher.SendAsync(command, ct)).ToApiResult())
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
 
         group.MapPost("/refresh", async (RefreshTokenCommand command, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.SendAsync(command, ct)).ToApiResult()).AllowAnonymous();
+            (await dispatcher.SendAsync(command, ct)).ToApiResult())
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
 
-        group.MapPost("/logout", () => Results.NoContent()).RequireAuthorization();
+        // Security audit 2026-12: logout revokes the refresh token sent in the body (see LogoutCommand).
+        group.MapPost("/logout", async (LogoutRequest? request, IDispatcher dispatcher, CancellationToken ct) =>
+        {
+            await dispatcher.SendAsync(new LogoutCommand(request?.RefreshToken), ct);
+            return Results.NoContent();
+        })
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
 
         group.MapPost("/change-password", async (ChangePasswordRequest request, ICurrentUser currentUser, IDispatcher dispatcher, CancellationToken ct) =>
         {
@@ -46,4 +58,6 @@ public static class AuthEndpoints
     public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
     public sealed record FeaturesResponse(bool StudentPortalEnabled);
+
+    public sealed record LogoutRequest(string? RefreshToken);
 }

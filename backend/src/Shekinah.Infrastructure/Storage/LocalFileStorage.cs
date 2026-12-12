@@ -22,6 +22,12 @@ public sealed class LocalFileStorage(string rootPath) : IFileStorage
 
     public Task<Stream> OpenAsync(string fileId, CancellationToken ct)
     {
+        // Security audit 2026-12: fileId must name a file directly inside rootPath (no ".." or absolute paths).
+        if (fileId != Path.GetFileName(fileId))
+        {
+            throw new ArgumentException("Identificador de archivo inválido.", nameof(fileId));
+        }
+
         var fullPath = Path.Combine(rootPath, fileId);
         return Task.FromResult<Stream>(File.OpenRead(fullPath));
     }

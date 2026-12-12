@@ -80,6 +80,15 @@ export const AuthStore = signalStore(
   // dentro de un mismo withMethods TypeScript no puede referenciar un método hermano que se está
   // definiendo en ese mismo bloque (el tipo de `store` ahí todavía no lo incluye).
   withMethods((store, api = inject(ApiClient)) => ({
+    // Security audit 2026-12: the API revokes the refresh token on logout, so a copied token stops
+    // working. Fire-and-forget: a failure here must never keep the user signed in locally.
+    revokeRefreshToken: rxMethod<string>(
+      pipe(
+        switchMap((refreshToken) =>
+          api.post<void>('/auth/logout', { refreshToken }).pipe(catchError(() => of(null))),
+        ),
+      ),
+    ),
     loadCurrentUser: rxMethod<void>(
       pipe(
         switchMap(() =>
@@ -124,6 +133,10 @@ export const AuthStore = signalStore(
     ),
 
     logout(): void {
+      const refreshToken = store.refreshToken();
+      if (refreshToken) {
+        store.revokeRefreshToken(refreshToken);
+      }
       localStorage.removeItem(ACCESS_TOKEN_KEY);
       localStorage.removeItem(REFRESH_TOKEN_KEY);
       patchState(store, { user: null, accessToken: null, refreshToken: null, bootstrapping: false });

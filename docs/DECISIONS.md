@@ -662,3 +662,112 @@ contra qué comparar la propiedad en vez de "es el dueño".
 **Verificación.** `ng build` (producción, con prerender): OK, «Prerendered 3 static routes», sin advertencias de presupuesto (solo las de `@import` de Sass que ya existían). `ng test`: 61/61 (antes 49; nuevas pruebas de filtros del catálogo, filtro de región del calendario, pasos de la inscripción y `/verificar` sin código). Revisado en el navegador integrado a 390 px y 1280 px contra una API simulada local (datos ficticios de materias, eventos y regiones), sin desbordes horizontales; se recorrieron los 3 pasos de la inscripción en celular. **No se envió** una solicitud real (reCAPTCHA y backend no estaban disponibles).
 
 **Consecuencias.** Páginas públicas nuevas deben usar las clases `pub-*` y `pub-page-header`. El desplazamiento suave (`scrollIntoView({ behavior: 'smooth' })`) del selector de Planes y de los enlaces del lateral no avanzó en el navegador integrado (sí con desplazamiento instantáneo): conviene confirmarlo en un teléfono real. La vista «Mes» del calendario queda pendiente si el cliente la quiere. La agrupación por día del calendario sigue usando la fecha UTC de `startAtUtc` (igual que antes): un evento después de las 6 p. m. hora de México aparece en el día siguiente; no se cambió en este rediseño.
+
+
+## ADR-037 — Endurecimiento de seguridad, Kardex con formato de certificado y Diploma (2026-12, pedido del cliente)
+
+**Contexto.** El cliente pidió: "detectame vulnerabilidades de seguridad… corrigelo", revisar SEO y `sitemap.xml`, y "agregar ya la generacion del Kardex con este formato… y de paso la opcion para generar el diploma… se generan una vez que se ha completado la formacion completa… diferenciar entre si es plan cuatrimestral o Semestral". Entregó escaneos del certificado y del diploma físicos como formato de referencia.
+
+**Decisión — seguridad.**
+- **Secretos**: la contraseña de aplicación de Gmail estaba versionada en `appsettings.json`; se vació (`EmailSettings__SenderAppPassword` va como variable de entorno, R8). **Sigue en el historial de git: hay que revocarla en Google y generar otra.** Los logs de Serilog (`backend/**/logs/`) dejaron de versionarse (`.gitignore` + `git rm --cached`). `AuthExtensions` rechaza al arrancar una `Jwt:SigningKey` de menos de 32 bytes.
+- **CORS**: antes aceptaba cualquier origen con credenciales; ahora solo `Cors:AllowedOrigins` (localhost:4200 y institutoteologicoshekinah.com con y sin www; otro dominio, p. ej. el de Vercel, con `Cors__AllowedOrigins__N`), sin credenciales y exponiendo `Content-Disposition`.
+- **Límite de peticiones** (`RateLimitPolicies`, por IP, 429): login/refresh/logout 10/min, formularios públicos 20/min, verificación de folio 30/min. Los limitadores anteriores existían pero no estaban conectados a ningún endpoint.
+- **Sesiones**: `/auth/logout` ahora revoca el refresh token (antes seguía sirviendo); cambiar o restablecer contraseña revoca todas las sesiones del usuario (`IRefreshTokenStore.RevokeAllForUserAsync`). Login hace una verificación BCrypt ficticia cuando la matrícula no existe (evita enumerar usuarios por tiempo de respuesta).
+- **Entradas**: búsquedas por texto con `Regex.Escape` (una expresión maliciosa podía colgar Mongo); archivos subidos (alumnos, pagos, calificaciones) limitados a .xlsx/.csv de 5 MB (`UploadLimits`); `LocalFileStorage` rechaza rutas con directorios.
+- **Encabezados**: API con CSP `default-src 'self'; frame-ancestors 'none'`, `X-Frame-Options`, `Permissions-Policy`. Vercel (`vercel.json`) con HSTS, nosniff, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y una CSP mínima obligatoria (`frame-ancestors`, `object-src`, `base-uri`); la CSP completa va como **Report-Only** porque no se pudo probar el sitio prerenderizado con reCAPTCHA y fuentes en producción.
+
+**Decisión — SEO.** Ya existían meta por ruta, Open Graph, Twitter, canonical, JSON-LD, `robots.txt`, `sitemap.xml` y `noindex` del panel. Se añadió `theme-color`, `og:locale`, `apple-touch-icon`, `og:image:alt`, `lastmod` en el sitemap (más `/programas`, `/inscripcion`, `/calendario`) y `Disallow: /verificar` en `robots.txt`.
+
+**Decisión — documentos de fin de formación.**
+- **Kardex oficial = certificado de estudios** (`StudiesCertificateAndDiplomaPdf.cs`, parcial de `AcademicDocumentPdfGenerator`): carta vertical, logo actual, marca de agua (`shekina-logo-watermark.png`, el logo al 6 %), texto de certificación con director, asociación y registro, nombre del alumno, "MODALIDAD, PLAN, GENERACIÓN", espacio para foto y firma del alumno, recuadro de materias en dos columnas agrupadas por **cuatrimestre o semestre según el plan**, promedio general, "ampara N materias de un total de M" (M = materias activas del plan, términos 1–6), lugar y fecha en palabras, dos firmas y QR verificable. Sigue sujeto a RN-30 (6 boletas congeladas o egresado).
+- **Diploma** (`IssueDiplomaCommand`, `GET /kardex/{id}/diploma/pdf`, `DocumentType.Diploma`, folio `ITS-D-…`): carta horizontal en azul marino y dorado, logo actual, nombre en letra caligráfica (Great Vibes, OFL, embebida), programa, generación (`ProgramGeneration`: año de la primera boleta congelada → año de egreso), dos firmas, fecha y QR. Mismo requisito que el Kardex oficial: 409 `Diploma.ProgramNotCompleted`.
+- **Datos institucionales configurables** (`Documents:Institution` → `InstitutionDocumentSettings`): programa, asociación, registro, firmantes y cargos, lugar de expedición. Se tomaron de los escaneos como valores iniciales; se cambian sin recompilar (`Documents__Institution__DirectorName`, etc.).
+- Panel (Kardex y Alumnos → documentos): botón «Diploma», deshabilitado hasta que `officialKardexAvailable`.
+
+**Verificación.** `dotnet build`: 0 advertencias, 0 errores. `dotnet test`: Domain 42/42, Application 54/54, Architecture 6/6, Api 2/2, Infrastructure 24/25 (la que falla necesita Docker/Testcontainers, no disponible en esta máquina; no relacionada). Pruebas nuevas: certificado semestral y cuatrimestral y diploma en una página, fecha en palabras, diploma bloqueado si no terminó, folio y registro del diploma, conteo de materias. Los PDF de muestra se revisaron visualmente. `ng build` de producción y `ng test` OK. **No probado contra la API en ejecución ni en el navegador**: CORS, límites de peticiones, encabezados y la CSP de Vercel.
+
+**Consecuencias.** Revocar la contraseña de Gmail expuesta y definir `EmailSettings__SenderAppPassword` en el host. Si el frontend se sirve desde otro dominio (p. ej. `*.vercel.app`), agregarlo a `Cors__AllowedOrigins__N` o el panel dejará de funcionar. Revisar los reportes de la CSP Report-Only antes de volverla obligatoria. La foto del alumno en el certificado es un recuadro para pegarla físicamente (no hay fotos en el sistema). Firmantes y textos de los escaneos son valores iniciales: confirmar con el cliente.
+
+## ADR-038 — Administradores por región (2026-12, pedido del cliente)
+
+**Contexto.** "Necesitamos pulir como debe de ser la sección de Usuarios… ni Alumno ni maestro por ahora se implementaran, pero si necesito que podamos asignar la administracion de la Region 1, Region 2, etc, Virtual incluso, para que cada uno de esos solo pueda [ver] la informacion necesaria para su region."
+
+**Decisión.**
+- **Sin rol nuevo**: "Administrador regional" es `UserRole.RegionalCoordinator`, que ya exigía región y ya tenía el filtro de región en servidor (RN-09, `IRegionScopeResolver`) para Pagos, Calendario, Alumnos y Kardex. "Administrador general" es `Administrator`. Virtual es una región más (los alumnos virtuales ya tienen la región Virtual forzada), así que un administrador de Virtual se crea igual que uno de Región 1. Sin migración de datos.
+- **Usuarios** solo asigna esos dos roles (`StaffRoles`, validador de `CreateUserCommand`, `UpdateUserCommand`; en el frontend `ASSIGNABLE_STAFF_ROLES`). Cuentas existentes con otro rol lo conservan hasta que se cambie. El panel de edición cambia rol y región (`PUT /users/{id}`); el correo de alta usa la etiqueta en español.
+- **Regla única en servidor** (`Application/Abstractions/RegionScope.cs`): `Restrict(regionId)` devuelve la región pedida para un administrador general, la propia para un regional, y 403 `Region.OutOfScope` si un regional pide otra; `Allows(...)` para acciones sobre una entidad. `AuthorizationBehavior` rechaza (403 `Auth.RegionMissing`) a un regional cuyo token no trae región, para que nunca caiga en "sin restricción".
+- **Calificaciones** (matriz, guardar, plantilla, importar, promover, boletas por alumno y masivas): `[RequireRole]` admite al regional y `GradeGroupResolver` (por donde pasan todos) lo fija a su región; las boletas masivas también filtran las congeladas por región.
+- **Inscripciones**: bandeja filtrada por la región solicitada (`IAdmissionApplicationRepository.SearchAsync(..., regionId)`); detalle, checklist, aprobar y rechazar solo de su región. Borrar solicitudes y configurar el catálogo de documentos sigue siendo del administrador general (el botón de borrar se oculta).
+- **Alumnos**: alta (solo en su región), baja/reactivación y edición de datos de alumnos de su región; un regional no puede editar cuentas de personal. Importación, cambio de plan, borrado, captura histórica y correcciones de boletas siguen siendo solo del administrador general.
+- **Menú y rutas**: Inscripciones y Calificaciones visibles para el regional; Usuarios, Materias y Configuración no. En Calificaciones la región se preselecciona y la lista de regiones se limita a la suya (`CurrentUserDto.regionId`); el servidor lo impone de todos modos.
+
+**Verificación.** `RegionalAdministratorScopeTests` (Application): `Restrict` para general y regional, matriz de otra región ⇒ 403 y sin región ⇒ la propia, baja de alumno de otra región ⇒ 403, token regional sin región ⇒ 403 antes del handler, alta solo de roles permitidos. `EditUserDrawerComponent`: el cambio a regional envía `{ role, regionId }` y exige región. Suites completas como en ADR-037. **No probado** con un usuario regional real contra la API en ejecución.
+
+**Consecuencias.** `RegionalSecretary` queda sin uso en la interfaz (sus datos y el filtro siguen). Un regional de una región presencial que elige "Virtual" en Calificaciones recibe el aviso de que su región no ofrece esa modalidad (correcto, pero se puede ocultar si el cliente lo pide). Pagos y Calendario ya estaban filtrados por región; no se cambiaron. Si más adelante se reactivan profesores o alumnos con acceso, sus roles deberán volver a `StaffRoles.Assignable` de forma consciente.
+
+## ADR-039 — Kardex oficial y Diploma: réplica exacta de los originales del cliente (reemplaza el diseño de ADR-037)
+
+**Contexto.** Tras ver la primera versión de ADR-037, el cliente pidió: "el diploma, nada que ver con el formato que te pase eh, cuida muy bien que los formatos se vean tal cual, lo único que cambia pues son los logos". Los originales son dos escaneos a 200 dpi (certificado vertical y diploma horizontal) que se compartieron en el hilo del proyecto.
+
+**Decisión.**
+- `StudiesCertificateAndDiplomaPdf.cs` se reescribió con colocación absoluta (QuestPDF `Layers`), con cada bloque en las coordenadas medidas sobre los escaneos (1 px = 0.36 pt). La comparación se hizo superponiendo el render y el escaneo a la misma escala hasta que coincidieran texto, cortes de línea, filetes y firmas.
+- **Certificado (Kardex oficial):**
+  - Letra Montserrat, título, texto de certificación con "C E R T I F I C A," espaciado y periodo "DE ENERO 2023 A ENERO 2026" (`ProgramGeneration.StudyPeriod`, nuevo `StudiesCertificatePdfModel.StudyPeriod`).
+  - Óvalo de foto, línea vertical y leyenda "FIRMA DEL ALUMNO" girada.
+  - Recuadro redondeado "MATERIAS", con términos 1–4 a la izquierda y 5–6 a la derecha. Cada término se rotula "1ER SEMESTRE" o "1ER CUATRIMESTRE" según el plan. Solo se listan los nombres de las materias, sin calificación por materia (como el original).
+  - "PROMEDIO 9.4" en gris (Arimo).
+  - Leyenda "Se expide el presente CERTIFICADO que ampara N materias…" y dos firmas en negritas.
+- **Diploma:**
+  - Marco y panel negros (SVG con las diagonales del original), "INSTITUTO TEOLOGICO / SHEKINAH" y "DIPLOMA" en Tinos.
+  - "OTORGADO A" y el cuerpo en Noticia Text; el nombre en Pinyon Script con filete dorado.
+  - Firmas con filete dorado y fecha dorada "27 de Enero de 2026" (`DiplomaDate`). El sello circular que el original tiene entre las dos firmas se quitó a pedido del cliente.
+- **Único cambio intencional, los logos:**
+  - El escudo redondo anterior se sustituye por el logo actual: azul marino en el certificado, dorado sobre el panel del diploma (`shekina-logo-gold.png`).
+  - La marca de agua del certificado es el logo actual en dorado tenue (`shekina-logo-watermark.png`, 16 %).
+- **Sin QR en estos dos documentos**, porque los originales no lo tienen. El folio (`ITS-K-…`/`ITS-D-…`) se sigue registrando como `IssuedDocument`, va en los metadatos del PDF y sigue siendo verificable en `/verificar/{folio}` si se teclea.
+- **Textos institucionales tal cual los originales** en `Documents:Institution` (sin acentos donde el original no los lleva). Nuevas claves `DiplomaDirectorName`/`DiplomaDirectorTitle`/`DiplomaSecondSignatoryName`/`DiplomaSecondSignatoryTitle`, porque el diploma escribe las firmas distinto ("DAVID GUTIERREZ T." / "Director"); si están vacías se usan las del certificado.
+- **Fuentes nuevas embebidas**, todas SIL OFL 1.1 con licencia en `Documents/Fonts/OFL-*.txt`: Montserrat, Arimo, Tinos, Noticia Text y Pinyon Script. Se elimina Great Vibes.
+
+**Consecuencias.**
+- ✅ Verificado en esta sesión:
+  - `dotnet build` sin advertencias.
+  - `dotnet test`: Domain 42/42, Application 54/54, Architecture 6/6, Api 2/2 e Infrastructure 24/25. La única falla es `Generador_de_matricula_es_atomico_bajo_concurrencia`, que requiere Docker/Testcontainers, ajeno a este cambio.
+  - Renders a 200 dpi comparados contra los escaneos, en semestral y cuatrimestral.
+- Riesgo residual: el diseño es de posiciones fijas. Si un plan tiene muchas más materias, el recuadro reduce su contenido proporcionalmente (`ScaleToFit`) y nombres de institución mucho más largos podrían no caber. El promedio se imprime en la posición del original aunque la columna derecha crezca.
+- Si el cliente quiere el QR de vuelta, se puede añadir pequeño en una esquina sin tocar lo demás.
+- Ajustes posteriores pedidos por el cliente:
+  - Los valores por defecto de `InstitutionDocumentSettings` son los textos y nombres exactos de los originales (director David Gutierrez Torres, Apóstol General Eli Roa Barreto, registro, localidad). `appsettings.json` los repite, así que un ambiente sin esa sección imprime lo mismo.
+  - La frase "Formación Bíblica y Ministerial" (encabezado del sitio público, `<title>`/og/twitter de `index.html`, título de la ruta de inicio y subtítulo de la ficha de inscripción, la solicitud y el recibo de pago en PDF) se cambió por **"Carácter, Madurez y Pasión"**, el lema del instituto.
+
+## ADR-040 — Alta de usuarios con correo obligatorio, contraseña temporal exigida por la API e idempotencia de admisiones
+
+**Contexto.** El cliente preguntó cómo se da de alta un usuario, porque el formulario no pide contraseña. La revisión encontró dos huecos, y el cliente pidió corregirlos: el correo era opcional aunque el inicio de sesión es por correo, y el cambio obligatorio de la contraseña temporal (RN-24) solo lo exigía el guard de Angular. Además pidió: "checa y valida los casos en que por ejemplo, un usuario haya enviado una solicitud y vuelva a enviar otra debe decirle que tiene ya una solicitud registrada… para ser coherentes con la idempotencia".
+
+**Decisión.**
+- **Correo obligatorio** en `CreateUserCommandValidator`. El formulario ya lo exigía.
+- **RN-24 en el servidor:**
+  - El access token lleva el claim `pwdChange=true` mientras `Credentials.MustChangePassword` (`JwtTokenService`, Login y Refresh) y `ICurrentUser.MustChangePassword` lo expone.
+  - `AuthorizationBehavior` responde 403 `Auth.PasswordChangeRequired` a todo caso de uso que no tenga `[AllowedBeforePasswordChange]`. Hoy lo tienen `GetCurrentUserQuery` y `ChangePasswordCommand`; Login, Refresh y Logout son anónimos.
+  - `ChangePasswordCommand` ahora devuelve un par de tokens nuevo sin la marca y el frontend lo guarda. Antes revocaba todos los refresh tokens, incluido el de la sesión actual, y el usuario quedaba fuera a los 15 minutos.
+- **Solicitud de admisión repetida:**
+  - `SubmitApplicationCommandHandler` busca una solicitud `Pending` con el mismo correo (`IAdmissionApplicationRepository.GetPendingByEmailAsync`) y responde 409 `Admission.AlreadySubmitted` con un mensaje para el aspirante. Si el correo ya es de un usuario responde 409 `Admission.AlreadyRegistered`.
+  - La validación ocurre antes de consumir el folio.
+  - Garantía en base de datos: migración `M008_OnePendingApplicationPerEmail`, índice único parcial `ux_pending_applicant_email` (status `Pending` y correo string).
+- **Aprobación repetida:** `ApproveApplicationCommandHandler` responde 409 `AdmissionApplication.AlreadyDecided` antes de generar número de matrícula. También responde 409 `AdmissionApplication.EmailInUse` si ya existe un usuario con ese correo; antes eso terminaba en un 500 por el índice único de `users`.
+- **Red de seguridad:** `GlobalExceptionHandler` convierte una violación de índice único (`MongoErrors.IsDuplicateKey`) en 409 `Conflict.Duplicate` en vez de 500. Cubre dos peticiones simultáneas que pasan la validación a la vez.
+- Flujos revisados que ya eran idempotentes:
+  - Alta e importación de alumnos (correo + índice único).
+  - Pago manual e importación de pagos (`student.id`+`monthCode` único + validación).
+  - Materias (clave única).
+  - Promoción, que es transaccional, reutiliza la boleta congelada si ya existía y deja a los alumnos en el término siguiente.
+  - Folios de documentos (únicos).
+
+**Consecuencias.**
+- ✅ Verificado en esta sesión:
+  - `dotnet build` sin advertencias (compilado a otra carpeta porque la API local de Joab tenía bloqueados los binarios).
+  - `dotnet test`: Domain 42/42, Application 59/59 (5 pruebas nuevas en `IdempotencyAndTemporaryPasswordTests`), Architecture 6/6, Api 2/2 e Infrastructure 24/25. La única falla es la de concurrencia de matrícula, que necesita Docker.
+  - `ng build` y `ng test` 63/63.
+- No verificado contra un Mongo real: la creación del índice de M008. Si ya existen solicitudes pendientes duplicadas, la migración lo omite y deja un aviso (RUNBOOK, "Solicitudes pendientes duplicadas").
+- Tras desplegar, los tokens emitidos antes no traen `pwdChange`. Un usuario que ya tenía sesión abierta con contraseña temporal no queda bloqueado por la API hasta renovar el token (máximo 15 minutos); el guard de Angular sigue aplicando.
+- `AlreadyRegistered` confirma a quien conozca un correo que pertenece al Instituto. Se aceptó porque el endpoint ya tiene reCAPTCHA y límite de peticiones, y el cliente pidió el aviso explícito.
+- Eventos de calendario y anuncios no tienen protección contra duplicados más allá del botón deshabilitado mientras se guarda; duplicarlos no daña datos.

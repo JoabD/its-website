@@ -9,10 +9,10 @@ namespace Shekinah.Application.Admissions.UpdateChecklist;
 /// administrador va verificando cada documento — así no se pierde si cierra el panel a medias.
 /// <paramref name="CheckedItemIds"/> reemplaza por completo el conjunto marcado (catálogo vivo,
 /// spec confirmada: se evalúa contra los ítems activos del catálogo, no una copia congelada).</summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record UpdateChecklistCommand(string ApplicationId, IReadOnlyList<string> CheckedItemIds) : ICommand<Abstractions.Unit>;
 
-public sealed class UpdateChecklistCommandHandler(IAdmissionApplicationRepository applications)
+public sealed class UpdateChecklistCommandHandler(IAdmissionApplicationRepository applications, IRegionScopeResolver? regionScope = null)
     : ICommandHandler<UpdateChecklistCommand, Abstractions.Unit>
 {
     public async Task<Result<Abstractions.Unit>> HandleAsync(UpdateChecklistCommand command, CancellationToken ct)
@@ -21,6 +21,12 @@ public sealed class UpdateChecklistCommandHandler(IAdmissionApplicationRepositor
         if (application is null)
         {
             return Result.Failure<Abstractions.Unit>(Error.NotFound("AdmissionApplication.NotFound", "Solicitud no encontrada."));
+        }
+
+        // ADR-038: a regional administrator only reviews applications for their own region.
+        if (!regionScope.Allows(application.ModalityChoice.RegionId))
+        {
+            return Result.Failure<Abstractions.Unit>(RegionScope.OutOfScope);
         }
 
         var result = application.UpdateChecklist(command.CheckedItemIds);

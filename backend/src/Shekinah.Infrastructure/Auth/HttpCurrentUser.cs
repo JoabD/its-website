@@ -29,6 +29,8 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
         ?? [];
 
     public string? RegionId => Principal?.FindFirstValue("regionId");
+
+    public bool MustChangePassword => Principal?.FindFirstValue("pwdChange") == "true";
 }
 
 /// <summary>

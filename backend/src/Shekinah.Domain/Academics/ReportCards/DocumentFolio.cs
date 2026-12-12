@@ -28,6 +28,7 @@ public static class DocumentFolio
         DocumentType.ReportCard => 'B',
         DocumentType.Kardex => 'K',
         DocumentType.EnrollmentCertificate => 'C',
+        DocumentType.Diploma => 'D',
         _ => 'X',
     };
 }
@@ -43,4 +44,7 @@ public enum DocumentType
 
     /// <summary>Constancia de estudios (RN-30, mientras el Kardex no está completo).</summary>
     EnrollmentCertificate,
+
+    /// <summary>Diploma de conclusión del plan de estudios (ADR-037): mismo requisito que el Kardex oficial (RN-30).</summary>
+    Diploma,
 }

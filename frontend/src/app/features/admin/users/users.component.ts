@@ -21,7 +21,8 @@ import { EditUserDrawerComponent } from './edit-user-drawer.component';
 // los alumnos como usuarios del sistema y que no aparezcan en la tabla"). Alcance confirmado con el
 // cliente: esto es solo ocultarlos de ESTE panel — su acceso real a Mis materias/Mi Kardex/Mi perfil
 // no se toca aquí. Los alumnos se gestionan desde "Alumnos", que tiene su propio flujo completo.
-const ROLE_FILTER_OPTIONS: readonly UserRole[] = ['Administrator', 'Teacher', 'RegionalCoordinator', 'RegionalSecretary'];
+// ADR-038: Usuarios lists administrators only (global and per region).
+const ROLE_FILTER_OPTIONS: readonly UserRole[] = ['Administrator', 'RegionalCoordinator'];
 
 /**
  * Panel de Usuarios (RN-12: alta/gestión de cuentas es exclusiva de Administrator — ruta protegida

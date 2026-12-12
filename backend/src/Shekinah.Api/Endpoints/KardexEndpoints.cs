@@ -25,6 +25,10 @@ public static class KardexEndpoints
         group.MapGet("/{studentId}/pdf", async (string studentId, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new IssueKardexCommand(studentId), ct)).ToFileResult());
 
+        // ADR-037: diploma de conclusión (mismo requisito que el Kardex oficial, RN-30).
+        group.MapGet("/{studentId}/diploma/pdf", async (string studentId, IDispatcher dispatcher, CancellationToken ct) =>
+            (await dispatcher.SendAsync(new IssueDiplomaCommand(studentId), ct)).ToFileResult());
+
         group.MapGet("/{studentId}/constancia/pdf", async (string studentId, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.SendAsync(new IssueEnrollmentCertificateCommand(studentId), ct)).ToFileResult());
 
@@ -51,7 +55,8 @@ public static class KardexEndpoints
         app.MapGet("/api/v1/public/documents/verify/{folio}", async (string folio, IDispatcher dispatcher, CancellationToken ct) =>
             (await dispatcher.QueryAsync(new VerifyDocumentQuery(folio), ct)).ToApiResult())
             .WithTags("Verificación de documentos")
-            .AllowAnonymous();
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.PublicLookup);
     }
 
     public sealed record SendKardexEmailRequest(string? Email);

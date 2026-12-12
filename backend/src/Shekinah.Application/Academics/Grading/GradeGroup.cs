@@ -31,8 +31,12 @@ public sealed record GradeGroup(
     public string RegionLabel => Region?.Name ?? (Modality == Modality.Online ? "Virtual" : "Todas las regiones");
 }
 
+/// <remarks>ADR-038: every grade/promotion/report-card use case resolves its group here, so this is the
+/// single place where a regional administrator is pinned to their own region (requesting another
+/// region is Forbidden; requesting none means "mine").</remarks>
 public sealed class GradeGroupResolver(
-    IUserRepository users, ISubjectRepository subjects, IRegionRepository regions, IAcademicPeriodRepository periods)
+    IUserRepository users, ISubjectRepository subjects, IRegionRepository regions, IAcademicPeriodRepository periods,
+    Abstractions.IRegionScopeResolver? regionScope = null)
 {
     public async Task<Result<GradeGroup>> ResolveAsync(
         Modality modality, string? regionId, StudyPlan plan, int term, bool requireRegion, CancellationToken ct)
@@ -52,6 +56,14 @@ public sealed class GradeGroupResolver(
         {
             return Result.Failure<GradeGroup>(Error.Validation("Grades.InvalidTerm", "El cuatrimestre/semestre debe estar entre 1 y 6."));
         }
+
+        var scoped = Abstractions.RegionScope.Restrict(regionScope, regionId);
+        if (scoped.IsFailure)
+        {
+            return Result.Failure<GradeGroup>(scoped.Error);
+        }
+
+        regionId = scoped.Value;
 
         if (requireRegion && modality == Modality.Onsite && string.IsNullOrWhiteSpace(regionId))
         {

@@ -19,7 +19,8 @@ public sealed record GetUsersQuery(UserRole? Role, string? RegionId, string? Sea
 /// que da clases sin que Teacher sea su rol principal, y en qué regiones.</summary>
 public sealed record UserListItem(
     string Id, int EnrollmentNumber, string? Matricula, string FullName, string? Email, string? Phone, UserRole Role, string Status,
-    string? RegionName, Modality? Modality, int? CurrentTerm, string? Plan, IReadOnlyList<UserRole> ExtraRoles, IReadOnlyList<string> TeachingRegionNames);
+    string? RegionName, Modality? Modality, int? CurrentTerm, string? Plan, IReadOnlyList<UserRole> ExtraRoles, IReadOnlyList<string> TeachingRegionNames,
+    string? RegionId = null);
 
 public sealed class GetUsersQueryHandler(Domain.Identity.IUserRepository users, IRegionScopeResolver regionScope) : IQueryHandler<GetUsersQuery, PagedResult<UserListItem>>
 {
@@ -36,7 +37,7 @@ public sealed class GetUsersQueryHandler(Domain.Identity.IUserRepository users, 
         var mapped = items.Select(u => new UserListItem(
             u.Id, u.EnrollmentNumber.Value, u.Matricula, u.Profile.FullName.FullName, u.Profile.Email?.Value, u.Profile.Phone?.Value, u.Role,
             u.Status.ToString(), u.Region?.Name, u.Modality, u.Academic?.CurrentTerm.Value, u.Academic?.Plan.ToString(),
-            u.ExtraRoles, u.TeachingRegions.Select(r => r.Name).ToList())).ToList();
+            u.ExtraRoles, u.TeachingRegions.Select(r => r.Name).ToList(), u.Region?.Id)).ToList();
 
         return Result.Success(new PagedResult<UserListItem>(mapped, query.Page, query.PageSize, total));
     }

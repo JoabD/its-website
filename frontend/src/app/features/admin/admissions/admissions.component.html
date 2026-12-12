@@ -65,6 +65,7 @@
                       <shk-icon name="check" />
                     }
                   </button>
+                  @if (canDelete) {
                   <span class="shk-row-divider" aria-hidden="true"></span>
                   <button
                     type="button"
@@ -76,6 +77,7 @@
                   >
                     <shk-icon name="trash" />
                   </button>
+                  }
                 }
               </div>
             </div>

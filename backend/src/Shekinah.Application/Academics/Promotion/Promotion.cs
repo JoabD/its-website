@@ -23,7 +23,7 @@ public sealed record PromotionPreviewResponse(
 /// <see cref="RegionId"/> es null) — alumnos, promedio resultante (RN-28) y qué materias se
 /// registrarán como 7 "no presentó" (RN-27). No escribe nada.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record PreviewPromotionQuery(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : IQuery<PromotionPreviewResponse>;
 
 public sealed class PreviewPromotionQueryHandler(GradeGroupResolver resolver, ICourseOfferingRepository offerings)
@@ -82,7 +82,7 @@ public sealed record PromoteGroupResponse(
 /// Reanudable: si se corta a la mitad, volver a ejecutarlo solo toma a quien sigue en el término (los
 /// ya promovidos ya no pertenecen al grupo) y reutiliza una boleta ya congelada en vez de duplicarla.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record PromoteGroupCommand(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly)
     : ICommand<PromoteGroupResponse>, ITransactionalCommand;
 

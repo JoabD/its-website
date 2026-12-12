@@ -47,5 +47,11 @@ public sealed class MongoRefreshTokenStore(MongoContext context) : IRefreshToken
         await context.RefreshTokens.InsertOneAsync(doc, cancellationToken: ct);
     }
 
+    public async Task RevokeAllForUserAsync(string userId, CancellationToken ct)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("userId", ObjectId.Parse(userId)) & Builders<BsonDocument>.Filter.Eq("revokedAt", BsonNull.Value);
+        await context.RefreshTokens.UpdateManyAsync(filter, Builders<BsonDocument>.Update.Set("revokedAt", DateTime.UtcNow), cancellationToken: ct);
+    }
+
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 }

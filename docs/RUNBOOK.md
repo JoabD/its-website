@@ -158,7 +158,10 @@ Ver la tabla completa de opciones y límites reales en `PROMPT-MAESTRO.md §3-bi
    usuarios (México → `Mexico Central` o `South Central US`, según disponibilidad).
 2. En *Configuration → Application settings*, agrega: `Mongo__ConnectionString` (la cadena SRV de
    Atlas), `Jwt__SigningKey`, `EmailSettings__SenderAppPassword`, `Seed__AdminPassword`,
-   `Cors__AllowedOrigins__0` (la URL de tu proyecto en Vercel).
+   y, si el sitio se sirve desde un dominio distinto de institutoteologicoshekinah.com (p. ej. la URL
+   de Vercel), `Cors__AllowedOrigins__3` con ese dominio (ADR-037: los índices 0-2 ya vienen en
+   `appsettings.json`; CORS ya no acepta cualquier origen). Opcional: `Documents__Institution__*`
+   para cambiar firmantes y textos del certificado y del diploma.
 3. Descarga el "Publish profile" de la Web App y guárdalo como el secreto
    `AZURE_WEBAPP_PUBLISH_PROFILE` en GitHub (Settings → Secrets and variables → Actions).
 4. Push a `main`: `.github/workflows/deploy-api.yml` publica automáticamente.
@@ -194,6 +197,15 @@ una copia remota de trabajo (por ejemplo para no depender de VPN durante el desa
 migrador), ver la opción de Aiven for MySQL en `PROMPT-MAESTRO.md §3-bis`.
 
 ## Troubleshooting
+
+### Solicitudes pendientes duplicadas (M008, ADR-040)
+
+La migración 8 crea `ux_pending_applicant_email` (una solicitud `Pending` por correo). Si al aplicarla ya había duplicados, la omite y deja un aviso en el log, y la API sigue rechazando duplicados nuevos con 409. Para crearla después:
+
+1. Encontrar los duplicados en `admissionApplications`: `[{ $match: { status: "Pending" } }, { $group: { _id: "$applicant.email", n: { $sum: 1 }, folios: { $push: "$folio" } } }, { $match: { n: { $gt: 1 } } }]`.
+2. Rechazar o eliminar desde el panel las que sobren.
+3. Borrar el documento `{ _id: 8 }` de la colección `_migrations` y reiniciar la API, que la vuelve a aplicar.
+
 
 | Síntoma | Causa probable | Acción |
 |---|---|---|

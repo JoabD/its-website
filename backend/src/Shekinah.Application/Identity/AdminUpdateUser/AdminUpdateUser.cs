@@ -31,7 +31,7 @@ namespace Shekinah.Application.Identity.AdminUpdateUser;
 /// cambió), incluyendo la contraseña solo cuando de verdad se estableció una nueva — la anterior no
 /// se puede reenviar nunca: solo vive como hash irreversible.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record AdminUpdateUserCommand(string UserId, string FullName, string Email, string Phone, string? NewPassword) : ICommand<Unit>;
 
 public sealed class AdminUpdateUserCommandValidator : AbstractValidator<AdminUpdateUserCommand>
@@ -47,7 +47,8 @@ public sealed class AdminUpdateUserCommandValidator : AbstractValidator<AdminUpd
 }
 
 public sealed class AdminUpdateUserCommandHandler(
-    IUserRepository users, IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock)
+    IUserRepository users, IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
+    IRegionScopeResolver? regionScope = null)
     : ICommandHandler<AdminUpdateUserCommand, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(AdminUpdateUserCommand command, CancellationToken ct)
@@ -65,6 +66,13 @@ public sealed class AdminUpdateUserCommandHandler(
         }
 
         var isStudent = user.Role == UserRole.Student;
+
+        // ADR-038: a regional administrator edits only the students of their own region — never
+        // staff accounts (that would let them change another administrator's email or password).
+        if (regionScope?.ResolveMandatoryRegionId() is not null && (!isStudent || !regionScope.Allows(user)))
+        {
+            return Result.Failure<Unit>(RegionScope.OutOfScope);
+        }
         if (isStudent && !string.IsNullOrWhiteSpace(command.NewPassword))
         {
             return Result.Failure<Unit>(Error.Validation(

@@ -20,7 +20,7 @@ namespace Shekinah.Infrastructure.Documents;
 /// ADR-030: el folio ya no se imprime; viaja solo dentro del QR (URL de /verificar).
 /// Nunca imprime el valor capturado original ni marca ajustes a 7 (RN-25: solo auditoría).
 /// </summary>
-public sealed class AcademicDocumentPdfGenerator : IAcademicDocumentPdfGenerator
+public sealed partial class AcademicDocumentPdfGenerator : IAcademicDocumentPdfGenerator
 {
     internal const string FontFamily = "Lato";
     private const string NotPresentedNote = "No presentó: la materia se registra con 7.0 conforme al reglamento.";
@@ -57,8 +57,13 @@ public sealed class AcademicDocumentPdfGenerator : IAcademicDocumentPdfGenerator
         }
     }
 
-    public AcademicDocumentPdfGenerator(string verificationBaseUrl) =>
+    private readonly InstitutionDocumentSettings _institution;
+
+    public AcademicDocumentPdfGenerator(string verificationBaseUrl, InstitutionDocumentSettings? institution = null)
+    {
         _verificationBaseUrl = verificationBaseUrl.TrimEnd('/');
+        _institution = institution ?? new InstitutionDocumentSettings();
+    }
 
     public byte[] GenerateReportCard(ReportCardPdfModel model) => GenerateReportCards([model]);
 
