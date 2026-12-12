@@ -26,7 +26,8 @@ public interface ITokenService
     /// volver a consultar la base de datos en cada request.
     /// </summary>
     (string AccessToken, DateTime ExpiresAtUtc) CreateAccessToken(
-        string userId, int enrollmentNumber, UserRole role, string? regionId, IReadOnlyList<UserRole>? extraRoles = null);
+        string userId, int enrollmentNumber, UserRole role, string? regionId, IReadOnlyList<UserRole>? extraRoles = null,
+        bool mustChangePassword = false);
 
     (string RefreshToken, DateTime ExpiresAtUtc) CreateRefreshToken();
 }
@@ -46,6 +47,9 @@ public interface ICurrentUser
     IReadOnlyList<UserRole> ExtraRoles { get; }
 
     string? RegionId { get; }
+
+    /// <summary>ADR-040: the token was issued while the account still had a temporary password.</summary>
+    bool MustChangePassword => false;
 }
 
 /// <summary>RN-09: fuerza el filtro por región para RegionalCoordinator en el handler, nunca en el cliente.</summary>

@@ -10,6 +10,9 @@ namespace Shekinah.Application.Behaviors;
 public sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser currentUser, IStudentPortalSettings studentPortal)
     : IPipelineBehavior<TRequest, TResponse>
 {
+    internal static readonly Error PasswordChangeRequired =
+        Error.Forbidden("Auth.PasswordChangeRequired", "Debes cambiar tu contraseña temporal antes de continuar.");
+
     public Task<Result<TResponse>> HandleAsync(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
         var type = typeof(TRequest);
@@ -26,6 +29,21 @@ public sealed class AuthorizationBehavior<TRequest, TResponse>(ICurrentUser curr
             if (currentUser.Role == Domain.SharedKernel.UserRole.Student && !studentPortal.StudentPortalEnabled)
             {
                 return Task.FromResult(Result.Failure<TResponse>(StudentPortal.Disabled));
+            }
+
+            // ADR-038: a regional administrator without a region in their token would otherwise
+            // fall through RegionScopeResolver as "no restriction" — deny instead of widening scope.
+            if (currentUser.Role is Domain.SharedKernel.UserRole.RegionalCoordinator or Domain.SharedKernel.UserRole.RegionalSecretary
+                && string.IsNullOrWhiteSpace(currentUser.RegionId))
+            {
+                return Task.FromResult(Result.Failure<TResponse>(Error.Forbidden("Auth.RegionMissing", "Tu usuario regional no tiene una región asignada.")));
+            }
+
+            // ADR-040 (RN-24): with a temporary password the API itself refuses everything except
+            // reading the current user and changing the password — the Angular guard is only UX.
+            if (currentUser.MustChangePassword && !Attribute.IsDefined(type, typeof(AllowedBeforePasswordChangeAttribute)))
+            {
+                return Task.FromResult(Result.Failure<TResponse>(PasswordChangeRequired));
             }
 
             var requireRole = (RequireRoleAttribute?)Attribute.GetCustomAttribute(type, typeof(RequireRoleAttribute));

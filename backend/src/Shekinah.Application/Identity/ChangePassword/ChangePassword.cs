@@ -4,9 +4,13 @@ using Shekinah.Domain.Common;
 
 namespace Shekinah.Application.Identity.ChangePassword;
 
-/// <summary>RN-24: obligatorio en el primer login o tras un reseteo. Ningún otro endpoint debe responder hasta que ocurra
-/// (esa restricción global se aplica en el middleware/guard de la capa Api, no aquí).</summary>
-public sealed record ChangePasswordCommand(string UserId, string CurrentPassword, string NewPassword) : ICommand<Unit>;
+/// <summary>RN-24: obligatorio en el primer login o tras un reseteo. Ningún otro caso de uso responde hasta que
+/// ocurra (ADR-040: AuthorizationBehavior + claim "pwdChange" del token). Devuelve un par de tokens nuevo, sin esa
+/// marca, porque el cambio revoca todas las sesiones — incluida la actual.</summary>
+[AllowedBeforePasswordChange]
+public sealed record ChangePasswordCommand(string UserId, string CurrentPassword, string NewPassword) : ICommand<ChangePasswordResponse>;
+
+public sealed record ChangePasswordResponse(string AccessToken, DateTime AccessTokenExpiresAtUtc, string RefreshToken);
 
 public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCommand>
 {
@@ -22,29 +26,40 @@ public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePas
     }
 }
 
-public sealed class ChangePasswordCommandHandler(Domain.Identity.IUserRepository users, IPasswordHasher passwordHasher, Domain.Common.IClock clock)
-    : ICommandHandler<ChangePasswordCommand, Unit>
+public sealed class ChangePasswordCommandHandler(
+    Domain.Identity.IUserRepository users, IPasswordHasher passwordHasher, Domain.Common.IClock clock,
+    ITokenService tokenService, RefreshToken.IRefreshTokenStore refreshTokens)
+    : ICommandHandler<ChangePasswordCommand, ChangePasswordResponse>
 {
-    public async Task<Result<Unit>> HandleAsync(ChangePasswordCommand command, CancellationToken ct)
+    public async Task<Result<ChangePasswordResponse>> HandleAsync(ChangePasswordCommand command, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(command.UserId, ct);
         if (user is null)
         {
-            return Result.Failure<Unit>(Error.NotFound("User.NotFound", "Usuario no encontrado."));
+            return Result.Failure<ChangePasswordResponse>(Error.NotFound("User.NotFound", "Usuario no encontrado."));
         }
 
         if (!passwordHasher.Verify(command.CurrentPassword, user.Credentials.PasswordHash))
         {
-            return Result.Failure<Unit>(Error.Validation("ChangePassword.WrongCurrent", "La contraseña actual no es correcta."));
+            return Result.Failure<ChangePasswordResponse>(Error.Validation("ChangePassword.WrongCurrent", "La contraseña actual no es correcta."));
         }
 
         var result = user.ChangePassword(passwordHasher.Hash(command.NewPassword), clock);
         if (result.IsFailure)
         {
-            return Result.Failure<Unit>(result.Error);
+            return Result.Failure<ChangePasswordResponse>(result.Error);
         }
 
         await users.UpdateAsync(user, ct);
-        return Result.Success(Unit.Value);
+
+        // Security audit 2026-12: a new password ends every other session (stolen refresh tokens stop working).
+        await refreshTokens.RevokeAllForUserAsync(user.Id, ct);
+
+        var (accessToken, expiresAt) = tokenService.CreateAccessToken(
+            user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles, user.Credentials.MustChangePassword);
+        var (refreshToken, refreshExpiresAt) = tokenService.CreateRefreshToken();
+        await refreshTokens.StoreAsync(user.Id, refreshToken, refreshExpiresAt, ct);
+
+        return Result.Success(new ChangePasswordResponse(accessToken, expiresAt, refreshToken));
     }
 }

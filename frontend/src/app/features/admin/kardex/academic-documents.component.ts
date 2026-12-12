@@ -9,7 +9,7 @@ import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { downloadBlob, termUnit } from '../../../domain/grades';
 
-type Busy = 'card' | 'kardex' | 'certificate' | null;
+type Busy = 'card' | 'kardex' | 'diploma' | 'certificate' | null;
 
 /**
  * Documentos académicos de un alumno (ADR-021/ADR-023): boleta por término congelado (selector),
@@ -55,6 +55,12 @@ export class AcademicDocumentsComponent extends SubscriberComponent {
   protected downloadKardex(): void {
     if (!this.kardex().officialKardexAvailable) return;
     this.download('kardex', this.api.getBlob(`/kardex/${this.studentId()}/pdf`), `Kardex-${this.kardex().enrollmentNumber}.pdf`);
+  }
+
+  /** ADR-037: diploma de conclusión; mismo requisito que el Kardex oficial (formación completa). */
+  protected downloadDiploma(): void {
+    if (!this.kardex().officialKardexAvailable) return;
+    this.download('diploma', this.api.getBlob(`/kardex/${this.studentId()}/diploma/pdf`), `Diploma-${this.kardex().enrollmentNumber}.pdf`);
   }
 
   protected downloadCertificate(): void {

@@ -94,7 +94,7 @@ public sealed class AdmissionRequestDocumentsPdfGenerator : IAdmissionRequestDoc
                         row.RelativeItem().Column(identity =>
                         {
                             identity.Item().Text("Instituto Teológico Shekinah").FontSize(15).Bold().FontColor(PrimaryColor);
-                            identity.Item().Text("Formación Bíblica y Ministerial").FontSize(9).FontColor(Colors.Grey.Darken1);
+                            identity.Item().Text("Carácter, Madurez y Pasión").FontSize(9).FontColor(Colors.Grey.Darken1);
                         });
                     });
                     header.Item().PaddingTop(9).LineHorizontal(1.5f).LineColor(AccentColor);

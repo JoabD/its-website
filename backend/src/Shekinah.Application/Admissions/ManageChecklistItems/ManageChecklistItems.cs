@@ -10,7 +10,8 @@ namespace Shekinah.Application.Admissions.ManageChecklistItems;
 /// del panel de revisión (§3 de la spec). Todo protegido a Administrator — es configuración del
 /// sistema, no operación del día a día.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+// ADR-038: regional administrators read the catalog to review applications; editing it stays global.
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record GetChecklistItemsQuery : IQuery<IReadOnlyList<ChecklistItemListItem>>;
 
 public sealed record ChecklistItemListItem(string Id, string Label, int DisplayOrder, bool IsActive);

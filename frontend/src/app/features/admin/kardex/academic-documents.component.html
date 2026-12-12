@@ -27,6 +27,18 @@
     }
   </div>
 
+  <div class="doc">
+    <div class="doc-title"><i class="bi bi-award"></i> Diploma</div>
+    <div class="doc-actions">
+      <shk-button variant="secondary" [disabled]="!kardex().officialKardexAvailable" [loading]="busy() === 'diploma'" (click)="downloadDiploma()">
+        Descargar
+      </shk-button>
+    </div>
+    @if (!kardex().officialKardexAvailable) {
+      <p class="hint">Se habilita al concluir la formación completa.</p>
+    }
+  </div>
+
   @if (canIssueCertificate()) {
     <div class="doc">
       <div class="doc-title"><i class="bi bi-patch-check"></i> Constancia de estudios</div>

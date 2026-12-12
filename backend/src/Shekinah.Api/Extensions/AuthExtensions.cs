@@ -19,6 +19,13 @@ public static class AuthExtensions
         var jwtSection = configuration.GetSection(JwtOptions.SectionName);
         var signingKey = jwtSection["SigningKey"] ?? throw new InvalidOperationException("Jwt:SigningKey no configurada.");
 
+        // Security audit 2026-12: HS256 needs at least 256 bits; a short key can be brute-forced offline
+        // from any issued token. Refuse to start instead of running with a weak key.
+        if (Encoding.UTF8.GetByteCount(signingKey) < 32)
+        {
+            throw new InvalidOperationException("Jwt:SigningKey debe tener al menos 32 caracteres aleatorios.");
+        }
+
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {

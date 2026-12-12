@@ -1,9 +1,11 @@
 import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
-import { AdminUpdateUserRequestDto, UserListItemDto } from '../../../api/schema';
+import { AdminUpdateUserRequestDto, RegionListItemDto, UpdateUserRequestDto, UserListItemDto } from '../../../api/schema';
+import { ASSIGNABLE_STAFF_ROLES, ROLE_LABELS, UserRole } from '../../../domain/models';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { InputComponent } from '../../../shared/ui/input/input.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -21,6 +23,10 @@ import { SwipeToCloseDirective } from '../../../shared/gestures/swipe-to-close.d
  *
  * ADR-032: para ALUMNOS (se abre desde Calificaciones → «Editar alumno») no hay sección de
  * contraseña ni correo de aviso — los alumnos no tienen acceso al sistema por ahora.
+ *
+ * ADR-038: for staff the panel also changes the role between "Administrador general" and
+ * "Administrador regional" (+ region), through PUT /users/{id}. Accounts with a legacy role
+ * (teacher/secretary) keep it unless the admin picks one of the two.
  */
 @Component({
   selector: 'shk-edit-user-drawer',
@@ -48,6 +54,19 @@ export class EditUserDrawerComponent {
   /** ADR-032: los alumnos no tienen usuario por ahora, así que no se les asigna contraseña. */
   protected readonly isStudent = computed(() => this.user()?.role === 'Student');
 
+  protected readonly assignableRoles = ASSIGNABLE_STAFF_ROLES;
+  protected readonly role = signal<UserRole>('Administrator');
+  protected readonly regionId = signal('');
+  protected readonly needsRegion = computed(() => this.role() === 'RegionalCoordinator');
+  protected readonly regions = toSignal(
+    this.api.get<RegionListItemDto[]>('/catalog/regions').pipe(catchError(() => of<RegionListItemDto[]>([]))),
+    { initialValue: [] as RegionListItemDto[] },
+  );
+
+  protected roleLabel(role: UserRole): string {
+    return ROLE_LABELS[role] ?? role;
+  }
+
   private lastFocusedElement: HTMLElement | null = null;
 
   constructor() {
@@ -67,6 +86,8 @@ export class EditUserDrawerComponent {
       this.email.set(u?.email ?? '');
       this.phone.set(u?.phone ?? '');
       this.newPassword.set('');
+      this.role.set(u?.role ?? 'Administrator');
+      this.regionId.set(u?.regionId ?? '');
       this.error.set(null);
       queueMicrotask(() => this.panelRef()?.nativeElement.focus());
     });
@@ -89,6 +110,11 @@ export class EditUserDrawerComponent {
       return;
     }
 
+    if (!this.isStudent() && this.needsRegion() && !this.regionId()) {
+      this.error.set('Selecciona la región que administrará.');
+      return;
+    }
+
     const body: AdminUpdateUserRequestDto = {
       fullName: this.fullName().trim(),
       email: this.email().trim(),
@@ -96,9 +122,15 @@ export class EditUserDrawerComponent {
       newPassword: password || null,
     };
 
+    const requests: Observable<void>[] = [this.api.put<void>(`/users/${u.id}/profile`, body)];
+    const regionId = this.needsRegion() ? this.regionId() : null;
+    if (!this.isStudent() && (this.role() !== u.role || (regionId ?? null) !== (u.regionId ?? null))) {
+      const scope: UpdateUserRequestDto = { role: this.role(), regionId };
+      requests.push(this.api.put<void>(`/users/${u.id}`, scope));
+    }
+
     this.submitting.set(true);
-    this.api
-      .put<void>(`/users/${u.id}/profile`, body)
+    forkJoin(requests)
       .pipe(
         map(() => ({ ok: true as const })),
         catchError((error) => of({ ok: false as const, error })),

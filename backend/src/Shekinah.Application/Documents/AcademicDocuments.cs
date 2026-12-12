@@ -155,7 +155,7 @@ internal static class CurrentTermReportCards
 /// boleta congelada tal cual; si no, procede solo cuando el alumno tiene TODAS las calificaciones del
 /// término (409 <c>ReportCard.Incomplete</c> con las materias que faltan) y se emite con folio + QR.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record IssueStudentTermReportCardCommand(string StudentId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : ICommand<DocumentFile>;
 
 public sealed class IssueStudentTermReportCardCommandHandler(
@@ -219,7 +219,7 @@ public sealed class IssueStudentTermReportCardCommandHandler(
 /// término y, de los alumnos que lo cursan hoy, solo los que ya tienen TODAS sus calificaciones (se
 /// emiten con folio + QR). Los incompletos se omiten (la pantalla avisa quiénes); si no queda
 /// ninguna, 409 <c>ReportCard.NoneComplete</c> en lugar de un PDF vacío.</summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record IssueBulkReportCardsCommand(Modality Modality, string? RegionId, int Term, StudyPlan Plan = StudyPlan.Quarterly) : ICommand<DocumentFile>;
 
 public sealed class IssueBulkReportCardsCommandValidator : AbstractValidator<IssueBulkReportCardsCommand>
@@ -233,12 +233,19 @@ public sealed class IssueBulkReportCardsCommandValidator : AbstractValidator<Iss
 
 public sealed class IssueBulkReportCardsCommandHandler(
     ITermReportCardRepository reportCards, IIssuedDocumentRepository issued, GradeGroupResolver resolver, ICourseOfferingRepository offerings,
-    ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock)
+    ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock, IRegionScopeResolver? regionScope = null)
     : ICommandHandler<IssueBulkReportCardsCommand, DocumentFile>
 {
     public async Task<Result<DocumentFile>> HandleAsync(IssueBulkReportCardsCommand command, CancellationToken ct)
     {
-        var regionId = string.IsNullOrWhiteSpace(command.RegionId) ? null : command.RegionId;
+        // ADR-038: a regional administrator only gets their own region's report cards.
+        var scoped = regionScope.Restrict(string.IsNullOrWhiteSpace(command.RegionId) ? null : command.RegionId);
+        if (scoped.IsFailure)
+        {
+            return Result.Failure<DocumentFile>(scoped.Error);
+        }
+
+        var regionId = scoped.Value;
         var cards = await reportCards.GetByTermAsync(command.Term, command.Modality, command.Plan, regionId, ct);
         var models = cards
             .Select(c => (Region: c.Student.RegionName ?? string.Empty, Name: c.Student.FullName, Model: AcademicPdfModels.ReportCard(c, clock.UtcNow)))
@@ -292,7 +299,8 @@ public sealed record IssueKardexCommand(string StudentId) : ICommand<DocumentFil
 
 public sealed class IssueKardexCommandHandler(
     IUserRepository users, ICourseOfferingRepository offerings, ITermReportCardRepository reportCards, IIssuedDocumentRepository issued,
-    IRegionScopeResolver regionScope, ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock)
+    IRegionScopeResolver regionScope, ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock,
+    Domain.Catalog.ISubjectRepository? subjects = null)
     : ICommandHandler<IssueKardexCommand, DocumentFile>
 {
     public async Task<Result<DocumentFile>> HandleAsync(IssueKardexCommand command, CancellationToken ct)
@@ -304,8 +312,120 @@ public sealed class IssueKardexCommandHandler(
         }
 
         var record = await AcademicRecordBuilder.BuildAsync(student.Value, reportCards, offerings, ct);
-        return await AcademicDocumentIssuer.IssueKardexAsync(record, issued, pdf, currentUser, clock, ct);
+        return await AcademicDocumentIssuer.IssueKardexAsync(record, issued, pdf, currentUser, clock, ct, subjects);
     }
+}
+
+/// <summary>
+/// ADR-037: diploma de conclusión. Mismo requisito que el Kardex oficial (RN-30: las 6 boletas
+/// congeladas o Egresado), porque ambos se entregan al terminar la formación completa. Cada
+/// emisión queda registrada como <see cref="IssuedDocument"/> (folio ITS-D-…) y su QR se verifica igual.
+/// </summary>
+[RequireRole(UserRole.Student, UserRole.Administrator, UserRole.RegionalCoordinator, UserRole.RegionalSecretary)]
+public sealed record IssueDiplomaCommand(string StudentId) : ICommand<DocumentFile>;
+
+public sealed class IssueDiplomaCommandHandler(
+    IUserRepository users, ICourseOfferingRepository offerings, ITermReportCardRepository reportCards, IIssuedDocumentRepository issued,
+    IRegionScopeResolver regionScope, ICurrentUser currentUser, IAcademicDocumentPdfGenerator pdf, IClock clock)
+    : ICommandHandler<IssueDiplomaCommand, DocumentFile>
+{
+    public async Task<Result<DocumentFile>> HandleAsync(IssueDiplomaCommand command, CancellationToken ct)
+    {
+        var student = await StudentAccess.ResolveAsync(command.StudentId, users, regionScope, currentUser, ct);
+        if (student.IsFailure)
+        {
+            return Result.Failure<DocumentFile>(student.Error);
+        }
+
+        var record = await AcademicRecordBuilder.BuildAsync(student.Value, reportCards, offerings, ct);
+        if (!record.OfficialKardexAvailable)
+        {
+            var missing = string.Join(", ", record.MissingTermsForKardex);
+            return Result.Failure<DocumentFile>(Error.Conflict(
+                "Diploma.ProgramNotCompleted",
+                $"El diploma se emite al concluir la formación completa. Faltan las boletas de los {AcademicLabels.TermUnit(record.Plan)}s: {missing}."));
+        }
+
+        var s = record.Student;
+        var now = clock.UtcNow;
+        var folio = DocumentFolio.New(DocumentType.Diploma, now);
+        var model = new DiplomaPdfModel(
+            folio, s.Profile.FullName.FullName, s.Matricula, AcademicLabels.ModalityName(s.Modality), AcademicLabels.PlanName(record.Plan),
+            ProgramGeneration.Of(record, now), now);
+        var bytes = pdf.GenerateDiploma(model);
+
+        await issued.AddAsync(new IssuedDocument(
+            EntityId.NewId(), folio, DocumentType.Diploma, s.Id, s.Profile.FullName.FullName,
+            $"Diploma — Formación Teológica Integral, modalidad {AcademicLabels.ModalityName(s.Modality).ToLowerInvariant()}, generación {model.Generation}",
+            now, currentUser.UserId ?? "system"), ct);
+
+        return Result.Success(new DocumentFile($"Diploma-{s.EnrollmentNumber.Value}.pdf", "application/pdf", bytes));
+    }
+}
+
+/// <summary>
+/// ADR-037: "generación 2023–2026" para el certificado y el diploma. El inicio sale del año escrito
+/// en el periodo del primer término congelado (las capturas históricas guardan el periodo como
+/// texto libre, p. ej. "Enero–Abril 2023") o, si no trae año, de la fecha de alta; el fin, de la
+/// fecha de egreso, del periodo del último término o de la fecha de emisión.
+/// </summary>
+public static class ProgramGeneration
+{
+    private static readonly System.Text.RegularExpressions.Regex Year =
+        new(@"\b(19|20)\d{2}\b", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public static string Of(AcademicRecord record, DateTime issuedAtUtc)
+    {
+        var frozen = record.FrozenTerms.OrderBy(t => t.Term).ToList();
+        var academic = record.Student.Academic;
+        var start = FirstYear(frozen.FirstOrDefault()?.PeriodName) ?? academic?.EnrolledAtUtc.Year ?? issuedAtUtc.Year;
+        var end = academic?.GraduatedAtUtc?.Year ?? LastYear(frozen.LastOrDefault()?.PeriodName) ?? issuedAtUtc.Year;
+        if (end < start)
+        {
+            end = start;
+        }
+
+        // As printed on the institute's diploma: "2023-2026" (plain hyphen).
+        return start == end ? start.ToString(CultureInfo.InvariantCulture) : $"{start}-{end}";
+    }
+
+    private static readonly string[] Months =
+        ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+
+    /// <summary>
+    /// The certificate's "DE ENERO 2023 A ENERO 2026": start = first month named in the first frozen
+    /// term's period (else the enrollment date); end = graduation date (else the issue date).
+    /// </summary>
+    public static string StudyPeriod(AcademicRecord record, DateTime issuedAtUtc)
+    {
+        var frozen = record.FrozenTerms.OrderBy(t => t.Term).FirstOrDefault();
+        var academic = record.Student.Academic;
+        var enrolled = academic?.EnrolledAtUtc ?? issuedAtUtc;
+        var startMonth = FirstMonth(frozen?.PeriodName) ?? enrolled.Month;
+        var startYear = FirstYear(frozen?.PeriodName) ?? enrolled.Year;
+        var end = academic?.GraduatedAtUtc ?? issuedAtUtc;
+        return $"DE {Months[startMonth - 1]} {startYear} A {Months[end.Month - 1]} {end.Year}";
+    }
+
+    public static int? FirstMonth(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var upper = text.ToUpperInvariant();
+        var hits = Months.Select((name, i) => (Index: upper.IndexOf(name, StringComparison.Ordinal), Month: i + 1))
+            .Where(h => h.Index >= 0).OrderBy(h => h.Index).ToList();
+        return hits.Count == 0 ? null : hits[0].Month;
+    }
+
+    public static int? FirstYear(string? text) => Years(text).Cast<int?>().FirstOrDefault();
+
+    public static int? LastYear(string? text) => Years(text).Cast<int?>().LastOrDefault();
+
+    private static IEnumerable<int> Years(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? [] : Year.Matches(text).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture));
 }
 
 /// <summary>Constancia de estudios (RN-30): procede mientras el Kardex oficial todavía no.</summary>
@@ -335,7 +455,8 @@ public sealed class IssueEnrollmentCertificateCommandHandler(
 internal static class AcademicDocumentIssuer
 {
     public static async Task<Result<DocumentFile>> IssueKardexAsync(
-        AcademicRecord record, IIssuedDocumentRepository issued, IAcademicDocumentPdfGenerator pdf, ICurrentUser currentUser, IClock clock, CancellationToken ct)
+        AcademicRecord record, IIssuedDocumentRepository issued, IAcademicDocumentPdfGenerator pdf, ICurrentUser currentUser, IClock clock, CancellationToken ct,
+        Domain.Catalog.ISubjectRepository? subjects = null)
     {
         if (!record.OfficialKardexAvailable)
         {
@@ -347,10 +468,21 @@ internal static class AcademicDocumentIssuer
 
         var student = record.Student;
         var folio = DocumentFolio.New(DocumentType.Kardex, clock.UtcNow);
-        var model = new KardexPdfModel(
-            folio, AcademicPdfModels.Student(student), student.Academic?.IsGraduated ?? false,
-            record.FrozenTerms.Select(AcademicPdfModels.Term).ToList(), record.GeneralAverage, clock.UtcNow);
-        var bytes = pdf.GenerateKardex(model);
+        // ADR-037: el Kardex oficial se imprime con el formato de certificado de estudios del Instituto.
+        var terms = record.FrozenTerms.OrderBy(t => t.Term).Select(AcademicPdfModels.Term).ToList();
+        var covered = terms.Sum(t => t.Lines.Count);
+        var inPlan = covered;
+        if (subjects is not null)
+        {
+            var curriculum = await subjects.GetByPlanAsync(record.Plan, ct);
+            inPlan = Math.Max(covered, curriculum.Count(s => s.IsActive && s.TermNumber is { Value: >= 1 and <= OfficialKardexPolicy.TermsPerPlan }));
+        }
+
+        var model = new StudiesCertificatePdfModel(
+            folio, AcademicPdfModels.Student(student), AcademicLabels.ModalityName(student.Modality), AcademicLabels.PlanName(record.Plan),
+            ProgramGeneration.Of(record, clock.UtcNow), terms, covered, inPlan, record.GeneralAverage, clock.UtcNow,
+            ProgramGeneration.StudyPeriod(record, clock.UtcNow));
+        var bytes = pdf.GenerateStudiesCertificate(model);
 
         await issued.AddAsync(new IssuedDocument(
             EntityId.NewId(), folio, DocumentType.Kardex, student.Id, student.Profile.FullName.FullName,
@@ -505,6 +637,7 @@ public sealed class VerifyDocumentQueryHandler(ITermReportCardRepository reportC
         {
             DocumentType.Kardex => "Kardex oficial",
             DocumentType.ReportCard => "Boleta de calificaciones",
+            DocumentType.Diploma => "Diploma",
             _ => "Constancia de estudios",
         };
         var student = await users.GetByIdAsync(document.StudentId, ct);

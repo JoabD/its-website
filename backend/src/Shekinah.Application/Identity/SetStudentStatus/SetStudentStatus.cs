@@ -14,10 +14,10 @@ namespace Shekinah.Application.Identity.SetStudentStatus;
 /// reutiliza el mismo Status que ya existe en el dominio (User.Deactivate()/Reactivate(),
 /// UserStatus.Active/Inactive) — no se modela un estatus aparte solo para alumnos.
 /// </summary>
-[RequireRole(UserRole.Administrator)]
+[RequireRole(UserRole.Administrator, UserRole.RegionalCoordinator)]
 public sealed record SetStudentStatusCommand(string StudentId, bool Active) : ICommand<Unit>;
 
-public sealed class SetStudentStatusCommandHandler(IUserRepository users) : ICommandHandler<SetStudentStatusCommand, Unit>
+public sealed class SetStudentStatusCommandHandler(IUserRepository users, IRegionScopeResolver? regionScope = null) : ICommandHandler<SetStudentStatusCommand, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(SetStudentStatusCommand command, CancellationToken ct)
     {
@@ -30,6 +30,12 @@ public sealed class SetStudentStatusCommandHandler(IUserRepository users) : ICom
         if (user.Role != UserRole.Student)
         {
             return Result.Failure<Unit>(Error.Validation("SetStudentStatus.NotAStudent", "El usuario indicado no es un alumno."));
+        }
+
+        // ADR-038: a regional administrator only (de)activates students of their own region.
+        if (!regionScope.Allows(user))
+        {
+            return Result.Failure<Unit>(RegionScope.OutOfScope);
         }
 
         if (command.Active) user.Reactivate(); else user.Deactivate();

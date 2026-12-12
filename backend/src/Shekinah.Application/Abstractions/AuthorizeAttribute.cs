@@ -16,3 +16,12 @@ public sealed class RequireRoleAttribute(params UserRole[] roles) : Attribute
 /// <summary>Marca explícita de que el caso de uso es accesible sin autenticación (contrato §7 [anónimo]).</summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class AllowAnonymousUseCaseAttribute : Attribute;
+
+/// <summary>
+/// ADR-040 (RN-24): use cases still reachable while the account must change its temporary
+/// password — reading the current user and changing the password. Everything else answers 403
+/// <c>Auth.PasswordChangeRequired</c> until then (enforced in AuthorizationBehavior, not only in
+/// the Angular guard).
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class AllowedBeforePasswordChangeAttribute : Attribute;

@@ -40,7 +40,8 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: unknown) => {
-      const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/refresh');
+      const isAuthEndpoint =
+        req.url.includes('/auth/login') || req.url.includes('/auth/refresh') || req.url.includes('/auth/logout');
 
       if (error instanceof HttpErrorResponse && error.status === 401 && req.url.includes('/api/') && !isAuthEndpoint) {
         return authStore.refreshAccessToken().pipe(

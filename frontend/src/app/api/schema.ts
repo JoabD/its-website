@@ -50,6 +50,9 @@ export interface RefreshTokenResponseDto {
   refreshToken: string;
 }
 
+/** ADR-040: POST /auth/change-password returns a fresh token pair (all sessions are revoked). */
+export type ChangePasswordResponseDto = RefreshTokenResponseDto;
+
 export interface CurrentUserDto {
   id: string;
   enrollmentNumber: number;
@@ -60,6 +63,8 @@ export interface CurrentUserDto {
   fullName: string;
   email: string;
   regionName: string | null;
+  /** ADR-038: set for regional administrators. */
+  regionId?: string | null;
   modality: ModalityDto | null;
   currentTerm: number | null;
   mustChangePassword: boolean;
@@ -251,6 +256,8 @@ export interface UserListItemDto {
   /** Regiones donde esta persona da clases (2026-10, "un profesor puede ser asignado a varias
    * regiones") — solo relevante cuando role es Teacher o extraRoles incluye Teacher. */
   teachingRegionNames: string[];
+  /** ADR-038: lets the edit panel preselect a regional administrator's region. */
+  regionId?: string | null;
 }
 
 /** Panel de Usuarios → "Agregar usuario": alta de cualquier rol de staff (no alumnos — esos van

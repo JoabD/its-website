@@ -65,6 +65,8 @@ public static class AcademicEndpoints
         // las "entries" de la vista previa a PUT /grades/matrix.
         group.MapPost("/grades/import/preview", async (Modality modality, string? regionId, int term, StudyPlan? plan, IFormFile file, IDispatcher dispatcher, CancellationToken ct) =>
         {
+            if (UploadLimits.RejectIfInvalidSpreadsheet(file) is { } rejected) return rejected;
+
             await using var stream = file.OpenReadStream();
             return (await dispatcher.QueryAsync(new PreviewGradeImportQuery(modality, regionId, term, file.FileName, stream, plan ?? StudyPlan.Quarterly), ct)).ToApiResult();
         }).DisableAntiforgery();

@@ -31,7 +31,7 @@ public sealed class SendKardexEmailCommandHandler(
     Domain.Identity.IUserRepository users, Domain.Academics.ICourseOfferingRepository offerings,
     Domain.Academics.ReportCards.ITermReportCardRepository reportCards, Domain.Academics.ReportCards.IIssuedDocumentRepository issued,
     Domain.Academics.IAcademicPeriodRepository periods, IRegionScopeResolver regionScope, ICurrentUser currentUser,
-    IAcademicDocumentPdfGenerator pdfGenerator, IEmailSender emailSender, IClock clock)
+    IAcademicDocumentPdfGenerator pdfGenerator, IEmailSender emailSender, IClock clock, Domain.Catalog.ISubjectRepository? subjects = null)
     : ICommandHandler<SendKardexEmailCommand, SendKardexEmailResponse>
 {
     public async Task<Result<SendKardexEmailResponse>> HandleAsync(SendKardexEmailCommand command, CancellationToken ct)
@@ -70,7 +70,7 @@ public sealed class SendKardexEmailCommandHandler(
         Result<DocumentFile> documentResult;
         if (record.OfficialKardexAvailable)
         {
-            documentResult = await Documents.AcademicDocumentIssuer.IssueKardexAsync(record, issued, pdfGenerator, currentUser, clock, ct);
+            documentResult = await Documents.AcademicDocumentIssuer.IssueKardexAsync(record, issued, pdfGenerator, currentUser, clock, ct, subjects);
         }
         else
         {

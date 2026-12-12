@@ -15,7 +15,7 @@
         <header class="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
           <div>
             <h2 class="text-xl font-bold text-slate-900">Editar usuario</h2>
-            <p class="mt-1 text-sm text-slate-500">Matrícula {{ u.enrollmentNumber }} · {{ u.role }}</p>
+            <p class="mt-1 text-sm text-slate-500">Matrícula {{ u.enrollmentNumber }} · {{ roleLabel(u.role) }}</p>
           </div>
           <button
             type="button"
@@ -36,6 +36,32 @@
             <shk-input label="Teléfono" [required]="true" [ngModel]="phone()" (ngModelChange)="phone.set($event)" [ngModelOptions]="{standalone: true}" />
 
             @if (!isStudent()) {
+            <div class="space-y-3 rounded-xl border border-slate-200 p-4" data-testid="role-section">
+              <label class="flex flex-col gap-1.5 text-sm">
+                <span class="font-medium text-slate-700">Rol</span>
+                <select class="shk-field" name="role" [ngModel]="role()" (ngModelChange)="role.set($event)" [ngModelOptions]="{standalone: true}">
+                  @if (!assignableRoles.includes(u.role)) {
+                    <option [value]="u.role">{{ roleLabel(u.role) }}</option>
+                  }
+                  @for (r of assignableRoles; track r) {
+                    <option [value]="r">{{ roleLabel(r) }}</option>
+                  }
+                </select>
+              </label>
+              @if (needsRegion()) {
+                <label class="flex flex-col gap-1.5 text-sm">
+                  <span class="font-medium text-slate-700">Región que administra</span>
+                  <select class="shk-field" name="regionId" [ngModel]="regionId()" (ngModelChange)="regionId.set($event)" [ngModelOptions]="{standalone: true}">
+                    <option value="">Selecciona una región…</option>
+                    @for (region of regions(); track region.id) {
+                      <option [value]="region.id">{{ region.name }}</option>
+                    }
+                  </select>
+                  <span class="text-xs text-slate-500">Solo verá y administrará la información de esta región.</span>
+                </label>
+              }
+            </div>
+
             <div class="rounded-xl border border-dashed border-slate-300 p-4" data-testid="password-section">
               <shk-input
                 label="Nueva contraseña (opcional)"

@@ -45,7 +45,8 @@ export const ADMIN_ROUTES: Routes = [
           {
             path: 'inscripciones',
             title: 'Inscripciones | Panel ITS',
-            canActivate: [roleGuard(['Administrator'])],
+            // ADR-038: a regional administrator reviews only their region's applications (server-enforced).
+            canActivate: [roleGuard(['Administrator', 'RegionalCoordinator'])],
             loadComponent: () =>
               import('./features/admin/admissions/admissions.component').then((m) => m.AdmissionsComponent),
           },
@@ -99,7 +100,8 @@ export const ADMIN_ROUTES: Routes = [
             title: 'Calificaciones | Panel ITS',
             // ADR-021/022: captura por matriz (grupo × materias), solo Administrator mientras no
             // regresen las funciones de profesor.
-            canActivate: [roleGuard(['Administrator'])],
+            // ADR-038: also the regional administrator, pinned to their region by the server.
+            canActivate: [roleGuard(['Administrator', 'RegionalCoordinator'])],
             loadComponent: () => import('./features/admin/grades/grades.component').then((m) => m.GradesComponent),
           },
           {

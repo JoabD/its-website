@@ -4,6 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 import { ApiClient } from '../../../core/http/api-client';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { ApplicationListItemDto, PagedResultDto } from '../../../api/schema';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -42,6 +43,8 @@ const STATUS_TABS: { value: StatusTab; label: string }[] = [
 export class AdmissionsComponent {
   private readonly api = inject(ApiClient);
   private readonly toast = inject(ToastService);
+  /** ADR-038: deleting applications stays with the global administrator (the server enforces it). */
+  protected readonly canDelete = inject(AuthStore).role() === 'Administrator';
 
   protected readonly statusTabs = STATUS_TABS;
 

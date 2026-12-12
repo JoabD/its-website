@@ -46,7 +46,7 @@ public sealed class UserRepository(MongoContext context) : IUserRepository
         // por "extraRoles" con el mismo valor hace match si el arreglo lo incluye.
         if (role is not null) filter &= builder.Or(builder.Eq("role", role.Value.ToString()), builder.Eq("extraRoles", role.Value.ToString()));
         if (!string.IsNullOrWhiteSpace(regionId)) filter &= builder.Eq("region.id", ObjectId.Parse(regionId));
-        if (!string.IsNullOrWhiteSpace(searchText)) filter &= builder.Regex("profile.fullName", new BsonRegularExpression(searchText, "i"));
+        if (!string.IsNullOrWhiteSpace(searchText)) filter &= builder.Regex("profile.fullName", new BsonRegularExpression(System.Text.RegularExpressions.Regex.Escape(searchText.Trim()), "i"));
 
         var total = await context.Users.CountDocumentsAsync(filter, cancellationToken: ct);
         var docs = await context.Users.Find(filter).Skip((page - 1) * pageSize).Limit(pageSize).ToListAsync(ct);

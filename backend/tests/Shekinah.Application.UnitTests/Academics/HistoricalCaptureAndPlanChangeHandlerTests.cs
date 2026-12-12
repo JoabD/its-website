@@ -124,11 +124,12 @@ public class HistoricalCaptureAndPlanChangeHandlerTests
         // El Kardex oficial se emite (y queda registrado para su QR).
         var issued = Substitute.For<IIssuedDocumentRepository>();
         var pdf = Substitute.For<IAcademicDocumentPdfGenerator>();
-        pdf.GenerateKardex(Arg.Any<KardexPdfModel>()).Returns([1, 2, 3]);
+        pdf.GenerateStudiesCertificate(Arg.Any<StudiesCertificatePdfModel>()).Returns([1, 2, 3]);
         var file = await new IssueKardexCommandHandler(fx.Users, fx.Offerings, fx.ReportCards, issued, fx.RegionScope, fx.CurrentUser, pdf, fx.Clock)
             .HandleAsync(new IssueKardexCommand(ana.Id), Ct);
         file.IsSuccess.ShouldBeTrue();
-        pdf.Received(1).GenerateKardex(Arg.Is<KardexPdfModel>(m => m.Terms.Count == 6 && m.Terms.Count(t => t.IsHistorical) == 5));
+        // ADR-037: el Kardex oficial sale con el formato de certificado de estudios.
+        pdf.Received(1).GenerateStudiesCertificate(Arg.Is<StudiesCertificatePdfModel>(m => m.Terms.Count == 6 && m.Terms.Count(t => t.IsHistorical) == 5));
         await issued.Received(1).AddAsync(Arg.Any<IssuedDocument>(), Arg.Any<CancellationToken>());
     }
 

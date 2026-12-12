@@ -9,7 +9,7 @@ import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { InputComponent } from '../../../shared/ui/input/input.component';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { SwipeToCloseDirective } from '../../../shared/gestures/swipe-to-close.directive';
-import { ROLE_LABELS, UserRole } from '../../../domain/models';
+import { ASSIGNABLE_STAFF_ROLES, ROLE_LABELS, UserRole } from '../../../domain/models';
 
 /** Roles que se pueden dar de alta desde este panel — Student queda fuera a propósito: tiene su
  * propio flujo en Alumnos → "Agregar alumno" (matrícula, plan, cuatrimestre), que este panel no
@@ -21,7 +21,8 @@ import { ROLE_LABELS, UserRole } from '../../../domain/models';
  * la opción de asignar como profesor a alguien que ya existe en el sistema. Este panel genérico
  * sigue siendo el alta para Administrator/Coordinador/Secretario regional, que sí necesitan correo
  * desde el inicio porque sí entran a iniciar sesión de inmediato. */
-const ASSIGNABLE_ROLES: readonly UserRole[] = ['Administrator', 'RegionalCoordinator', 'RegionalSecretary'];
+// ADR-038: only global or regional administrators for now.
+const ASSIGNABLE_ROLES: readonly UserRole[] = ASSIGNABLE_STAFF_ROLES;
 
 /**
  * Panel de Usuarios → "Agregar usuario" (RN-12: solo Administrator). Mismo patrón visual que

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Scalar.AspNetCore;
 using Serilog;
@@ -43,29 +44,30 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
+// Security audit 2026-12: CORS used to reflect ANY origin with credentials. The API authenticates
+// with a Bearer token (no cookies), so credentials are not needed, and only the configured origins
+// (Cors:AllowedOrigins, overridable with Cors__AllowedOrigins__N in the host) may call it.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
-    // Nota: no se puede usar AllowAnyOrigin() junto con AllowCredentials() (bloqueado por el
-    // propio navegador). SetIsOriginAllowed(_ => true) logra el mismo efecto práctico —
-    // aceptar cualquier origen— reflejando dinámicamente el Origin recibido, sin romper esa regla.
-    // TODO: una vez que los dominios finales (Vercel + custom domain) estén estables, volver a
-    // restringir con WithOrigins(...) usando Cors:AllowedOrigins para mayor seguridad.
-    .SetIsOriginAllowed(_ => true)
+    .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()
-    .AllowCredentials()));
+    .WithExposedHeaders("Content-Disposition")));
 
+// Security audit 2026-12: the "login"/"public-forms" limiters existed but were never attached to
+// any endpoint, and as plain fixed windows they would have been shared by every client. Now they
+// are partitioned per client IP and attached in the endpoint mappings (RateLimitPolicies).
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("login", limiterOptions =>
-    {
-        limiterOptions.PermitLimit = 10;
-        limiterOptions.Window = TimeSpan.FromMinutes(1);
-    });
-    options.AddFixedWindowLimiter("public-forms", limiterOptions =>
-    {
-        limiterOptions.PermitLimit = 20;
-        limiterOptions.Window = TimeSpan.FromMinutes(1);
-    });
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimitPolicies.Auth, context => PerClientIp(context, permitLimit: 10));
+    options.AddPolicy(RateLimitPolicies.PublicForms, context => PerClientIp(context, permitLimit: 20));
+    options.AddPolicy(RateLimitPolicies.PublicLookup, context => PerClientIp(context, permitLimit: 30));
+
+    static RateLimitPartition<string> PerClientIp(HttpContext context, int permitLimit) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
 });
 
 builder.Services.AddHealthChecks()
@@ -98,7 +100,10 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
     context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
-    context.Response.Headers.Append("Content-Security-Policy", "default-src 'self'");
+    // Security audit 2026-12: the API only serves JSON and PDFs, so nothing may frame it.
+    context.Response.Headers.Append("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'");
+    context.Response.Headers.Append("X-Frame-Options", "DENY");
+    context.Response.Headers.Append("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     await next();
 });
 

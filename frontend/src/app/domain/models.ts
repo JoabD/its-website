@@ -53,11 +53,15 @@ export const PROGRAM_TYPE_LABELS: Record<ProgramType, string> = {
   Diploma: 'Diplomado',
 };
 
+/** ADR-038: the only roles Usuarios assigns for now (no student or teacher accounts yet). */
+export const ASSIGNABLE_STAFF_ROLES: readonly UserRole[] = ['Administrator', 'RegionalCoordinator'];
+
 export const ROLE_LABELS: Record<UserRole, string> = {
   Student: 'Alumno',
   Teacher: 'Profesor',
-  Administrator: 'Administrador',
-  RegionalCoordinator: 'Coordinador regional',
+  // ADR-038: "Administrador regional" administers one region (Región 1, Región 2, …, Virtual).
+  Administrator: 'Administrador general',
+  RegionalCoordinator: 'Administrador regional',
   RegionalSecretary: 'Secretario regional',
 };
 
@@ -77,6 +81,8 @@ export interface CurrentUser {
   readonly fullName: string;
   readonly email: string;
   readonly regionName: string | null;
+  /** ADR-038: region a regional administrator is pinned to (the server enforces it; the UI only preselects it). */
+  readonly regionId?: string | null;
   readonly modality: Modality | null;
   readonly currentTerm: number | null;
   readonly mustChangePassword: boolean;

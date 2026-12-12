@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { ChangePasswordResponseDto } from '../../../api/schema';
 import { ApiClient } from '../../../core/http/api-client';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
@@ -39,9 +40,12 @@ export class ChangePasswordComponent {
     this.saving.set(true);
     this.error.set(null);
 
-    this.api.post('/auth/change-password', this.form.getRawValue()).pipe(
+    // ADR-040: the API revokes every session on a password change and returns a fresh token pair
+    // without the "must change password" mark — keep it, or the next call would still get 403.
+    this.api.post<ChangePasswordResponseDto>('/auth/change-password', this.form.getRawValue()).pipe(
       tap({
-        next: () => {
+        next: (tokens) => {
+          this.auth.setTokens(tokens.accessToken, tokens.refreshToken);
           this.toast.success('Contraseña actualizada.');
           this.auth.loadCurrentUser();
           void this.router.navigateByUrl('/admin');

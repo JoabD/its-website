@@ -19,7 +19,9 @@ public static class AdmissionsEndpoints
         var group = app.MapGroup("/api/v1/admissions").WithTags("Admisiones");
 
         group.MapPost("/applications", async (SubmitApplicationCommand command, IDispatcher dispatcher, CancellationToken ct) =>
-            (await dispatcher.SendAsync(command, ct)).ToApiResult(StatusCodes.Status201Created)).AllowAnonymous();
+            (await dispatcher.SendAsync(command, ct)).ToApiResult(StatusCodes.Status201Created))
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.PublicForms);
 
         // Mismo BUG REAL que en UsersEndpoints (ver ahí el detalle): "page"/"pageSize" sin valor por
         // defecto obligan a Minimal API a exigirlos siempre en el query string, o revienta con

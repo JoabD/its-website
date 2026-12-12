@@ -14,7 +14,7 @@ public sealed record ResetPasswordResponse(string TemporaryPassword);
 
 public sealed class ResetPasswordCommandHandler(
     IUserRepository users, IPasswordHasher passwordHasher, IEmailSender emailSender, ICurrentUser currentUser, IClock clock,
-    IStudentPortalSettings studentPortal)
+    IStudentPortalSettings studentPortal, RefreshToken.IRefreshTokenStore? refreshTokens = null)
     : ICommandHandler<ResetPasswordCommand, ResetPasswordResponse>
 {
     public async Task<Result<ResetPasswordResponse>> HandleAsync(ResetPasswordCommand command, CancellationToken ct)
@@ -45,6 +45,12 @@ public sealed class ResetPasswordCommandHandler(
         var temporaryPassword = TemporaryPasswordGenerator.Generate();
         user.ResetPassword(passwordHasher.Hash(temporaryPassword), currentUser.UserId ?? "system", clock);
         await users.UpdateAsync(user, ct);
+
+        // Security audit 2026-12: a reset is the usual answer to a compromised account; end its sessions.
+        if (refreshTokens is not null)
+        {
+            await refreshTokens.RevokeAllForUserAsync(user.Id, ct);
+        }
 
         // Mismo principio de notificación que AdminUpdateUserCommand/CreateUserCommand: quien cambia
         // de contraseña se entera por correo, con la contraseña en texto plano (pedido explícito del

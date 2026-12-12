@@ -27,6 +27,18 @@ public sealed class UpdateUserCommandHandler(IUserRepository users, Domain.Catal
             return Result.Failure<Unit>(Error.NotFound("User.NotFound", "Usuario no encontrado."));
         }
 
+        // ADR-038: roles can only be changed to the ones Usuarios offers today; an account that
+        // already has another role (legacy teacher/secretary) keeps it untouched.
+        if (command.Role != user.Role && !StaffRoles.IsAssignable(command.Role))
+        {
+            return Result.Failure<Unit>(Error.Validation("UpdateUser.RoleNotAssignable", "Solo se pueden asignar los roles de administrador general o regional."));
+        }
+
+        if (command.Role == UserRole.RegionalCoordinator && string.IsNullOrWhiteSpace(command.RegionId))
+        {
+            return Result.Failure<Unit>(Error.Validation("UpdateUser.RegionRequired", "Un administrador regional necesita una región."));
+        }
+
         RegionRef? region = null;
         if (!string.IsNullOrWhiteSpace(command.RegionId))
         {

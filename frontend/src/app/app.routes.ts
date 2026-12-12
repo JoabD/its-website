@@ -14,7 +14,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        title: 'Instituto Shekinah | Formación Bíblica y Ministerial',
+        title: 'Instituto Shekinah | Carácter, Madurez y Pasión',
         data: {
           description:
             'Instituto Teológico Shekinah (ITS): formación bíblica y ministerial con planes de estudio, ' +

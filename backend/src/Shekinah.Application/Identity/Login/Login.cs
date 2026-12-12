@@ -31,6 +31,10 @@ public sealed class LoginCommandHandler(
     Shekinah.Application.Identity.RefreshToken.IRefreshTokenStore refreshTokenStore, IClock clock, IStudentPortalSettings studentPortal)
     : ICommandHandler<LoginCommand, LoginResponse>
 {
+    private static string? dummyHash;
+
+    private static string DummyHash(IPasswordHasher hasher) => dummyHash ??= hasher.Hash(Guid.NewGuid().ToString("N"));
+
     private static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Correo o contraseña incorrectos.");
 
     public async Task<Result<LoginResponse>> HandleAsync(LoginCommand command, CancellationToken ct)
@@ -38,6 +42,9 @@ public sealed class LoginCommandHandler(
         var user = await users.GetByEmailAsync(command.Email.Trim().ToLowerInvariant(), ct);
         if (user is null)
         {
+            // Security audit 2026-12: spend the same BCrypt time as a real check, so response time
+            // does not reveal which emails have an account.
+            passwordHasher.Verify(command.Password, DummyHash(passwordHasher));
             return Result.Failure<LoginResponse>(InvalidCredentials);
         }
 
@@ -67,7 +74,8 @@ public sealed class LoginCommandHandler(
         user.RegisterSuccessfulLogin(clock);
         await users.UpdateAsync(user, ct);
 
-        var (accessToken, expiresAt) = tokenService.CreateAccessToken(user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles);
+        var (accessToken, expiresAt) = tokenService.CreateAccessToken(
+            user.Id, user.EnrollmentNumber.Value, user.Role, user.Region?.Id, user.ExtraRoles, user.Credentials.MustChangePassword);
         var (refreshToken, refreshExpiresAt) = tokenService.CreateRefreshToken();
 
         // BUG REAL encontrado: este handler generaba el refresh token pero nunca lo persistía vía
