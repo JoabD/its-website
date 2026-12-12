@@ -790,3 +790,19 @@ contra qué comparar la propiedad en vez de "es el dueño".
   - `ng test` 64/64 (un caso nuevo en `catalog.component.spec.ts`) y `ng build`.
 - No verificado contra datos reales: no había API ni Mongo accesibles en esta sesión, así que no se midió el nuevo total por cuatrimestre.
 - Si algún día se vuelve a ofrecer el plan Semestral a nuevo ingreso, hay que mostrar el plan como un filtro más del catálogo en lugar de quitar este filtro.
+
+## ADR-042 — Las materias del Diplomado en "Planes" salen del catálogo de materias
+
+**Contexto.** En la página pública de planes (`/planes`), el recuadro del Diplomado mostraba cuatro materias escritas en el código (`diplomaSubjects` en `plans.component.ts`: Eclesiología, Apocalipsis, Neumatología, Administración pastoral). El cliente pidió: "arregla eso para que se tomen las que estan guardadas en el catalogo". Las materias de Diplomado sí viven en el catálogo de materias: son `Subject` creados con `Subject.CreateDiploma` (sembrados por `DatabaseSeeder` y editables en Materias), y `GET /catalog/curriculum` ya las devuelve con `programType = 'Diploma'` (ADR-041). El catálogo fijo `DiplomaPrograms` de ADR-018 es otra cosa: la lista de diplomados que se eligen en la admisión, no sus materias.
+
+**Decisión.**
+- `PlansComponent` pide `/catalog/curriculum` y se queda con las materias `Diploma` ordenadas por `displayOrder` (función pura `diplomaSubjectNames`, con prueba en `plans.component.spec.ts`).
+- `/planes` sigue en `RenderMode.Prerender` (`app.routes.server.ts`). La petición se hace solo en el navegador (`isPlatformBrowser`), para que `ng build` no dependa de que la API responda (el mismo problema de timeout que dejó `/programas` en Client). El HTML prerenderizado muestra "Cargando materias del diplomado…" y el navegador lo reemplaza con la lista.
+- Si la petición falla o el catálogo no tiene materias de Diplomado, el recuadro enlaza al catálogo de materias (`/programas`) en lugar de mostrar una lista vieja.
+- Las tarjetas por cuatrimestre de la misma página siguen fijas en el código; no formaban parte del pedido.
+
+**Consecuencias.**
+- ✅ Verificado en esta sesión: `ng test` 66/66 (2 casos nuevos) y `ng build` sin errores; el `planes/index.html` prerenderizado contiene el texto de carga. Backend sin cambios.
+- No verificado contra la API real: no se abrió la página con datos de producción.
+- Los nombres de las materias del Diplomado ya no aparecen en el HTML prerenderizado (los rastreadores sin JavaScript no los ven). Siguen visibles en el navegador y en `/programas`.
+- Si se quiere quitar también la lista fija de cuatrimestres, el mismo patrón sirve, filtrando `programType === 'Quarterly'` y `plan === 'Quarterly'` como en `groupSubjects()`.

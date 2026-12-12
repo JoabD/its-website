@@ -154,11 +154,20 @@
         </div>
         <span class="shk-chip is-gold diploma-duration">Duración: 20 semanas</span>
       </div>
-      <ul class="diploma-subjects">
-        @for (subject of diplomaSubjects; track subject) {
-          <li><i class="bi bi-bookmark-star" aria-hidden="true"></i> {{ subject }}</li>
-        }
-      </ul>
+      @let subjects = diplomaSubjects();
+      @if (subjects === null) {
+        <p class="diploma-status" aria-live="polite">Cargando materias del diplomado…</p>
+      } @else if (subjects.length) {
+        <ul class="diploma-subjects">
+          @for (subject of subjects; track $index) {
+            <li><i class="bi bi-bookmark-star" aria-hidden="true"></i> {{ subject }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="diploma-status">
+          Consulta las materias del diplomado en el <a routerLink="/programas">catálogo de materias</a>.
+        </p>
+      }
       <a routerLink="/inscripcion" class="pub-btn is-gold"><i class="bi bi-journal-check" aria-hidden="true"></i> Inscríbete al diplomado</a>
     </div>
   </div>
