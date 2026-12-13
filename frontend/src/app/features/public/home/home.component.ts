@@ -9,7 +9,8 @@ interface Modality {
 
 /**
  * Home page (ADR-036). Same copy and real photos as the original Blade home, laid out with the
- * public design system: split navy hero, value cards, "Conócenos" card (mission merged in),
+ * public design system: a full-width banner (/img/hero-shekinah.webp, logo and headline baked
+ * in, so the h1 is visually hidden) over a navy band with the CTAs, stats and modalities, value cards, "Conócenos" card (mission merged in),
  * "Ofrecemos" + "Dirigido a", a photo mosaic (horizontal scroll-snap row on phones — native swipe,
  * so the old carousel and its Ionic gesture directive are no longer needed) and a final CTA.
  * Section ids (#conocenos, #ofrecemos, #dirigido-a, #galeria) are kept for the footer links.
