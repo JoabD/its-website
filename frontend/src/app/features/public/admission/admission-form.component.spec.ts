@@ -38,6 +38,18 @@ describe('AdmissionFormComponent steps (ADR-036)', () => {
     expect(api.step()).toBe(2);
   });
 
+  it('RN-35: does not leave step 1 with a name without surname', () => {
+    const { api } = setup();
+    api.form.patchValue({ fullName: 'Dul', email: 'dul@example.com', phone: '5512345678' });
+    api.nextStep();
+    expect(api.step()).toBe(1);
+    expect(api.form.controls.fullName.errors).toEqual({ fullNameIncomplete: true });
+
+    api.form.patchValue({ fullName: 'Dulce Doe' });
+    api.nextStep();
+    expect(api.step()).toBe(2);
+  });
+
   it('requires a region for Presencial before step 3, and can go back', () => {
     const { api } = setup();
     api.form.patchValue({ fullName: 'Ana Pérez', email: 'ana@example.com', phone: '5512345678' });

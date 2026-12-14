@@ -8,6 +8,8 @@ import { ApiClient } from '../../../core/http/api-client';
 import { RecaptchaService } from '../../../core/security/recaptcha.service';
 import { RegionListItemDto, SubmitApplicationRequestDto, SubmitApplicationResponseDto } from '../../../api/schema';
 import { DIPLOMA_PROGRAMS, Modality } from '../../../domain/models';
+import { FULL_NAME_MESSAGES, normalizeFullName } from '../../../domain/person-name';
+import { fullNameValidator } from '../../../shared/forms/full-name.validator';
 import { SubscriberComponent } from '../../../shared/base/subscriber.component';
 import { PUBLIC_MOBILE_QUERY, mediaQuery } from '../../../shared/layout/media-query';
 
@@ -73,7 +75,8 @@ export class AdmissionFormComponent extends SubscriberComponent {
   );
 
   protected readonly form = this.fb.group({
-    fullName: this.fb.control('', Validators.required),
+    // RN-35 (ADR-043): name and surname, no abbreviations.
+    fullName: this.fb.control('', fullNameValidator),
     email: this.fb.control('', [Validators.required, Validators.email]),
     phone: this.fb.control('', Validators.required),
     modality: this.fb.control<Modality>('Onsite'),
@@ -109,6 +112,14 @@ export class AdmissionFormComponent extends SubscriberComponent {
   });
 
   protected readonly progressPercent = computed(() => Math.round((this.step() / 3) * 100));
+
+  /** Spanish message for the full-name field: required, invalid characters or missing surname. */
+  protected fullNameError(): string {
+    const errors = this.form.controls.fullName.errors;
+    if (errors?.['fullNameInvalidCharacters']) return FULL_NAME_MESSAGES.invalidCharacters;
+    if (errors?.['fullNameIncomplete']) return FULL_NAME_MESSAGES.incomplete;
+    return FULL_NAME_MESSAGES.required;
+  }
 
   protected invalid(control: 'fullName' | 'email' | 'phone'): boolean {
     const field = this.form.controls[control];
@@ -208,6 +219,7 @@ export class AdmissionFormComponent extends SubscriberComponent {
       const recaptchaToken = await this.recaptcha.execute(RECAPTCHA_ACTION);
       const request: SubmitApplicationRequestDto = {
         ...value,
+        fullName: normalizeFullName(value.fullName),
         requestedRegionId: value.modality === 'Onsite' ? value.requestedRegionId : null,
         diplomaProgram: value.modality === 'Diploma' ? value.diplomaProgram : null,
         onlineReason: null,
