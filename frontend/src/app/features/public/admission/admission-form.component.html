@@ -62,9 +62,9 @@
             <div class="step-body field-grid">
               <label class="shk-label span-2">
                 <span>Nombre completo *</span>
-                <input formControlName="fullName" autocomplete="name" class="shk-field" [class.is-invalid]="invalid('fullName')" />
+                <input formControlName="fullName" autocomplete="name" class="shk-field" placeholder="Nombre(s) y apellido(s)" [class.is-invalid]="invalid('fullName')" [attr.aria-invalid]="invalid('fullName')" [attr.aria-describedby]="invalid('fullName') ? 'full-name-error' : null" />
                 @if (invalid('fullName')) {
-                  <small class="pub-field-error">Escribe tu nombre completo.</small>
+                  <small class="pub-field-error" id="full-name-error">{{ fullNameError() }}</small>
                 }
               </label>
               <label class="shk-label">

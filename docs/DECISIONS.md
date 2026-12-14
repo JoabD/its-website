@@ -168,6 +168,7 @@ nombrada en `Shekinah.Domain.UnitTests/Academics/GradesRedesignTests.cs` (ejecut
 | RN-32 | Promover sube un término / egresa; abrir periodo ya no promueve | `RN_32_Promover_sube_un_termino_6_pasa_a_egresado_y_egresado_no_se_promueve` |
 | RN-33 | Captura histórica: solo términos anteriores sin boleta, materias del currículo, etiqueta libre de periodo (ADR-024) | `RN_33_*` (en `HistoricalCaptureAndPlanChangeTests.cs`) |
 | RN-34 | Cambio de plan conserva el término; no con boletas ni egresado; solo retira inscripciones sin calificar (ADR-024) | `RN_34_*` (en `HistoricalCaptureAndPlanChangeTests.cs`) |
+| RN-35 | Solicitud de admisión: nombre completo con nombre(s) y apellido(s), sin abreviaturas; solo letras, espacios, guiones y apóstrofos (ADR-043) | `RN_35_*` (en `Admissions/FullNameTests.cs` y `Application.UnitTests/Admissions/SubmitApplicationFullNameTests.cs`) |
 
 Los casos de uso correspondientes tienen además pruebas de handler en
 `Shekinah.Application.UnitTests/Academics/GradesRedesignHandlerTests.cs`.
@@ -806,3 +807,20 @@ contra qué comparar la propiedad en vez de "es el dueño".
 - No verificado contra la API real: no se abrió la página con datos de producción.
 - Los nombres de las materias del Diplomado ya no aparecen en el HTML prerenderizado (los rastreadores sin JavaScript no los ven). Siguen visibles en el navegador y en `/programas`.
 - Si se quiere quitar también la lista fija de cuatrimestres, el mismo patrón sirve, filtrando `programType === 'Quarterly'` y `plan === 'Quarterly'` como en `groupSubjects()`.
+
+## ADR-043 — Nombre completo obligatorio (nombre y apellido) en la solicitud de admisión
+
+**Contexto.** En el formulario público de admisión, el campo "Nombre completo" solo exigía no estar vacío (frontend) y de 3 a 200 caracteres (`PersonName.Create`). Muchos solicitantes escribían solo un nombre corto ("Dul" en lugar de "Dulce Doe"). El cliente preguntó: "podemos agregar una validación en el form de angular para evitar eso?".
+
+**Decisión.**
+- Nueva regla **RN-35**: el nombre del solicitante, tras recortar y colapsar espacios (y componer acentos, NFC), debe tener al menos dos palabras con 2 letras o más cada una (nombre y apellido). Se permiten los conectores de una letra "y"/"e" ("Pérez y Gómez"), pero no cuentan como palabra. Cada palabra cumple `^\p{L}+(?:['’-]\p{L}+)*$`: letras (acentos, ñ, ü), unidas opcionalmente por guion o apóstrofo. Puntos, dígitos y otros símbolos se rechazan, así que "Dulce P." o "J. Pérez" no pasan.
+- Dominio: nueva factory `PersonName.CreateFull` (`Shekinah.Domain/SharedKernel/PersonName.cs`). Devuelve `Result.Failure` con `PersonName.InvalidCharacters` o `PersonName.Incomplete` (400). `PersonName.Create` sigue siendo la factory permisiva: la usan la rehidratación desde Mongo (`AdmissionApplicationRepository`, `UserRepository`), importaciones, el migrador, el seeder y las pantallas de administración. Así, los registros ya guardados con nombres cortos se siguen cargando. Su único cambio: colapsa cualquier espacio en blanco (tabuladores, saltos de línea) y normaliza a NFC.
+- Aplicación: `SubmitApplicationCommandHandler` usa `PersonName.CreateFull`. Solo aplica a solicitudes nuevas del formulario público.
+- Frontend: regla pura en `domain/person-name.ts` (`fullNameIssue`, `normalizeFullName`, `FULL_NAME_MESSAGES`) y validador `shared/forms/full-name.validator.ts` con las claves `required`, `fullNameInvalidCharacters` y `fullNameIncomplete`. El formulario muestra el mensaje correspondiente bajo el campo, añade el placeholder "Nombre(s) y apellido(s)" y envía el nombre ya normalizado.
+- Mensajes: "Escribe tu nombre completo." (vacío), "El nombre solo puede tener letras, espacios, guiones o apóstrofos." y "Escribe tu nombre completo: nombre(s) y apellido(s), sin abreviaturas (ej. Dulce María Pérez)."
+
+**Consecuencias.**
+- ✅ Verificado en esta sesión: `dotnet build` sin advertencias (SDK 10 en `~/.dotnet`). `dotnet test`: Domain 59/59, Application 62/62, Architecture 6/6, Api 2/2 e Infrastructure 24/25 (la única falla es la de concurrencia de matrícula, que necesita Docker). `ng test` 73/73 y `ng build` sin errores.
+- No se probó en el navegador contra la API real.
+- No detecta nombres falsos con forma válida ("Asd Asd"); el objetivo es solo evitar nombres incompletos.
+- Una persona con un solo nombre legal no puede enviar el formulario; tendría que darse de alta desde administración. Las altas del panel (`CreateStudent`, `CreateUser`, `ImportStudents`) siguen con `PersonName.Create`. Si el cliente quiere la misma regla ahí, basta cambiar la factory en esos handlers.

@@ -109,7 +109,7 @@ public sealed class SubmitApplicationCommandHandler(
         var education = EducationLevel.Create(SchoolingLevel.Other, "Pendiente de completar");
         if (education.IsFailure) return Result.Failure<SubmitApplicationResponse>(education.Error);
 
-        var name = PersonName.Create(command.FullName);
+        var name = PersonName.CreateFull(command.FullName); // RN-35: name and surname, no abbreviations
         var email = Email.Create(command.Email);
         var phone = PhoneNumber.Create(command.Phone);
         if (name.IsFailure) return Result.Failure<SubmitApplicationResponse>(name.Error);
